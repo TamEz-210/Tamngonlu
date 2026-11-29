@@ -4199,7 +4199,7 @@ spawn(function()
 end)
 QuestBoneKata = Tabs.Main:AddToggle("QuestBoneKata", {Title = "Farm Bone Quest", Description = "Automatically farms the Bone quest.", Default = false})
 
-Q:OnChanged(function(Value)
+QuestBoneKata:OnChanged(function(Value)
 
   _G.AcceptQuestC = Value
 
@@ -14036,23 +14036,18 @@ RandomFF = Tabs.Fruit:AddToggle("RandomFF", {
 })
 
 RandomFF:OnChanged(function(Value)
-
-  _G.Random_Auto = Value
-
+    _G.Random_Auto = Value
 end)
 
-spawn(function()
-
-  while wait(Sec) do
-
-   	pcall(function()
-
-      if _G.Random_Auto then replicated.Remotes.CommF_:InvokeServer("Cousin","Buy") end 
-
-    end)
-
-  end
-
+task.spawn(function()
+    while task.wait(1) do
+        if _G.Random_Auto then
+            game:GetService("ReplicatedStorage")
+                :WaitForChild("Remotes")
+                :WaitForChild("CommF_")
+                :InvokeServer("Cousin", "DLCBoxData")
+        end
+    end
 end)
 
 DropF = Tabs.Fruit:AddToggle("DropF", {Title = "Auto Drop Fruit", Description = "Automatic drop devil fruit", Default = false})
@@ -15146,7 +15141,7 @@ local LanguageSection = Tabs.Setting:AddSection("Language / ภาษา / Ngôn
 
 Tabs.Setting:AddDropdown("LanguageDropdown", {
     Title = "Language / ภาษา / Ngôn ngữ",
-    Values = {"English", "Comming soon", "Comming soon"},
+    Values = {"English", "ไทย", "Tiếng Việt"},
     Multi = false,
     Default = 1,
     Callback = function(Value)
