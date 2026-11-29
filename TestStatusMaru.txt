@@ -1421,11 +1421,6 @@ _tp = function(target)
         while CurrentTween
             and CurrentTween.PlaybackState == Enum.PlaybackState.Playing do
 
-            if not shouldTween then
-                CurrentTween:Cancel()
-                break
-            end
-
             if not seat.Parent then
                 CurrentTween:Cancel()
                 break
@@ -1474,11 +1469,6 @@ _tp = function(target)
 
     while CurrentTween
         and CurrentTween.PlaybackState == Enum.PlaybackState.Playing do
-
-        if not shouldTween then
-            CurrentTween:Cancel()
-            break
-        end
 
         if not hrp.Parent then
             CurrentTween:Cancel()
@@ -2450,7 +2440,7 @@ task.wait(1)
 local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/DkAqkRMp/raw"))()
 
 local title = "Maru Hub Premium"
-local subtitle = "[ By Day ]"
+local subtitle = "[ Blox Fruit By Day]"
 
 local Window = Fluent:CreateWindow({
     Title = title,
@@ -2462,7 +2452,7 @@ local Window = Fluent:CreateWindow({
     TabWidth = 140
 })
 
-if title ~= "Maru Hub Premium" or subtitle ~= "[ By Day ]" then
+if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit By Day ]" then
     game.Players.LocalPlayer:Kick("crack con mẹ mày")
 end
 
@@ -15123,7 +15113,7 @@ Tabs.Setting:AddSection("Settings Manage")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
-local AutoConfigName = "Daymaru_" .. tostring(LocalPlayer.UserId)
+local AutoConfigName = "Phuocmaru_" .. tostring(LocalPlayer.UserId)
 
 Tabs.Setting:AddButton({
     Title = "Reset Settings",
@@ -15919,7 +15909,7 @@ spawn(function()
 end)
 
 Window:SelectTab(1)
-local AutoConfigName = "Daymaru"
+local AutoConfigName = "Phuocmaru"
 
 SaveManager:SetLibrary(Fluent)
 SaveManager:SetFolder("MaruConfig")
