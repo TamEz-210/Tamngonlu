@@ -1,4 +1,4 @@
-task.wait("1")
+task.wait(1)
 loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))()
 task.spawn(function()
 
@@ -2445,7 +2445,7 @@ QuestNeta = function()
 
 end
 
-task.wait("1")
+task.wait(1)
 
 local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/DkAqkRMp/raw"))()
 
@@ -4249,20 +4249,21 @@ spawn(function()
 		      MousePos = v.HumanoidRootPart.Position
 
 		      Attack.Masgun(v,_G.FarmMastery_G)
+              local character = plr.Character
+              local tool = character and character:FindFirstChildOfClass("Tool")
+              if not tool or tool.ToolTip ~= "Gun" then return end
 
-		      local Modules = replicated:FindFirstChild("Modules")
+              local Modules = replicated:FindFirstChild("Modules")
+              local Net = Modules and Modules:FindFirstChild("Net")
+              local RE_ShootGunEvent = Net and Net:FindFirstChild("RE/ShootGunEvent")
+              if tool.Name ~= "Skull Guitar" and not RE_ShootGunEvent then return end
 
-              local Net = Modules:FindFirstChild("Net")
-
-              local RE_ShootGunEvent = Net:FindFirstChild("RE/ShootGunEvent")    
-
-              if plr.Character:FindFirstChildOfClass("Tool").ToolTip ~= "Gun" then return end
-
-              if plr.Character:FindFirstChildOfClass("Tool") and plr.Character:FindFirstChildOfClass("Tool").Name == 'Skull Guitar' then
+              if tool.Name == 'Skull Guitar' then
 
                 SoulGuitar = true
 
-		        plr.Character:FindFirstChildOfClass("Tool").RemoteEvent:FireServer("TAP", MousePos)
+		        local remote = tool:FindFirstChild("RemoteEvent")
+                if remote then remote:FireServer("TAP", MousePos) end
 
 		        if _G.FarmMastery_G then
 
@@ -4272,7 +4273,7 @@ spawn(function()
 
                 end
 
-		      elseif plr.Character:FindFirstChildOfClass("Tool") and plr.Character:FindFirstChildOfClass("Tool").Name ~= 'Skull Guitar' then
+		      elseif tool.Name ~= 'Skull Guitar' then
 
 		        SoulGuitar = false
 
@@ -4311,20 +4312,21 @@ spawn(function()
 		      MousePos = v.HumanoidRootPart.Position
 
 		      Attack.Masgun(v,_G.FarmMastery_G)
+              local character = plr.Character
+              local tool = character and character:FindFirstChildOfClass("Tool")
+              if not tool or tool.ToolTip ~= "Gun" then return end
 
-		      local Modules = replicated:FindFirstChild("Modules")
+              local Modules = replicated:FindFirstChild("Modules")
+              local Net = Modules and Modules:FindFirstChild("Net")
+              local RE_ShootGunEvent = Net and Net:FindFirstChild("RE/ShootGunEvent")
+              if tool.Name ~= "Skull Guitar" and not RE_ShootGunEvent then return end
 
-              local Net = Modules:FindFirstChild("Net")
-
-              local RE_ShootGunEvent = Net:FindFirstChild("RE/ShootGunEvent")    
-
-              if plr.Character:FindFirstChildOfClass("Tool").ToolTip ~= "Gun" then return end
-
-              if plr.Character:FindFirstChildOfClass("Tool") and plr.Character:FindFirstChildOfClass("Tool").Name == 'Skull Guitar' then
+              if tool.Name == 'Skull Guitar' then
 
                 SoulGuitar = true
 
-		        plr.Character:FindFirstChildOfClass("Tool").RemoteEvent:FireServer("TAP", MousePos)
+		        local remote = tool:FindFirstChild("RemoteEvent")
+                if remote then remote:FireServer("TAP", MousePos) end
 
 		        if _G.FarmMastery_G then
 
@@ -4334,7 +4336,7 @@ spawn(function()
 
                 end
 
-		      elseif plr.Character:FindFirstChildOfClass("Tool") and plr.Character:FindFirstChildOfClass("Tool").Name ~= 'Skull Guitar' then
+		      elseif tool.Name ~= 'Skull Guitar' then
 
 		        SoulGuitar = false
 
@@ -4506,7 +4508,7 @@ spawn(function()
 
 end)
 
-local Chest = Tabs.Main:AddToggle("Chest", {
+local Chest = Tabs.Main:AddToggle("Chest_Hop_Farm_Chest", {
     Title = "Hop Farm Chest",
     Description = "Server-hops to farm chests continuously.",
     Default = false
@@ -4662,7 +4664,7 @@ end})
 
 Tabs.Mirage:AddSection("Upgrade Races V3")
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Upgrade Mink V3", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Upgrade_Mink_V3", {Title = "Auto Upgrade Mink V3", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -4732,7 +4734,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Upgrade Human V3", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Upgrade_Human_V3", {Title = "Auto Upgrade Human V3", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -4820,7 +4822,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Upgrade Skypiea V3", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Upgrade_Skypiea_V3", {Title = "Auto Upgrade Skypiea V3", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -4900,7 +4902,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Upgrade FishMan V3", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Upgrade_FishMan_V3", {Title = "Auto Upgrade FishMan V3", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -4976,7 +4978,7 @@ end)
 
 Tabs.Quests:AddSection("Dark Dragger")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Unlocked Puzzle", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Unlocked_Puzzle", {Title = "Auto Unlocked Puzzle", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -6289,7 +6291,7 @@ end)
 
 Tabs.Quest:AddSection("Rainbow Haki")
 
-local Q = Tabs.Quest:AddToggle("Q", {
+local Q = Tabs.Quest:AddToggle("Q_Auto_Rainbow_Haki_Quest", {
     Title = "Auto Rainbow Haki Quest",
     Description = "Automatically completes the Rainbow Haki quest.",
     Default = false
@@ -7008,7 +7010,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Tushita Sword", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Tushita_Sword", {Title = "Auto Tushita Sword", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7080,7 +7082,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Yama Sword", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Yama_Sword", {Title = "Auto Yama Sword", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7174,7 +7176,7 @@ spawn(function()
 
 end) 
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Get CDK [ Last Quest ]", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Get_CDK_Last_Quest", {Title = "Auto Get CDK [ Last Quest ]", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7226,7 +7228,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Yama CDK", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Yama_CDK", {Title = "Auto Yama CDK", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7496,7 +7498,7 @@ end)
 
 
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Tushita CDK", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Tushita_CDK", {Title = "Auto Tushita CDK", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7783,7 +7785,7 @@ Callback = function()
 
 end})
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Tween to Legendary Sword Dealer", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Tween_to_Legendary_Sword_Dealer", {Title = "Tween to Legendary Sword Dealer", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7817,7 +7819,7 @@ end)
 
 Tabs.Quests:AddSection("Pole / God Enal's")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Pole V1", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Pole_V1", {Title = "Auto Pole V1", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7853,7 +7855,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Pole V2 [Patched]", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Pole_V2_Patched", {Title = "Auto Pole V2 [Patched]", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7919,7 +7921,7 @@ end)
 
 Tabs.Quests:AddSection("Items Law/Order Sword")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Law Sword", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Law_Sword", {Title = "Auto Law Sword", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -7971,7 +7973,7 @@ end})
 
 Tabs.Quests:AddSection("East Blue Misc")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Saw Sword", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Saw_Sword", {Title = "Auto Saw Sword", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8005,7 +8007,7 @@ end)
 
 Tabs.Quests:AddSection("World 1")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Get Saber", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Get_Saber", {Title = "Auto Get Saber", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8165,7 +8167,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Cybrog", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Cybrog", {Title = "Auto Cybrog", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8197,7 +8199,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Usoap's Hat", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Usoap", {Title = "Auto Usoap's Hat", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8235,7 +8237,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Bisento V2", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Bisento_V2", {Title = "Auto Bisento V2", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8277,7 +8279,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Warden Sword", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Warden_Sword", {Title = "Auto Warden Sword", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8309,7 +8311,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Marine Coat", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Marine_Coat", {Title = "Auto Marine Coat", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8341,7 +8343,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Swan Coat", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Swan_Coat", {Title = "Auto Swan Coat", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8376,7 +8378,7 @@ end)
 
 Tabs.Quests:AddSection("World 2")
 
-local Q = Tabs.Quests:AddToggle("Q", {
+local Q = Tabs.Quests:AddToggle("Q_Auto_Rengoku", {
     Title = "Auto Rengoku",
     Description = "",
     Default = false
@@ -8434,7 +8436,7 @@ spawn(function()
     end
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Midnight Blade", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Midnight_Blade", {Title = "Auto Midnight Blade", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8480,7 +8482,7 @@ end)
 
 Tabs.Quests:AddSection("Indra Boss")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Rip Indra", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Rip_Indra", {Title = "Auto Rip Indra", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8521,7 +8523,7 @@ end)
 
 Tabs.Quests:AddSection("Pay")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Random Bones", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Random_Bones", {Title = "Auto Random Bones", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8547,7 +8549,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Try Luck Gravestone", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Try_Luck_Gravestone", {Title = "Auto Try Luck Gravestone", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8579,7 +8581,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Pray Gravestone", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Pray_Gravestone", {Title = "Auto Pray Gravestone", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8614,7 +8616,7 @@ end)
 
 Tabs.Quests:AddSection("Sword")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Black Spikey", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Black_Spikey", {Title = "Auto Black Spikey", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8646,7 +8648,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Dark Blade V3", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Dark_Blade_V3", {Title = "Auto Dark Blade V3", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8692,7 +8694,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Unlocked DonSwan", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Unlocked_DonSwan", {Title = "Auto Unlocked DonSwan", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8786,7 +8788,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Swan Glasses", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Swan_Glasses", {Title = "Auto Swan Glasses", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8822,7 +8824,7 @@ end)
 
 Tabs.Quests:AddSection("Cavender + Twin Hooks + Bigmom")
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Bigmom", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Bigmom", {Title = "Auto Bigmom", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8854,7 +8856,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Canvendish Sword", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Canvendish_Sword", {Title = "Auto Canvendish Sword", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8886,7 +8888,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Twin Hooks", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Twin_Hooks", {Title = "Auto Twin Hooks", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8922,7 +8924,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Serpent Bow", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Serpent_Bow", {Title = "Auto Serpent Bow", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -8950,7 +8952,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Quests:AddToggle("Q", {Title = "Auto Lei Accessory", Description = "", Default = false})
+local Q = Tabs.Quests:AddToggle("Q_Auto_Lei_Accessory", {Title = "Auto Lei Accessory", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9039,7 +9041,7 @@ spawn(function()
 
 end)
 
-Toggle = Tabs.Mirage:AddToggle("Toggle", {Title = "Auto Drago (V1)", Description = "turn on for auto quest1 auto prehistoric event + collect dragon eggs", Default = false})
+Toggle = Tabs.Mirage:AddToggle("Toggle_Auto_Drago_V1", {Title = "Auto Drago (V1)", Description = "turn on for auto quest1 auto prehistoric event + collect dragon eggs", Default = false})
 
 Toggle:OnChanged(function(Value)
 
@@ -9141,7 +9143,7 @@ spawn(function()
 
 end)
 
-Toggle = Tabs.Mirage:AddToggle("Toggle", {Title = "Auto Drago (V3)", Description = "turn on for sea event kill terror shark", Default = false})
+Toggle = Tabs.Mirage:AddToggle("Toggle_Auto_Drago_V3", {Title = "Auto Drago (V3)", Description = "turn on for sea event kill terror shark", Default = false})
 
 Toggle:OnChanged(function(Value)
 
@@ -9181,7 +9183,7 @@ spawn(function()
 
 end)
 
-Toggle = Tabs.Mirage:AddToggle("Toggle", {Title = "Auto Relic Drago Trial", Description = "turn on for auto trial v4 you have to COLLECT RELIC by your self", Default = false})
+Toggle = Tabs.Mirage:AddToggle("Toggle_Auto_Relic_Drago_Trial", {Title = "Auto Relic Drago Trial", Description = "turn on for auto trial v4 you have to COLLECT RELIC by your self", Default = false})
 
 Toggle:OnChanged(function(Value)
 
@@ -9235,7 +9237,7 @@ spawn(function()
 
 end)
 
-Toggle = Tabs.Mirage:AddToggle("Toggle", {Title = "Auto Train Drago v4", Description = "turn on for training Drago race v4 + auto upgrade tier", Default = false})
+Toggle = Tabs.Mirage:AddToggle("Toggle_Auto_Train_Drago_v4", {Title = "Auto Train Drago v4", Description = "turn on for training Drago race v4 + auto upgrade tier", Default = false})
 
 Toggle:OnChanged(function(Value)
 
@@ -9349,7 +9351,7 @@ end)
 
 Tabs.Mirage:AddSection("Mystic Island")
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Find Mirage Island", Description = "turn on for finding & tween mirage island", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Find_Mirage_Island", {Title = "Auto Find Mirage Island", Description = "turn on for finding & tween mirage island", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9421,7 +9423,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Tween To Highest Point", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Tween_To_Highest_Point", {Title = "Auto Tween To Highest Point", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9447,7 +9449,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Collect Gear", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Collect_Gear", {Title = "Auto Collect Gear", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9481,7 +9483,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Change Transparency can see", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Change_Transparency_can_see", {Title = "Change Transparency can see", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9523,7 +9525,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Tween Advanced Fruit Dealer", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Tween_Advanced_Fruit_Dealer", {Title = "Auto Tween Advanced Fruit Dealer", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9553,7 +9555,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Collect Mirage Chest", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Collect_Mirage_Chest", {Title = "Auto Collect Mirage Chest", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9651,7 +9653,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Skull Guitar", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Skull_Guitar", {Title = "Auto Skull Guitar", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -9999,7 +10001,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Farm Material Skull Guitar", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Farm_Material_Skull_Guitar", {Title = "Auto Farm Material Skull Guitar", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -10103,7 +10105,7 @@ Callback = function()
 
 end})
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Look At Moon", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Look_At_Moon", {Title = "Auto Look At Moon", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -10157,7 +10159,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Pull Lever", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Pull_Lever", {Title = "Auto Pull Lever", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -10187,7 +10189,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Train V4", Description = "turn on for farm tier + auto upgrade your tier level", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Train_V4", {Title = "Auto Train V4", Description = "turn on for farm tier + auto upgrade your tier level", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -10295,7 +10297,7 @@ spawn(function()
     end
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Teleport to Race Doors", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Teleport_to_Race_Doors", {Title = "Auto Teleport to Race Doors", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -10345,7 +10347,7 @@ spawn(function()
 
 end)                   
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Complete Trial Race", Description = "", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Complete_Trial_Race", {Title = "Auto Complete Trial Race", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -10525,7 +10527,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Mirage:AddToggle("Q", {Title = "Auto Kill Player After Trial", Description = "turn on for kill player after the race trials", Default = false})
+local Q = Tabs.Mirage:AddToggle("Q_Auto_Kill_Player_After_Trial", {Title = "Auto Kill Player After Trial", Description = "turn on for kill player after the race trials", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -10566,7 +10568,7 @@ end)
 
 Tabs.SeaEvent:AddSection("Prehistoric")
 
-Toggle = Tabs.SeaEvent:AddToggle("Toggle", {Title = "Auto Craft Volcanic Magnet", Description = "turn on for auto farm material and craft volcanic magnet & stop when you have 1 volcanic magnet", Default = false})
+Toggle = Tabs.SeaEvent:AddToggle("Toggle_Auto_Craft_Volcanic_Magnet", {Title = "Auto Craft Volcanic Magnet", Description = "turn on for auto farm material and craft volcanic magnet & stop when you have 1 volcanic magnet", Default = false})
 
 Toggle:OnChanged(function(Value)
 
@@ -10739,7 +10741,7 @@ end)
 
 getgenv().DoneVolcanoLava = false
 
-local Vocan = Tabs.SeaEvent:AddToggle("Vocan", {
+local Vocan = Tabs.SeaEvent:AddToggle("Vocan_Auto_Complete_Prehistoric", {
     Title = "Auto Complete Prehistoric",
     Description = "turn on for auto patch volcano + kill aura lava golems + auto remove lava",
     Default = false
@@ -11065,7 +11067,7 @@ end
 
 end)
 
-local Vocan = Tabs.SeaEvent:AddToggle("Vocan", {Title = "Auto Collect Dino Bones", Description = "", Default = false})
+local Vocan = Tabs.SeaEvent:AddToggle("Vocan_Auto_Collect_Dino_Bones", {Title = "Auto Collect Dino Bones", Description = "", Default = false})
 
 Vocan:OnChanged(function(Value)
 
@@ -11099,7 +11101,7 @@ spawn(function()
 
 end)
 
-local Vocan = Tabs.SeaEvent:AddToggle("Vocan", {Title = "Auto Collect Dragon Eggs", Description = "", Default = false})
+local Vocan = Tabs.SeaEvent:AddToggle("Vocan_Auto_Collect_Dragon_Eggs", {Title = "Auto Collect Dragon Eggs", Description = "", Default = false})
 
 Vocan:OnChanged(function(Value)
 
@@ -11125,7 +11127,7 @@ spawn(function()
 
 end)
 
-Toggle = Tabs.SeaEvent:AddToggle("Toggle", {Title = "Auto Reset When Complete Volcano", Description = "Reset When Complete Volcano not collect dino bones and else..", Default = false})
+Toggle = Tabs.SeaEvent:AddToggle("Toggle_Auto_Reset_When_Complete_Volcano", {Title = "Auto Reset When Complete Volcano", Description = "Reset When Complete Volcano not collect dino bones and else..", Default = false})
 
 Toggle:OnChanged(function(Value)
 
@@ -11233,7 +11235,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Teleport Frozen Dimension", Description = "turn on for teleport to frozen dimension and start the leviathan gate", Default = false})
+local Q = Tabs.SeaEvent:AddToggle("Q_Auto_Teleport_Frozen_Dimension", {Title = "Auto Teleport Frozen Dimension", Description = "turn on for teleport to frozen dimension and start the leviathan gate", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11259,7 +11261,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Drive To Hydra Island", Description = "", Default = false})
+local Q = Tabs.SeaEvent:AddToggle("Q_Auto_Drive_To_Hydra_Island", {Title = "Auto Drive To Hydra Island", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11321,7 +11323,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.SeaEvent:AddDropdown("Q",{Title = "Choose Boats", Searchable = true, Values = ListSeaBoat,Multi = false,Default = 1})
+local Q = Tabs.SeaEvent:AddDropdown("Q_Choose_Boats",{Title = "Choose Boats", Searchable = true, Values = ListSeaBoat,Multi = false,Default = 1})
 
 Q:OnChanged(function(Value)
 
@@ -11337,7 +11339,7 @@ Callback = function()
 
 end})
 
-local Q = Tabs.SeaEvent:AddDropdown("Q",{Title = "Choose Sea Level", Searchable = true, Values = ListSeaZone,Multi = false,Default = 1})
+local Q = Tabs.SeaEvent:AddDropdown("Q_Choose_Sea_Level",{Title = "Choose Sea Level", Searchable = true, Values = ListSeaZone,Multi = false,Default = 1})
 
 Q:OnChanged(function(Value)
 
@@ -11345,7 +11347,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-local Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Sail Boat", Description = "", Default = false})
+local Q = Tabs.SeaEvent:AddToggle("Q_Auto_Sail_Boat", {Title = "Auto Sail Boat", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11427,7 +11429,7 @@ spawn(function()while wait(Sec)do pcall(function()for a,b in pairs(workspace.Boa
 
 Tabs.SeaEvent:AddSection("Entity Sea Event")
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Shark", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Shark", {Title = "Auto Shark", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11435,7 +11437,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Piranha", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Piranha", {Title = "Auto Piranha", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11443,7 +11445,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Terror Shark", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Terror_Shark", {Title = "Auto Terror Shark", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11451,7 +11453,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Fish Crew Member", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Fish_Crew_Member", {Title = "Auto Fish Crew Member", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11459,7 +11461,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Haunted Crew Member", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Haunted_Crew_Member", {Title = "Auto Haunted Crew Member", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11467,7 +11469,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Attack PirateGrandBrigade", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Attack_PirateGrandBrigade", {Title = "Auto Attack PirateGrandBrigade", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11475,7 +11477,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Attack Fish Boat", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Attack_Fish_Boat", {Title = "Auto Attack Fish Boat", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11483,7 +11485,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Attack Sea Beast", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Attack_Sea_Beast", {Title = "Auto Attack Sea Beast", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11491,7 +11493,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Attack Leviathan", Description = "", Default = false})
+Q = Tabs.SeaEvent:AddToggle("Q_Auto_Attack_Leviathan", {Title = "Auto Attack Leviathan", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11553,7 +11555,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Find Kitsune Island", Description = "turn on for finding & tween kitsune island", Default = false})
+local Q = Tabs.SeaEvent:AddToggle("Q_Auto_Find_Kitsune_Island", {Title = "Auto Find Kitsune Island", Description = "turn on for finding & tween kitsune island", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11625,7 +11627,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Teleport to Shrine Actived", Description = "", Default = false})
+local Q = Tabs.SeaEvent:AddToggle("Q_Auto_Teleport_to_Shrine_Actived", {Title = "Auto Teleport to Shrine Actived", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11673,7 +11675,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Collect Azure Ember", Description = "", Default = false})
+local Q = Tabs.SeaEvent:AddToggle("Q_Auto_Collect_Azure_Ember", {Title = "Auto Collect Azure Ember", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11709,7 +11711,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.SeaEvent:AddToggle("Q", {Title = "Auto Trade Azure Ember", Description = "", Default = false})
+local Q = Tabs.SeaEvent:AddToggle("Q_Auto_Trade_Azure_Ember", {Title = "Auto Trade Azure Ember", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -11784,7 +11786,7 @@ spawn(function()
 end)
    
 
-local Q = Tabs.Raids:AddToggle("Q", {Title = "Teleport To Lab", Description = "", Default = false})
+local Q = Tabs.Raids:AddToggle("Q_Teleport_To_Lab", {Title = "Teleport To Lab", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12001,7 +12003,7 @@ function attackNearbyEnemies()
     return found
 end
 
-Q = Tabs.Raids:AddToggle("Q", {
+Q = Tabs.Raids:AddToggle("Q_Auto_Complete_Raid_Safety", {
     Title = "Auto Complete Raid [Safety]",
     Description = "",
     Default = false
@@ -12073,7 +12075,7 @@ task.spawn(function()
         end)
     end
 end)
-local Q = Tabs.Raids:AddToggle("Q", {Title = "Kill Aura", Description = "", Default = false})
+local Q = Tabs.Raids:AddToggle("Q_Kill_Aura", {Title = "Kill Aura", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12117,7 +12119,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Raids:AddToggle("Q", {Title = "Auto Next Island", Description = "", Default = false})
+local Q = Tabs.Raids:AddToggle("Q_Auto_Next_Island", {Title = "Auto Next Island", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12153,7 +12155,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Raids:AddToggle("Q", {Title = "Auto Awakening", Description = "", Default = false})
+local Q = Tabs.Raids:AddToggle("Q_Auto_Awakening", {Title = "Auto Awakening", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12281,7 +12283,7 @@ SelectedPly:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Teleport to choose players", Description = "", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Teleport_to_choose_players", {Title = "Teleport to choose players", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12303,7 +12305,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Spectate Choose Players", Description = "", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Spectate_Choose_Players", {Title = "Spectate Choose Players", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12321,7 +12323,7 @@ end)
 
 
 
-Q = Tabs.Combat:AddDropdown("Q",{Title = "Choose Aim Method", Searchable = true, Values = AimbotMethod,Multi = false,Default = 1})
+Q = Tabs.Combat:AddDropdown("Q_Choose_Aim_Method",{Title = "Choose Aim Method", Searchable = true, Values = AimbotMethod,Multi = false,Default = 1})
 
 Q:OnChanged(function(Value)
 
@@ -12331,7 +12333,7 @@ end)
 
 
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Aimbot Method Skills", Description = "", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Aimbot_Method_Skills", {Title = "Aimbot Method Skills", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12401,7 +12403,7 @@ task.spawn(function()
 
 end)
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Aimbot Camera Closet Players", Description = "", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Aimbot_Camera_Closet_Players", {Title = "Aimbot Camera Closet Players", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12469,7 +12471,7 @@ end)
 
 Tabs.Combat:AddSection("LocalPlayer Settings / Misc")
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Instance Mink V3 [ INF ]", Description = "turn on for make mink v3 infinity", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Instance_Mink_V3_INF", {Title = "Instance Mink V3 [ INF ]", Description = "turn on for make mink v3 infinity", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12507,7 +12509,7 @@ spawn(function()
 
 end)
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Instance Energy [ INF ]", Description = "turn on for make energy infinity", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Instance_Energy_INF", {Title = "Instance Energy [ INF ]", Description = "turn on for make energy infinity", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12517,7 +12519,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Instance Soru [ INF ]", Description = "turn on for make soru infinity", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Instance_Soru_INF", {Title = "Instance Soru [ INF ]", Description = "turn on for make soru infinity", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12527,7 +12529,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Instance Observation Range [ INF ]", Description = "turn on for make observation range infinity", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Instance_Observation_Range_INF", {Title = "Instance Observation Range [ INF ]", Description = "turn on for make observation range infinity", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12543,7 +12545,7 @@ Tabs.Combat:AddSection("Settings Combat / Aimbot Settings")
 
 
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Ignore Same Teams", Description = "turn on for ignore not aimbot same team", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Ignore_Same_Teams", {Title = "Ignore Same Teams", Description = "turn on for ignore not aimbot same team", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -12551,7 +12553,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-Q = Tabs.Combat:AddToggle("Q", {Title = "Accept Allies", Description = "turn on for auto accept ally", Default = false})
+Q = Tabs.Combat:AddToggle("Q_Accept_Allies", {Title = "Accept Allies", Description = "turn on for auto accept ally", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -15121,7 +15123,7 @@ Tabs.Setting:AddSection("Settings Manage")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
-local AutoConfigName = "Phuocmaru_" .. tostring(LocalPlayer.UserId)
+local AutoConfigName = "Daymaru_" .. tostring(LocalPlayer.UserId)
 
 Tabs.Setting:AddButton({
     Title = "Reset Settings",
@@ -15568,7 +15570,7 @@ end)
 
 Tabs.Dungeons:AddSection("Farm")
 
-local Q = Tabs.Dungeons:AddToggle("Q", {Title = "Auto Unlock Dough dungeon", Description = "", Default = false})
+local Q = Tabs.Dungeons:AddToggle("Q_Auto_Unlock_Dough_dungeon", {Title = "Auto Unlock Dough dungeon", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -15674,7 +15676,7 @@ spawn(function()
 
 end)
 
-local Q = Tabs.Dungeons:AddToggle("Q", {Title = "Auto Unlock Phoenix dungeon", Description = "", Default = false})
+local Q = Tabs.Dungeons:AddToggle("Q_Auto_Unlock_Phoenix_dungeon", {Title = "Auto Unlock Phoenix dungeon", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -15739,7 +15741,7 @@ end)
 
 DungeonTables = {"Flame","Ice","Quake","Light","Dark","String","Rumble","Magma","Human: Buddha","Sand","Bird: Phoenix","Dough"}
 
-local Q = Tabs.Dungeons:AddDropdown("Q",{Title = "Select Chip", Searchable = true, Values = DungeonTables,Multi = false,Default = 1})
+local Q = Tabs.Dungeons:AddDropdown("Q_Select_Chip",{Title = "Select Chip", Searchable = true, Values = DungeonTables,Multi = false,Default = 1})
 
 Q:OnChanged(function(Value)
 
@@ -15747,7 +15749,7 @@ Q:OnChanged(function(Value)
 
 end)
 
-local Q = Tabs.Dungeons:AddToggle("Q", {Title = "Auto Select Dungeon Chip", Description = "", Default = false})
+local Q = Tabs.Dungeons:AddToggle("Q_Auto_Select_Dungeon_Chip", {Title = "Auto Select Dungeon Chip", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -15870,7 +15872,7 @@ end})
 
 Tabs.Dungeons:AddSection("Raiding Menu")
 
-local Q = Tabs.Dungeons:AddToggle("Q", {Title = "Auto Start Raid", Description = "", Default = false})
+local Q = Tabs.Dungeons:AddToggle("Q_Auto_Start_Raid", {Title = "Auto Start Raid", Description = "", Default = false})
 
 Q:OnChanged(function(Value)
 
@@ -15917,7 +15919,7 @@ spawn(function()
 end)
 
 Window:SelectTab(1)
-local AutoConfigName = "Phuocmaru"
+local AutoConfigName = "Daymaru"
 
 SaveManager:SetLibrary(Fluent)
 SaveManager:SetFolder("MaruConfig")
