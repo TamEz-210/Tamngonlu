@@ -6,26 +6,7 @@ local LocalPlayer = Players.LocalPlayer or Players.PlayerAdded:Wait()
 local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
 Character:WaitForChild("HumanoidRootPart")
 
--- Optional external module: don't let a failed request stop the main UI.
-task.spawn(function()
-    local ok, err = pcall(function()
-        loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))()
-    end)
-    if not ok then
-        warn("External module load failed:", err)
-    end
-end)
-
-task.spawn(function()
-    local LP = LocalPlayer
-    repeat task.wait() until LP and LP.Character
-    local success, err = pcall(function()
-        loadstring(game:HttpGet("https://pastefy.app/wTNqqh25/raw"))()
-    end)
-    if not success then
-        warn("Falha ao executar auto-load:", err)
-    end
-end)
+-- Legacy external UI/status auto-loads disabled to prevent duplicate old menus/HUD.
 
 do
 
@@ -175,9 +156,9 @@ end
 
 hookfunction(require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule")).ChangeDisplayedNPC,function()end)
 
-hookfunction(error, function()end)
+-- Keep the normal error handler so initialization errors remain visible.
 
-hookfunction(warn, function()end)
+-- Keep warnings visible for diagnosis.
 
 local Rock = workspace:FindFirstChild("Rocks")
 
