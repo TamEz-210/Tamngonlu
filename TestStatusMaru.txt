@@ -2439,8 +2439,8 @@ task.wait(1)
 
 local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/DkAqkRMp/raw"))()
 
-local title = "Maru Hub Premium"
-local subtitle = "[ Blox Fruit By Day]"
+local title = "Maru Hub Premium by Day"
+local subtitle = "[ Blox Fruit ]"
 
 local Window = Fluent:CreateWindow({
     Title = title,
@@ -2452,9 +2452,6 @@ local Window = Fluent:CreateWindow({
     TabWidth = 140
 })
 
-if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit By Day ]" then
-    game.Players.LocalPlayer:Kick("crack con mẹ mày")
-end
 
 local Tabs = {
     Status = Window:AddTab({
