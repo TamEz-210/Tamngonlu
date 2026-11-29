@@ -2447,10 +2447,10 @@ end
 
 task.wait("1")
 
-local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))()
+local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/DkAqkRMp/raw"))()
 
 local title = "Maru Hub Premium"
-local subtitle = "[ Blox Fruit By Day ]"
+local subtitle = "[ Blox Fruit ]"
 
 local Window = Fluent:CreateWindow({
     Title = title,
@@ -2462,7 +2462,7 @@ local Window = Fluent:CreateWindow({
     TabWidth = 140
 })
 
-if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit By Day ]" then
+if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit ]" then
     game.Players.LocalPlayer:Kick("Lộn key rồi hoặc reset")
 end
 
@@ -3623,6 +3623,230 @@ task.spawn(function()
             end)
         end
     end
+end)
+
+Tabs.Main:AddSection("Miscellanea / Quest")
+
+Test = Tabs.Main:AddDropdown("Test",{Title = "Choose Material",Values = MaterialList,Multi = false,Default = nil})
+
+Test:OnChanged(function(Value)
+
+  getgenv().SelectMaterial = Value
+
+end)
+
+Toggle = Tabs.Main:AddToggle("Toggle", {Title = "Auto Materials", Description = "", Default = false})
+
+Toggle:OnChanged(function(Value)
+
+    getgenv().AutoMaterial = Value
+
+end)
+
+spawn(function()
+
+  local function processEnemy(v, EnemyName)
+
+    if v:FindFirstChild("Humanoid") and v:FindFirstChild("HumanoidRootPart") and v.Humanoid.Health > 0 then
+
+      if v.Name == EnemyName then repeat wait() Attack.Kill(v,getgenv().AutoMaterial) until not getgenv().AutoMaterial or not v.Parent or v.Humanoid.Health <= 0 end
+
+    end
+
+  end
+
+  local function handleEnemySpawns()
+
+    for _, v in pairs(game:GetService("Workspace")["_WorldOrigin"].EnemySpawns:GetChildren()) do
+
+      for _, EnemyName in ipairs(MMon) do
+
+        if string.find(v.Name, EnemyName) then
+
+          if (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v.Position).Magnitude >= 10 then
+
+            _tp(v.CFrame * Pos)
+
+          end
+
+        end
+
+      end
+
+    end
+
+  end
+
+  while wait() do
+
+    if getgenv().AutoMaterial then
+
+      pcall(function()
+
+        if getgenv().SelectMaterial then MaterialMon(getgenv().SelectMaterial) _tp(MPos) end
+
+        for _, EnemyName in ipairs(MMon) do
+
+          for _, v in pairs(workspace.Enemies:GetChildren()) do processEnemy(v, EnemyName) end
+
+        end
+
+        handleEnemySpawns()
+
+      end)
+
+    end
+
+  end
+
+end)
+
+local Q = Tabs.Main:AddToggle("Q", {Title = "Auto Farm Ectoplasm", Description = "", Default = false})
+
+Q:OnChanged(function(Value)
+
+  _G.AutoEctoplasm = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    pcall(function()
+
+      if _G.AutoEctoplasm then
+
+        local EctoTable = {"Ship Deckhand","Ship Engineer","Ship Steward","Ship Officer","Arctic Warrior"}    
+
+        local v = GetConnectionEnemies(EctoTable)
+
+		if Attack.Alive(v) then
+
+		  repeat wait() Attack.Kill(v, _G.AutoEctoplasm)until not _G.AutoEctoplasm or not v.Parent or v.Humanoid.Health <= 0		        
+
+	    else
+
+	      replicated.Remotes.CommF_:InvokeServer("requestEntrance",Vector3.new(923.21252441406, 126.9760055542, 32852.83203125))
+
+	    end
+
+      end
+
+    end)
+
+  end
+
+end)
+
+local Q = Tabs.Main:AddToggle("Q", {Title = "Auto Training Dummy", Description = "", Default = false})
+
+Q:OnChanged(function(Value)
+
+  _G.DummyMan = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    if _G.DummyMan then
+
+      pcall(function()
+
+        if plr.PlayerGui.Main.Quest.Visible == false then	
+
+          local xxx = {[1] = "ArenaTrainer"}
+
+	      replicated:WaitForChild("Remotes"):WaitForChild("CommF_"):InvokeServer(unpack(xxx))
+
+        else
+
+          local v = GetConnectionEnemies("Training Dummy")
+
+          if v then
+
+		    repeat wait() Attack.Kill(v,_G.DummyMan) until not _G.DummyMan or not v.Parent or v.Humanoid.Health <= 0
+
+	      else
+
+	        _tp(CFrame.new(3688.005126953125, 12.746943473815918, 170.20953369140625))
+
+	      end
+
+	    end
+
+      end)
+
+    end
+
+  end
+
+end)
+
+local Berry = Tabs.Main:AddToggle("Berry", {Title = "Auto Collect Berry", Description = "", Default = false})
+
+Berry:OnChanged(function(Value)
+
+  _G.AutoBerry = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    if _G.AutoBerry then
+
+      local CollectionService= game:GetService("CollectionService")
+
+      local Players= game:GetService("Players")
+
+      local Player = Players.LocalPlayer
+
+      local BerryBush = CollectionService:GetTagged("BerryBush")      
+
+      local Distance, Nearest = math.huge      
+
+      for i = 1, #BerryBush do
+
+        local Bush = BerryBush[i]        
+
+        for AttributeName, BerryName in pairs(Bush:GetAttributes()) do
+
+          if not BerryArray or table.find(BerryArray, BerryName) then           
+
+            _tp(Bush.Parent:GetPivot())
+
+            for i = 1, #BerryBush do
+
+            local Bush = BerryBush[i]        
+
+              for AttributeName, BerryName in pairs(Bush:GetChildren()) do
+
+                if not BerryArray or table.find(BerryArray, BerryName) then
+
+                  _tp(BerryName.WorldPivot)
+
+                  fireproximityprompt(BerryName.ProximityPrompt,math.huge)
+
+                end
+
+              end
+
+            end      
+
+          end
+
+        end
+
+      end      
+
+    end
+
+  end
+
 end)
 
 Tabs.Main:AddSection("Cake Prince")
@@ -6989,6 +7213,252 @@ DistanceZ = DistanceSection:AddSlider("DistanceZ", {
     Default = 0,
     Rounding = 0
 })
+
+Tabs.Settings:AddSection("Stats Upgrade")
+
+local StatusSelect = Tabs.Settings:AddSlider("StatusSelect",{Title = "Stats Value",Description = "choose your point need to upgrade",Default = 10,Min = 0,Max = 1000,Rounding = 1, 
+
+Callback = function(Value)
+
+  pSats = Value
+
+end})
+
+StatusSelect:OnChanged(function(Value)
+
+  pSats = Value
+
+end)
+
+
+
+local StatsUpg = Tabs.Settings:AddToggle("StatsUpg", {Title = "Auto Melee", Description = "", Default = false})
+
+StatsUpg:OnChanged(function(Value)
+
+  _G.Auto_Melee = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    pcall(function()
+
+    if _G.Auto_Melee then statsSetings("Melee",pSats) end
+
+    end)
+
+  end
+
+end)
+
+
+
+local StatsUpg = Tabs.Settings:AddToggle("StatsUpg", {Title = "Auto Swords", Description = "", Default = false})
+
+StatsUpg:OnChanged(function(Value)
+
+  _G.Auto_Sword = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    pcall(function()
+
+    if _G.Auto_Sword then statsSetings("Sword",pSats) end
+
+    end)
+
+  end
+
+end)
+
+local StatsUpg = Tabs.Settings:AddToggle("StatsUpg", {Title = "Auto Gun", Description = "", Default = false})
+
+StatsUpg:OnChanged(function(Value)
+
+  _G.Auto_Gun = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    pcall(function()
+
+    if _G.Auto_Gun then statsSetings("Gun",pSats) end
+
+    end)
+
+  end
+
+end)
+
+local StatsUpg = Tabs.Settings:AddToggle("StatsUpg", {Title = "Auto Blox Fruit", Description = "", Default = false})
+
+StatsUpg:OnChanged(function(Value)
+
+  _G.Auto_DevilFruit = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    pcall(function()
+
+    if _G.Auto_DevilFruit then statsSetings("Devil",pSats) end
+
+    end)
+
+  end
+
+end)
+
+local StatsUpg = Tabs.Settings:AddToggle("StatsUpg", {Title = "Auto Defense", Description = "", Default = false})
+
+StatsUpg:OnChanged(function(Value)
+
+  _G.Auto_Defense = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    pcall(function()
+
+    if _G.Auto_Defense then statsSetings("Defense",pSats) end
+
+    end)
+
+  end
+
+end)
+
+Tabs.Settings:AddSection("Player")
+
+local Byp = Tabs.Settings:AddToggle("Byp", {Title = "Turn on Bypass Teleport", Description = "", Default = false})
+
+Byp:OnChanged(function(Value)
+
+  _G.Bypass = Value
+
+end)
+
+local SafeModes = Tabs.Settings:AddToggle("SafeModes", {Title = "Panic Mode", Description = "turn on for safe ur health if low", Default = false})
+
+SafeModes:OnChanged(function(Value)
+
+  _G.Safemode = Value
+
+end)
+
+spawn(function()
+
+  while task.wait(Sec) do
+
+    pcall(function()
+
+	  if _G.Safemode then
+
+  	  local Calc_Health = plr.Character.Humanoid.Health / plr.Character.Humanoid.MaxHealth * 100
+
+  	  if Calc_Health < Num_self then shouldTween=true _tp(Root.CFrame * CFrame.new(0,500,0)) else shouldTween=false end
+
+      end
+
+    end)
+
+  end
+
+end)
+
+local UnDetectedAFK = Tabs.Settings:AddToggle("UnDetectedAFK", {Title = "Anti AFK", Description = "", Default = true})
+
+UnDetectedAFK:OnChanged(function(Value)
+
+  _G.AntiAFK = Value
+
+end)
+
+plr.Idled:connect(function()
+
+  vim2:Button2Down(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+
+  wait(1)
+
+  vim2:Button2Up(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+
+end)
+
+local DisblesVFX = Tabs.Settings:AddToggle("DisblesVFX", {Title = "Remove Hit VFX", Description = "", Default = false})
+
+DisblesVFX:OnChanged(function(Value)
+
+  _G.DistroyHit = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    if _G.DistroyHit then
+
+      pcall(function()
+
+        local __Efeect = {"SlashHit","CurvedRing","SwordSlash","SlashTail"}
+
+        for _,x in pairs(workspace["_WorldOrigin"]:GetChildren()) do
+
+	      if table.find(__Effect, x.Name) then x:Destroy() end
+
+        end
+
+      end)
+
+    end
+
+  end
+
+end)
+
+local DisblesVFX = Tabs.Settings:AddToggle("DisblesVFX", {Title = "Remove Death & Respawned VFX", Description = "", Default = false})
+
+DisblesVFX:OnChanged(function(Value)
+
+  RDeath = Value
+
+end)
+
+spawn(function()
+
+  while wait(Sec) do
+
+    pcall(function()
+
+      if RDeath then
+
+	  if replicated.Effect.Container:FindFirstChild("Death") then replicated.Effect.Container.Death:Destroy() end
+
+      if replicated.Effect.Container:FindFirstChild("Respawn") then replicated.Effect.Container.Respawn:Destroy() end
+
+	  end
+
+    end)
+
+  end
+
+end)
 
 Tabs.Quests:AddSection("Tushita + Yama")
 
@@ -14368,6 +14838,80 @@ Tabs.Shop:AddButton({
     end
 })
 
+Tabs.Shop:AddSection("Fragments shop")
+
+Tabs.Shop:AddButton({Title = "Buy Refund Stats", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("BlackbeardReward","Refund","2")
+
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Reroll Race", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("BlackbeardReward","Reroll","2")
+
+end})   
+
+Tabs.Shop:AddButton({Title = "Buy Ghoul Race (2.5k)", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("Ectoplasm"," Change", 4)
+
+end})	
+
+Tabs.Shop:AddButton({Title = "Buy Cyborg Race (2.5k)", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("CyborgTrainer"," Buy")
+
+end})
+
+Tabs.Shop:AddSection("Shop Options")
+
+Tabs.Shop:AddButton({Title = "Buy Buso", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("BuyHaki","Buso")
+
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Geppo", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("BuyHaki","Geppo")
+
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Soru", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("BuyHaki","Soru")
+
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Ken", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("KenTalk","Buy")
+
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Black Cape", Description = "",Callback = function()
+  replicated.Remotes.CommF_:InvokeServer("BuyItem","Black Cape")
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Swordsman Hat", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("BuyItem","Swordsman Hat")
+
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Bizarre Rifle", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("Ectoplasm","Buy", 1)
+
+end})
+
+Tabs.Shop:AddButton({Title = "Buy Ghoul Mask", Description = "",Callback = function()
+
+  replicated.Remotes.CommF_:InvokeServer("Ectoplasm","Buy", 2)
+
+end})
+
 Tabs.Shop:AddSection("Accessory SeaEvent")
 
 Tabs.Shop:AddButton({Title = "Craft Dragonheart", Description = "",Callback = function()
@@ -15014,6 +15558,431 @@ Tabs.Locations:AddButton({Title = "Remove Sky Fog", Description = "",Callback = 
   if Lighting:FindFirstChild("FantasySky") then Lighting.FantasySky:Destroy() end
 
 end})
+
+Tabs.Setting:AddSection("Interface")
+
+local ThemeDropdown = Tabs.Setting:AddDropdown("Theme_1", {
+    Title = "Theme",
+    Description = "Change UI theme",
+    Values = Fluent.Themes,
+    Default = "Dark",
+    Callback = function(value)
+        Fluent:SetTheme(value)
+    end
+})
+
+Tabs.Setting:AddSection("Server")
+
+Tabs.Locations:AddButton({Title = "Rejoin Server", Description = "",Callback = function()
+
+  game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
+
+end})
+
+Tabs.Locations:AddButton({Title = "Hop Server", Description = "",Callback = function()
+
+  Hop()
+
+end})
+
+Tabs.Setting:AddButton({Title = "Hop to Lowest Players", Description = "",Callback = function()
+
+  local Http = game:GetService("HttpService")
+
+  local TPS = game:GetService("TeleportService")
+
+  local Api = "https://games.roblox.com/v1/games/"
+
+  local _place = game.PlaceId
+
+  local _servers = Api.._place.."/servers/Public?sortOrder=Asc&limit=100"
+
+   function ListServers(cursor)
+
+     local Raw = game:HttpGet(_servers .. ((cursor and "&cursor="..cursor) or ""))
+
+     return Http:JSONDecode(Raw)
+
+   end
+
+   local Server, Next; repeat
+
+   local Servers = ListServers(Next)
+
+   Server = Servers.data[1]
+
+   Next = Servers.nextPageCursor
+
+  until Server
+
+  TPS:TeleportToPlaceInstance(_place,Server.id,plr)
+
+end})
+
+
+
+Tabs.Setting:AddButton({Title = "Hop to Lowest Pings Server", Description = "",Callback = function()
+
+local HTTPService = game:GetService("HttpService")
+
+local TeleportService = game:GetService("TeleportService")
+
+local StatsService = game:GetService("Stats")
+
+local function fetchServersData(placeId, limit)
+
+    local url = string.format("https://games.roblox.com/v1/games/%d/servers/Public?limit=%d", placeId, limit)
+
+    local success, response = pcall(function()
+
+        return HTTPService:JSONDecode(game:HttpGet(url))
+
+    end)
+
+  if success and response and response.data then
+
+	return response.data
+
+  end
+
+    return nil
+
+  end
+
+  local placeId = game.PlaceId
+
+  local serverLimit = 100
+
+  local servers = fetchServersData(placeId, serverLimit)
+
+  if not servers then return end
+
+  local lowestPingServer = servers[1]
+
+  for _, server in pairs(servers) do
+
+    if server["ping"] < lowestPingServer["ping"] and server.maxPlayers > server.playing then
+
+      lowestPingServer = server
+
+    end
+
+  end
+
+  local commonLoadTime = 0.5
+
+  task.wait(commonLoadTime)
+
+  local pingThreshold = 100
+
+  local serverStats = StatsService.Network.ServerStatsItem
+
+  local dataPing = serverStats["Data Ping"]:GetValueString()
+
+  local pingValue = tonumber(dataPing:match("(%d+)"))
+
+  if pingValue >= pingThreshold then
+
+    TeleportService:TeleportToPlaceInstance(placeId, lowestPingServer.id)
+
+  else
+
+    --pings
+
+  end
+
+end})
+
+
+
+local JobID = Tabs.Setting:AddInput("JobID", {Title = "JobID",Default = "",Placeholder = "",
+
+Numeric = false, -- Only allows numbers
+
+Finished = false, -- Only calls callback when you press enter
+
+Callback = function(Value)
+
+  _G.JobId = Value
+
+end})
+
+spawn(function()
+
+  while wait(Sec) do
+
+    if _G.JobId then
+
+      pcall(function()
+
+        local Connection
+
+        Connection = plr.OnTeleport:Connect(function(br)
+
+          if br == Enum.TeleportState.Failed then
+
+          Connection:Disconnect()
+
+          if workspace:FindFirstChild("Message") then workspace.Message:Destroy() end
+
+          end
+
+        end)
+
+      end)
+
+    end
+
+  end
+
+end)
+
+
+Tabs.Setting:AddButton({Title = "Teleport [Job ID]", Description = "",Callback = function()
+
+  replicated['__ServerBrowser']:InvokeServer("teleport",_G.JobId)
+
+end})
+
+Tabs.Setting:AddButton({Title = "Copy JobID", Description = "",Callback = function()
+
+  setclipboard(tostring(game.JobId))
+
+end})
+
+Tabs.Locations:AddButton({Title = "Rain Fruits (Client)", Description = "",Callback = function()
+
+  for i, v in pairs(game:GetObjects("rbxassetid://14759368201")[1]:GetChildren()) do
+
+    v.Parent = game.Workspace.Map
+
+    v:MoveTo(plr.Character.PrimaryPart.Position + Vector3.new(math.random(-50, 50), 100, math.random(-50, 50)))
+
+    if v.Fruit:FindFirstChild("AnimationController") then
+
+      v.Fruit:FindFirstChild("AnimationController"):LoadAnimation(v.Fruit:FindFirstChild("Idle")):Play()
+
+    end
+
+    v.Handle.Touched:Connect(function(otherPart)
+
+      if otherPart.Parent == plr.Character then
+
+        v.Parent = plr.Backpack
+
+        plr.Character.Humanoid:EquipTool(v)
+
+      end
+
+    end)
+
+  end
+
+end})
+
+briggt1 = Tabs.Locations:AddToggle("briggt1", {Title = "Turn on Full Bright", Description = "", Default = false})
+
+briggt1:OnChanged(function(Value)
+
+  bright = Value
+
+  if Value == true then
+
+    Lighting.Ambient = Color3.new(1, 1, 1)
+
+    Lighting.ColorShift_Bottom = Color3.new(1, 1, 1)
+
+    Lighting.ColorShift_Top = Color3.new(1, 1, 1)
+
+  else
+
+    Lighting.Ambient = Color3.new(0, 0, 0)
+
+    Lighting.ColorShift_Bottom = Color3.new(0, 0, 0)
+
+    Lighting.ColorShift_Top = Color3.new(0, 0, 0)
+
+  end  
+
+end)
+
+
+
+Cheat_DayNight = {"Day", "Night"}
+
+DayN = Tabs.Locations:AddDropdown("DayN",{Title = "Select Time",Values = Cheat_DayNight,Multi = false,Default = 1})
+
+DayN:OnChanged(function(Value)
+
+  _G.SelectDN = Value
+
+end)
+
+dayornight = Tabs.Locations:AddToggle("dayornight", {Title = "Turn on Time", Description = "", Default = false})
+
+dayornight:OnChanged(function(Value)
+
+  _G.daylightN = Value
+
+end)
+
+task.spawn(function()
+
+  while task.wait() do
+
+    if _G.daylightN then
+
+      if _G.SelectDN == "Day" then
+
+        Lighting.ClockTime = 12
+
+      elseif _G.SelectDN == "Night" then
+
+        Lighting.ClockTime = 0
+
+      end
+
+    end
+
+  end
+
+end)
+
+walkWater = Tabs.Locations:AddToggle("walkWater", {Title = "Turn on Walk on Water", Description = "walk on water", Default = true})
+
+walkWater:OnChanged(function(Value)
+
+  _G.WalkWater_Part = Value
+
+  if _G.WalkWater_Part then
+
+    game:GetService("Workspace").Map["WaterBase-Plane"].Size = Vector3.new(1000, 112, 1000)
+
+  else
+
+    game:GetService("Workspace").Map["WaterBase-Plane"].Size = Vector3.new(1000, 80, 1000)
+
+  end
+
+end)
+
+iceWalk = Tabs.Locations:AddToggle("iceWalk", {Title = "Turn on Ice Walk", Description = "Ice walk just like walk on water but have ice effect", Default = false})
+
+iceWalk:OnChanged(function(Value)
+
+  _G.WalkWater = Value
+
+end)
+
+spawn(function()
+
+  while task.wait() do
+
+    if _G.WalkWater then
+
+      pcall(function()
+
+	   if plr.Character and plr.Character:FindFirstChild("LeftFoot") then
+
+	   local upval0 = replicated.Assets.Models.IceSpikes4:Clone()
+
+        upval0.Parent = workspace
+
+        upval0.Size = Vector3.new(3+math.random(10,12),1.7,3+math.random(10,12))
+
+        upval0.Color = Color3.fromRGB(128,187,219)
+
+        upval0.CFrame = CFrame.new(plr.Character.Head.Position.X,-3.8,plr.Character.Head.Position.Z)*CFrame.Angles((math.random()-0.5)*0.06, math.random()*7,(math.random()-0.5)*0.07)
+
+        local var85={};
+
+        var85.Size=Vector3.new(0,0.3,0)
+
+        local var3=TW:Create(upval0,TweenInfo.new(2,Enum.EasingStyle.Quad,Enum.EasingDirection.In),var85)
+
+        var3.Completed:Connect(function()
+
+          upval0:Destroy()
+
+        end)
+
+          var3:Play()
+
+	    end	
+
+      end)
+
+    end
+
+  end
+
+end)
+
+local player = game.Players.LocalPlayer
+
+local function IsEntityAlive(entity)
+
+    if not entity then return false end
+
+    local humanoid = entity:FindFirstChild("Humanoid")
+
+    return humanoid and humanoid.Health > 0
+
+end
+
+local function GetEnemiesInRange(character, range)
+
+    local enemies = game:GetService("Workspace").Enemies:GetChildren()
+
+    local players = game:GetService("Players"):GetPlayers()
+
+    local targets = {}
+
+    local playerPos = character:GetPivot().Position
+
+    for _, enemy in ipairs(enemies) do
+
+        local rootPart = enemy:FindFirstChild("HumanoidRootPart")
+
+        if rootPart and IsEntityAlive(enemy) then
+
+            local distance = (rootPart.Position - playerPos).Magnitude
+
+            if distance <= range then
+
+                table.insert(targets, enemy)
+
+            end
+
+        end
+
+    end
+
+    for _, otherPlayer in ipairs(players) do
+
+        if otherPlayer ~= player and otherPlayer.Character then
+
+            local rootPart = otherPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+            if rootPart and IsEntityAlive(otherPlayer.Character) then
+
+                local distance = (rootPart.Position - playerPos).Magnitude
+
+                if distance <= range then
+
+                    table.insert(targets, otherPlayer.Character)
+
+                end
+
+            end
+
+        end
+
+    end
+
+    return targets
+
+end
 
 Tabs.Setting:AddSection("Server Manager")
 
