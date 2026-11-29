@@ -2462,9 +2462,6 @@ local Window = Fluent:CreateWindow({
     TabWidth = 140
 })
 
-if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit ]" then
-    game.Players.LocalPlayer:Kick("Lộn key rồi hoặc reset")
-end
 
 local Tabs = {
     Status = Window:AddTab({
