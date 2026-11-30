@@ -33445,6 +33445,426 @@ do
 									local n16 = 0
 
 									while n16 <= 0 do
+										game:GetService("StarterGui"):SetCore("SendNotification", { Title = "DayHubFree", Text = arg, Duration = 5 })
+										n16 = 1
+									end
+								end)
+
+								n15 = 1
+							end
+						end
+
+						do
+							local function fn54(arg, arg2)
+								local n15 = 1
+
+								while true do
+									if not (n15 <= 4) then
+										if n15 <= 6 then
+											if n15 <= 5 then
+												flag = true
+												n15 = 4
+											else
+												ui.Blur:Destroy()
+												n15 = 5
+											end
+										elseif n15 <= 7 then
+											fn53("✅ Xác thực thành công! Key của bạn còn hạn.")
+											n15 = 8
+										elseif n15 <= 8 then
+											task.wait(0.8)
+											n15 = ui.ScreenGui and 9 or 0
+										else
+											ui.ScreenGui:Destroy()
+											n15 = 0
+										end
+
+										continue
+									end
+
+									if n15 <= 1 then
+										if n15 <= 0 then
+											n15 = ui.Blur and 6 or 5
+										else
+											n15 = writefile and 3 or 2
+										end
+
+										continue
+									end
+
+									if n15 <= 2 then
+										ui.CheckKeyBtn.Text = "✅ THÀNH CÔNG!"
+										ui.StatusLabel.Text = "🚀 Đang tải dữ liệu DayHubFree..."
+										n15 = not arg2 and 7
+										if n15 then
+											continue
+										end
+										n15 = 8
+										continue
+									end
+
+									if n15 <= 3 then
+										pcall(writefile, v3, arg)
+										n15 = 2
+										continue
+									end
+
+									break
+								end
+							end
+
+							fn = nil
+
+							fn = function(arg, arg2)
+								local v67 = nil
+								local n15 = 7
+								local str35 = nil
+								local str36 = nil
+
+								while true do
+									if n15 <= 5 then
+										if n15 <= 2 then
+											if n15 <= 0 then
+												fn53("❌ Vui lòng nhập Key để vào DayHubFree!")
+												return
+											end
+
+											if n15 <= 1 then
+												return
+											end
+											n15 = 10
+											str36 = "⏳ DayHubFree đang kiểm tra Key cũ..."
+											continue
+										end
+
+										if n15 <= 3 then
+											n15 = str35 and 1 or 8
+										elseif n15 <= 4 then
+											flag2 = true
+											ui.CheckKeyBtn.Text = "⏳ Đang xác thực..."
+											arg = ui.StatusLabel
+
+											if arg2 then
+												n15 = 2
+												str35 = "Text"
+											else
+												n15 = 10
+												str35 = "Text"
+												str36 = arg2
+											end
+										else
+											n15 = 3
+											str35 = flag
+										end
+									else
+										if n15 <= 8 then
+											if n15 <= 6 then
+												arg[str35] = str36
+
+												task.spawn(function()
+													local n16 = 15
+													local tbl14 = nil
+													local flag68 = nil
+													local ok = nil
+													local n17 = nil
+													local flag69 = nil
+
+													while true do
+														if n16 <= 21 then
+															if n16 <= 10 then
+																if n16 <= 4 then
+																	if n16 <= 1 then
+																		if n16 <= 0 then
+																			flag69 = ok == "AUTHORIZED"
+																			n16 = 13
+																		else
+																			flag68 = not flag68
+																			n16 = 8
+																		end
+
+																		continue
+																	end
+
+																	if n16 <= 2 then
+																		ok, flag68, flag69 = pcall(function()
+																			local n18 = 1
+																			local v68 = nil
+																			local v69 = nil
+
+																			while not (n18 <= 0) do
+																				v68, v69 = v8(v67)
+																				n18 = 0
+																			end
+
+																			return v68, v69
+																		end)
+
+																		if ok then
+																			n16 = 16
+																		else
+																			n16 = 16
+																			flag68 = ok
+																		end
+
+																		continue
+																	end
+
+																	if n16 <= 3 then
+																		flag68 = delfile
+																		n16 = 22
+																		continue
+																	end
+
+																	flag2 = false
+																	fn54(v67, arg2)
+																	return
+																end
+
+																if n16 <= 7 then
+																	if n16 <= 5 then
+																		pcall(delfile, v3)
+																		n16 = 6
+																	elseif n16 <= 6 then
+																		ui.StatusLabel.Text = "❌ Key sai, chưa tạo Key hoặc đã hết hạn!"
+																		n16 = 35
+																	else
+																		n16 = flag69 and 37 or 19
+																	end
+																elseif n16 <= 8 then
+																	n16 = flag68 and 42 or 25
+																elseif n16 <= 9 then
+																	ui.StatusLabel.Text = "⏳ Server đang bận, thử lại sau " .. tostring(n17) .. " giây..."
+																	n16 = 41
+																else
+																	ui.StatusLabel.Text = "⏳ Vui lòng đợi một phút rồi thử lại!"
+																	n16 = 35
+																end
+
+																continue
+															end
+
+															if n16 <= 15 then
+																if n16 <= 12 then
+																	if n16 <= 11 then
+																		local v68 = tbl14[5]
+																		local v69 = tbl14[3]
+																		local n18 = tbl14[4] + v68
+																		local flag70 = v68 <= 0
+																		local flag71 = not flag70
+																		local flag72 = n18 >= v69
+																		local flag73 = n18 <= v69
+																		flag72 = flag70 and flag72
+																		flag72 = flag72 or flag71 and flag73
+																		tbl14[4] = n18
+
+																		if flag72 then
+																			n16 = 2
+																			n17 = n18
+																		else
+																			n16 = 36
+																		end
+																	else
+																		flag68 = isfile(v3)
+																		n16 = 28
+																	end
+																elseif n16 <= 13 then
+																	n16 = flag69 and 4 or 40
+																elseif n16 <= 14 then
+																	n16 = 9
+																	n17 = 12
+																else
+																	n16 = 11
+																	flag68 = false
+																	ok = "SERVER_TEMPORARY_ERROR"
+																	tbl14 = { tbl14, nil, v6 + 0, 0, 1 }
+																end
+															elseif n16 <= 18 then
+																if n16 <= 16 then
+																	n16 = ok and 32 or 20
+																elseif n16 <= 17 then
+																	if flag68 then
+																		n16 = 0
+																	else
+																		n16 = 13
+																		flag69 = flag68
+																	end
+																else
+																	flag69 = ok == "HWID_MISMATCH"
+																	n16 = 7
+																end
+															elseif n16 <= 19 then
+																flag69 = ok == "SERVER_CONFIG_ERROR"
+																n16 = 37
+															elseif n16 <= 20 then
+																n16 = ok and 17 or 34
+															else
+																n17 = v5
+																ui.StatusLabel.Text = "⏳ Quá nhiều lượt kiểm tra, đang chờ thử lại..."
+																n16 = 41
+															end
+														else
+															if n16 <= 32 then
+																if n16 <= 26 then
+																	if n16 <= 23 then
+																		if n16 <= 22 then
+																			n16 = flag68 and 5 or 6
+																		else
+																			n16 = ok == "RATE_LIMITED" and 21 or 30
+																		end
+																	elseif n16 <= 24 then
+																		ui.StatusLabel.Text = "❌ Server trả về phản hồi không hợp lệ, vui lòng thử lại!"
+																		n16 = 35
+																	elseif n16 <= 25 then
+																		n16 = ok == "INVALID" and 26 or 24
+																	else
+																		local v68 = isfile
+
+																		if v68 then
+																			n16 = 12
+																		else
+																			n16 = 28
+																			flag68 = v68
+																		end
+																	end
+
+																	continue
+																end
+
+																if n16 <= 29 then
+																	if n16 <= 27 then
+																		n16 = ok == "RATE_LIMITED" and 10 or 33
+																		continue
+																	end
+
+																	if n16 <= 28 then
+																		n16 = flag68 and 3 or 22
+																		continue
+																	end
+																	break
+																end
+
+																if n16 <= 30 then
+																	local v68 = v4[n17]
+
+																	if v68 then
+																		n16 = 9
+																		n17 = v68
+																	else
+																		n16 = 14
+																	end
+																elseif n16 <= 31 then
+																	n16 = n17 < v6 and 23 or 11
+																else
+																	ok = v7(flag69)
+																	n16 = 20
+																end
+
+																continue
+															end
+
+															if n16 <= 38 then
+																if n16 <= 35 then
+																	if n16 <= 33 then
+																		n16 = ok == "SERVER_CONFIG_ERROR" and 44 or 39
+																	elseif n16 <= 34 then
+																		n16 = 17
+																		ok = "SERVER_TEMPORARY_ERROR"
+																	else
+																		ui.CheckKeyBtn.Text = "KIỂM TRA"
+																		n16 = 29
+																	end
+																elseif n16 <= 36 then
+																	tbl14 = tbl14[1]
+																	n16 = 38
+																elseif n16 <= 37 then
+																	n16 = flag69 and 36 or 31
+																else
+																	flag2 = false
+																	n16 = ok == "HWID_MISMATCH" and 43 or 27
+																end
+															elseif n16 <= 41 then
+																if n16 <= 39 then
+																	local flag70 = ok == "SERVER_TEMPORARY_ERROR"
+
+																	if flag70 then
+																		n16 = 8
+																		flag68 = flag70
+																	else
+																		n16 = 1
+																	end
+																elseif n16 <= 40 then
+																	local flag70 = ok == "INVALID"
+
+																	if flag70 then
+																		n16 = 7
+																		flag69 = flag70
+																	else
+																		n16 = 18
+																	end
+																else
+																	task.wait(n17)
+																	n16 = 11
+																end
+															elseif n16 <= 42 then
+																ui.StatusLabel.Text = "❌ Server tạm thời không khả dụng!"
+																n16 = 35
+															elseif n16 <= 43 then
+																ui.StatusLabel.Text = "❌ Key đang được dùng ở máy khác!"
+																fn53("❌ Key bị khóa do HWID lệch! Vui lòng lấy key mới.")
+																n16 = 35
+															else
+																ui.StatusLabel.Text = "❌ Server xác thực đang sai cấu hình!"
+																n16 = 35
+															end
+														end
+													end
+												end)
+
+												n15 = 11
+											elseif n15 <= 7 then
+												local v68 = flag2
+
+												if v68 then
+													n15 = 3
+													str35 = v68
+												else
+													n15 = 5
+												end
+											else
+												v67 = v7(arg)
+												n15 = v67 == "" and 0 or 4
+											end
+
+											continue
+										end
+
+										if n15 <= 9 then
+											n15 = 6
+											str36 = "⏳ Đang kết nối server..."
+											continue
+										end
+
+										if n15 <= 10 then
+											n15 = str36 and 6 or 9
+											continue
+										end
+										break
+									end
+								end
+							end
+						end
+					end
+
+					pcall(function() if ui.GetKeyBtn then ui.GetKeyBtn:Destroy() end end)
+
+					ui.CheckKeyBtn.MouseButton1Click:Connect(function()
+						local n15 = 1
+
+						while not (n15 <= 0) do
+							fn(ui.KeyInput.Text, false)
+							n15 = 0
+						end
+					end)
 
 					do
 						local v67 = isfile
