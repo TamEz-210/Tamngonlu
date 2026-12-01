@@ -1216,7 +1216,7 @@ local uiOk, uiErr = pcall(function()
 		ImageLabel.ImageColor3 = t1.UIColor["Border Color"]
 		ImageLabel.ImageTransparency = 1
 		ImageLabel.ImageColor3 = t1.UIColor["Title Text Color"]
-		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">" .. (p5.Title or "Day Hub") .. " </font> " .. (p5.Desc or "- Blox Fruits [Premium]")
+		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">" .. (p5.Title or "Day Hub") .. " </font> " .. (p5.Desc or "- Blox Fruits ")
 	
 		local ImageLabel3 = Instance.new("ImageLabel")
 	
@@ -1296,7 +1296,7 @@ local uiOk, uiErr = pcall(function()
 		TextLabel.TextWrapped = true
 		TextLabel.TextXAlignment = Enum.TextXAlignment.Center
 		TextLabel.TextColor3 = t1.UIColor["GUI Text Color"]
-		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">Day Hub </font> - Blox Fruits [Premium]"
+		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">Day Hub </font> - Blox Fruits"
 		Frame4.Name = "Background1"
 		Frame4.Parent = Frame7
 		Frame4.Position = UDim2.new(0, 5, 0, 0)
@@ -7538,6 +7538,16 @@ getgenv().TopiTranslator = (function()
 end)()
 
 Main = guardUI(A.CreateMain({ Title = "Blox Fruit", Desc = " - Blox Fruit By wzarii" }), "Main")
+PageIntro = Main.CreatePage({ Page_Name = "Giới thiệu", Page_Title = "Giới thiệu" })
+SectionIntro = PageIntro.CreateSection("About Me")
+SectionIntro.CreateLabel({ Title = "Tên: Tâm" })
+SectionIntro.CreateLabel({ Title = "Biệt danh: Day" })
+SectionIntro.CreateLabel({ Title = "Discord: https://discord.gg/wsYEPPy6fy" })
+SectionIntro.CreateButton({ Title = "Copy Discord Link" }, function()
+    if setclipboard then
+        pcall(setclipboard, "https://discord.gg/wsYEPPy6fy")
+    end
+end)
 PageShop = Main.CreatePage({ Page_Name = "Shop", Page_Title = "Shop" })
 getgenv().Options = A.Options
 SectionShopMisc = PageShop.CreateSection("Misc Shop")
@@ -14901,6 +14911,26 @@ do
 	end
 end
 FarmMain = Main.CreatePage({ Page_Name = "Farming", Page_Title = "Farming" })
+-- One Click page is placed immediately after Farming in the tab order.
+OneClickMain = Main.CreatePage({ Page_Name = "One Click", Page_Title = "One Click" })
+OneClickGodhumanSection = OneClickMain.CreateSection("Godhuman Progress")
+getgenv().OneClickGodhumanStatus = OneClickGodhumanSection.CreateLabel({ Title = "Status: Idle" })
+OneClickGodhumanSection.CreateToggle({ Title = "Auto Godhuman [Experimental]", Desc = "Auto farm mastery/materials and attempt required melee unlocks.", Default = false }, function(enabled)
+    getgenv().AutoGodhumanEnabled = enabled
+    if enabled then
+        task.spawn(function()
+            if getgenv().StartAutoGodhuman then
+                getgenv().StartAutoGodhuman()
+            else
+                getgenv().OneClickGodhumanStatus.SetText("Status: initializing...")
+                repeat task.wait(0.25) until getgenv().StartAutoGodhuman or not getgenv().AutoGodhumanEnabled
+                if getgenv().AutoGodhumanEnabled and getgenv().StartAutoGodhuman then
+                    getgenv().StartAutoGodhuman()
+                end
+            end
+        end)
+    end
+end)
 SettingAutoFarmSection = FarmMain.CreateSection("Setting Farm")
 SettingAutoFarmSection.CreateDropdown(
 	{
@@ -14988,7 +15018,7 @@ MasteryFarmSection = FarmMain.CreateSection("Mastery Farm")
 MasteryFarmSection.CreateDropdown(
 	{
 		Title = "Select Method Farm Mastery",
-		List = { "Blox Fruit", "Gun" },
+		List = { "Blox Fruit", "Gun", "Melee" },
 		Search = true,
 		Selected = false,
 		Default = Settings["Select Method Farm Mastery"] or nil,
@@ -37003,3 +37033,194 @@ if not getgenv().BananaCatMainLoop then
 end
 __BF_FinishLoading()
 getgenv().__BF_LOADED = game.JobId
+
+
+-- One Click / Auto Godhuman controller.
+-- Uses the existing Farming loop for mastery and material farming.
+do
+    local GODHUMAN_STYLES = {
+        { Name = "Black Leg", Remote = "BuyBlackLeg", Mastery = 400 },
+        { Name = "Electro", Remote = "BuyElectro", Mastery = 400 },
+        { Name = "Fishman Karate", Remote = "BuyFishmanKarate", Mastery = 400 },
+        { Name = "Dragon Claw", Remote = "DragonClaw", Mastery = 400 },
+        { Name = "Superhuman", Remote = "BuySuperhuman", Mastery = 400 },
+        { Name = "Death Step", Remote = "BuyDeathStep", Mastery = 400 },
+        { Name = "Sharkman Karate", Remote = "BuySharkmanKarate", Mastery = 400 },
+        { Name = "Electric Claw", Remote = "BuyElectricClaw", Mastery = 400 },
+        { Name = "Dragon Talon", Remote = "BuyDragonTalon", Mastery = 400 },
+    }
+    local GODHUMAN_MATERIALS = {
+        { Name = "Fish Tail", Count = 20 },
+        { Name = "Dragon Scale", Count = 10 },
+        { Name = "Magma Ore", Count = 20 },
+        { Name = "Mystic Droplet", Count = 10 },
+    }
+    local function GodhumanStatus(message)
+        pcall(function()
+            if getgenv().OneClickGodhumanStatus then
+                getgenv().OneClickGodhumanStatus.SetText("Status: " .. tostring(message))
+            end
+        end)
+    end
+    local function GodhumanTool(name)
+        local character = t and t.Character
+        local backpack = t and t:FindFirstChild("Backpack")
+        return (character and character:FindFirstChild(name)) or (backpack and backpack:FindFirstChild(name))
+    end
+    local function GodhumanMastery(name)
+        local tool = GodhumanTool(name)
+        local level = tool and tool:FindFirstChild("Level")
+        return level and tonumber(level.Value) or 0
+    end
+    local function GodhumanInvoke(...)
+        local args = {...}
+        local ok, result = pcall(function()
+            return game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer(unpack(args))
+        end)
+        return ok, result
+    end
+    local function GodhumanBuyStyle(style)
+        if style.Remote == "DragonClaw" then
+            GodhumanInvoke("BlackbeardReward", "DragonClaw", "1")
+            task.wait(0.25)
+            GodhumanInvoke("BlackbeardReward", "DragonClaw", "2")
+        else
+            GodhumanInvoke(style.Remote)
+        end
+    end
+    local function GodhumanSave(key, value)
+        Settings[key] = value
+        pcall(function() SaveSettings(key, value) end)
+    end
+    local function GodhumanRestore(snapshot)
+        for key, value in pairs(snapshot) do
+            GodhumanSave(key, value)
+        end
+    end
+
+    getgenv().StartAutoGodhuman = function()
+        if getgenv().AutoGodhumanWorker then return end
+        getgenv().AutoGodhumanWorker = true
+        local original = {
+            ["Start Farm"] = Settings["Start Farm"] or false,
+            ["Farm Mastery"] = Settings["Farm Mastery"] or false,
+            ["Farm Material"] = Settings["Farm Material"] or false,
+            ["Select Method Farm Mastery"] = Settings["Select Method Farm Mastery"] or "Blox Fruit",
+            ["Select Weapon"] = Settings["Select Weapon"] or "Melee",
+            ["Select Material"] = Settings["Select Material"],
+        }
+        local function active()
+            return getgenv().AutoGodhumanEnabled == true
+        end
+        local function waitActive(seconds)
+            local untilTime = tick() + (seconds or 1)
+            repeat task.wait(0.2) until tick() >= untilTime or not active()
+            return active()
+        end
+        local function startMeleeFarm(name)
+            GodhumanSave("Farm Material", false)
+            GodhumanSave("Select Method Farm Mastery", "Melee")
+            GodhumanSave("Select Weapon", "Melee")
+            GodhumanSave("Farm Mastery", true)
+            GodhumanSave("Start Farm", true)
+            GodhumanInvoke("LoadItem", name)
+        end
+        local function startMaterialFarm(name)
+            GodhumanSave("Farm Mastery", false)
+            GodhumanSave("Select Material", name)
+            GodhumanSave("Farm Material", true)
+            GodhumanSave("Start Farm", true)
+        end
+
+        task.spawn(function()
+            local ok, err = pcall(function()
+                if game.PlaceId ~= getgenv().CheckPlaceId3 then
+                    GodhumanStatus("Cần ở Third Sea để bắt đầu tiến trình Godhuman")
+                    return
+                end
+
+                for _, style in ipairs(GODHUMAN_STYLES) do
+                    if not active() then return end
+                    local tool = GodhumanTool(style.Name)
+                    if not tool then
+                        GodhumanStatus("Đang thử mở võ: " .. style.Name)
+                        GodhumanBuyStyle(style)
+                        local deadline = tick() + 8
+                        repeat task.wait(0.25); tool = GodhumanTool(style.Name) until tool or tick() >= deadline or not active()
+                    end
+                    if not active() then return end
+                    if not tool then
+                        GodhumanStatus("Chưa mở được " .. style.Name .. ". Đang thử lại")
+                        for attempt = 1, 3 do
+                            if not active() then return end
+                            GodhumanBuyStyle(style)
+                            if not waitActive(5) then return end
+                            tool = GodhumanTool(style.Name)
+                            if tool then break end
+                        end
+                        if not tool then
+                            GodhumanStatus("Tạm dừng: " .. style.Name .. " còn thiếu quest/vật phẩm mở võ")
+                            return
+                        end
+                    end
+                    if not active() then return end
+                    local mastery = GodhumanMastery(style.Name)
+                    if mastery < style.Mastery then
+                        GodhumanStatus("Đang farm mastery " .. style.Name .. " (" .. mastery .. "/400)")
+                        startMeleeFarm(style.Name)
+                        while active() and GodhumanMastery(style.Name) < style.Mastery do
+                            GodhumanInvoke("LoadItem", style.Name)
+                            waitActive(4)
+                        end
+                    end
+                end
+
+                if not active() then return end
+                for _, material in ipairs(GODHUMAN_MATERIALS) do
+                    if not active() then return end
+                    local hasMaterial = false
+                    pcall(function() hasMaterial = getgenv().CheckCountItem(material.Name, material.Count) end)
+                    if not hasMaterial then
+                        GodhumanStatus("Đang farm " .. material.Name .. " (cần " .. material.Count .. ")")
+                        startMaterialFarm(material.Name)
+                        while active() do
+                            pcall(function() hasMaterial = getgenv().CheckCountItem(material.Name, material.Count) end)
+                            if hasMaterial then break end
+                            waitActive(4)
+                        end
+                    end
+                end
+
+                if not active() then return end
+                if game.PlaceId ~= getgenv().CheckPlaceId3 then
+                    GodhumanStatus("Đang quay lại Third Sea để mua Godhuman")
+                    GodhumanInvoke("TravelZou")
+                    local travelDeadline = tick() + 45
+                    repeat task.wait(0.5) until game.PlaceId == getgenv().CheckPlaceId3 or tick() >= travelDeadline or not active()
+                end
+                if not active() then return end
+                local data = t and t:FindFirstChild("Data")
+                local beli = data and data:FindFirstChild("Beli") and data.Beli.Value or 0
+                local fragments = data and data:FindFirstChild("Fragments") and data.Fragments.Value or 0
+                if beli < 5000000 or fragments < 5000 then
+                    GodhumanStatus("Thiếu tiền/fragments: " .. tostring(beli) .. " Beli, " .. tostring(fragments) .. " Fragments")
+                    return
+                end
+                GodhumanStatus("Đủ điều kiện cơ bản, đang yêu cầu mua Godhuman")
+                GodhumanInvoke("BuyGodhuman")
+                task.wait(2)
+                if GodhumanTool("Godhuman") then
+                    GodhumanStatus("Hoàn tất! Đã có Godhuman")
+                else
+                    GodhumanStatus("Server chưa chấp nhận mua Godhuman; kiểm tra điều kiện còn thiếu")
+                end
+            end)
+            if not ok then
+                GodhumanStatus("Lỗi: " .. tostring(err))
+            end
+            GodhumanRestore(original)
+            getgenv().AutoGodhumanWorker = false
+            if not active() then GodhumanStatus("Đã dừng") end
+        end)
+    end
+end
