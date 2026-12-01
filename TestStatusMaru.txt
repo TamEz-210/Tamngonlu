@@ -16,8 +16,8 @@ local notificationCooldown = 10
 local currentTime = tick()
 if currentTime - lastNotificationTime >= notificationCooldown then
     game.StarterGui:SetCore("SendNotification", {
-        Title = "Maru check",
-        Text = "Loading...",
+        Title = "Maru Hub",
+        Text = "Success!",
         Duration = 5
     })
     lastNotificationTime = currentTime
@@ -56,7 +56,7 @@ if Util then
     end
 end
 task.wait("1")
-loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))()
+loadstring(game:HttpGet("https://pastefy.app/UL1tylFJ/raw"))()
 task.spawn(function()
 
     local HttpService = game:GetService("HttpService")
@@ -154,13 +154,13 @@ end
 repeat
     local start = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded()
     task.wait()
-until start
-
-World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
-
-World2 = game.PlaceId == 4442272183 or game.PlaceId == 79091703265657
-
-World3 = game.PlaceId == 7449423635 or game.PlaceId == 100117331123089
+until game:IsLoaded()
+if game.PlaceId == 2753915549 then
+    World1 = true
+elseif game.PlaceId == 4442272183 then
+    World2 = true
+elseif game.PlaceId == 7449423635 then
+    World3 = true
 
 Sea = World1 or World2 or World3
 Marines = function() replicated.Remotes.CommF_:InvokeServer("SetTeam","Marines") end
@@ -2512,7 +2512,7 @@ local subtitle = "[ Blox Fruit By Day ]"
 local Window = Fluent:CreateWindow({
     Title = title,
     SubTitle = subtitle,
-    Size = UDim2.fromOffset(550, 388),
+    Size = UDim2.fromOffset(475, 380),
     Acrylic = true,
     Theme = "Dark",
     MinimizeKey = Enum.KeyCode.LeftControl,
