@@ -1,55 +1,68 @@
--- Combined build: Banana_4 startup/loading scaffold + Maru main UI/features.
--- Banana_4 legacy feature body and Maru's extra external auto-loaders are intentionally omitted.
-if not game:IsLoaded() then
-    game.Loaded:Wait()
-end
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local VirtualUser = game:GetService("VirtualUser")
-local RunService = game:GetService("RunService")
-local HttpService = game:GetService("HttpService")
-local Player = Players.LocalPlayer
-local plr = Player
+task.wait("1")
+loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))()
+task.spawn(function()
 
--- Wait for essential game objects without short timeouts that can return nil on new servers.
-local Remotes = ReplicatedStorage:WaitForChild("Remotes")
-local CommF = Remotes:WaitForChild("CommF_")
-local PlayerGui = Player:WaitForChild("PlayerGui")
+    local HttpService = game:GetService("HttpService")
 
--- Notifications are optional; failure to display one must not stop menu startup.
-pcall(function()
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "Maru Hub",
-        Text = "Loading...",
-        Duration = 5
-    })
+    local Players = game:GetService("Players")
+
+    local LP = Players.LocalPlayer
+
+
+
+    repeat task.wait() until game:IsLoaded()
+
+    repeat task.wait() until LP and LP.Character
+
+
+
+    local success, err = pcall(function()
+
+        loadstring(game:HttpGet("https://pastefy.app/wTNqqh25/raw"))()
+
+    end)
+
+
+
+    if not success then
+
+        warn("Falha ao executar auto-load:", err)
+
+    end
+
 end)
-
-local Character = plr.Character or plr.CharacterAdded:Wait()
-local Humanoid = Character:WaitForChild("Humanoid")
-local RootPart = Character:WaitForChild("HumanoidRootPart")
-local PlayerData = plr:WaitForChild("Data")
-local LevelValue = PlayerData:WaitForChild("Level")
--- Energy is optional during initial spawn; avoid blocking the whole UI on it.
-local EnergyValue = Character:FindFirstChild("Energy")
 
 do
 
   ply = game.Players
+
   plr = ply.LocalPlayer
-  Root = RootPart
+
+  Root = plr.Character.HumanoidRootPart
+
   replicated = game:GetService("ReplicatedStorage")
-  Lv = LevelValue.Value
+
+  Lv = game.Players.LocalPlayer.Data.Level.Value
+
   TeleportService = game:GetService("TeleportService")
+
   TW = game:GetService("TweenService")
-  Lighting = game:GetService("Lighting")
-  Enemies = workspace:WaitForChild("Enemies")
+
+  Lighting = game:GetService("Lighting")  
+
+  Enemies = workspace.Enemies
+
   vim1 = game:GetService("VirtualInputManager")
+
   vim2 = game:GetService("VirtualUser")
+
   TeamSelf = plr.Team
+
   RunSer = game:GetService("RunService")
-  Stats = game:GetService("Stats")
-  Energy = EnergyValue and EnergyValue.Value or 0
+
+  Stats = game:GetService("Stats")  
+
+  Energy = plr.Character.Energy.Value
 
   Boss = {}
 
@@ -81,13 +94,10 @@ do
 
 end
 
--- Do not wait forever for the old Main.Loading GUI: newer game builds may not create it.
-repeat task.wait() until game:IsLoaded()
-local playerGui = plr:WaitForChild("PlayerGui")
-local mainGui = playerGui:WaitForChild("Main", 15)
-if not mainGui then
-    warn("Main GUI was not found after 15 seconds; continuing startup without the old Loading check.")
-end
+repeat
+    local start = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded()
+    task.wait()
+until start
 
 World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
 
@@ -2435,102 +2445,44 @@ QuestNeta = function()
 
 end
 
-task.wait(1)
+task.wait("1")
 
-local FluentSource = game:HttpGet("https://pastefy.app/DkAqkRMp/raw")
-assert(type(FluentSource) == "string" and #FluentSource > 0, "Fluent library download returned empty content")
-local FluentLoader = loadstring(FluentSource)
-assert(type(FluentLoader) == "function", "Fluent library could not be compiled")
-local Fluent, SaveManager, InterfaceManager = FluentLoader()
+print("--[[Loaded UI]]--")
+local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/DkAqkRMp/raw"))()
 
-local title = "Maru Hub Premium by Day"
-local subtitle = "[ Blox Fruit ]"
+local title = "Maru Hub Premium"
+local subtitle = "[ Blox Fruit By Day ]"
 
 local Window = Fluent:CreateWindow({
     Title = title,
     SubTitle = subtitle,
-    Size = UDim2.fromOffset(550, 388),
+    Size = UDim2.fromOffset(475, 380),
     Acrylic = true,
     Theme = "Dark",
     MinimizeKey = Enum.KeyCode.LeftControl,
     TabWidth = 140
 })
 
+if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit By Day ]" then
+    game.Players.LocalPlayer:Kick("Lộn key rồi hoặc reset")
+end
+
 local Tabs = {
-    Status = Window:AddTab({
-        Title = "Status",
-        Icon = "bar-chart"
-    }),
-
-    Settings = Window:AddTab({
-        Title = "Farm Settings",
-        Icon = "wrench"
-    }),
-
-    Main = Window:AddTab({
-        Title = "Main",
-        Icon = "home"
-    }),
-
-    MultiFarm = Window:AddTab({
-        Title = "Multi Farm",
-        Icon = "component"
-    }),
-
-    Quest = Window:AddTab({
-        Title = "Quests",
-        Icon = "scroll"
-    }),
-
-    Quests = Window:AddTab({
-        Title = "Items",
-        Icon = "package"
-    }),
-
-    Mirage = Window:AddTab({
-        Title = "Race",
-        Icon = "star"
-    }),
-
-    SeaEvent = Window:AddTab({
-        Title = "Sea Events",
-        Icon = "waves"
-    }),
-
-    Raids = Window:AddTab({
-        Title = "Raid",
-        Icon = "swords"
-    }),
-
-    Dungeons = Window:AddTab({
-        Title = "Dungeon",
-        Icon = "door-open"
-    }),
-
-    Locations = Window:AddTab({
-        Title = "Location",
-        Icon = "compass"
-    }),
-
-    Fruit = Window:AddTab({
-        Title = "Fruit",
-        Icon = "apple"
-    }),
-
-    Shop = Window:AddTab({
-        Title = "Shop",
-        Icon = "shopping-cart"
-    }),
-
-    Combat = Window:AddTab({
-        Title = "PVP",
-        Icon = "users"
-    }),
-
-    Setting = Window:AddTab({
-        Title = "Settings",
-        Icon = "settings"
-    })
+    Status       = Window:AddTab({ Title = "Status",         Icon = "bar-chart" }),
+    Settings     = Window:AddTab({ Title = "Farm Settings",  Icon = "wrench" }),
+    Main         = Window:AddTab({ Title = "Main",           Icon = "home" }),
+    MultiFarm    = Window:AddTab({ Title = "Multi Farm",     Icon = "component" }),
+    Quest        = Window:AddTab({ Title = "Quests",          Icon = "scroll" }),
+    Quests       = Window:AddTab({ Title = "Items",          Icon = "package" }),
+    Mirage         = Window:AddTab({ Title = "Race",           Icon = "star" }),
+    SeaEvent     = Window:AddTab({ Title = "Sea Events",     Icon = "waves" }),
+    Raids        = Window:AddTab({ Title = "Raid",           Icon = "swords" }),
+    Dungeons     = Window:AddTab({ Title = "Dungeon",        Icon = "door-open" }),
+    Locations    = Window:AddTab({ Title = "Location",       Icon = "compass" }),
+    Fruit        = Window:AddTab({ Title = "Fruits",         Icon = "apple" }),
+    Shop         = Window:AddTab({ Title = "Shop",           Icon = "shopping-cart" }),
+    Combat       = Window:AddTab({ Title = "PVP",            Icon = "users" }),
+    Setting      = Window:AddTab({ Title = "Settings",       Icon = "settings" })
 }
 
 Tabs.Status:AddSection("Server Stats")
