@@ -1,188 +1,56 @@
-task.wait(1.5)
-local LoadingFinished = false
-task.spawn(function()
-
-local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-
-if playerGui:FindFirstChild("LoadingScreen") then
-    playerGui:FindFirstChild("LoadingScreen"):Destroy()
+-- Combined build: Banana_4 startup/loading scaffold + Maru main UI/features.
+-- Banana_4 legacy feature body and Maru's extra external auto-loaders are intentionally omitted.
+if not game:IsLoaded() then
+    game.Loaded:Wait()
 end
-
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "LoadingScreen"
-screenGui.IgnoreGuiInset = true
-screenGui.DisplayOrder = 999
-screenGui.ResetOnSpawn = false
-screenGui.Parent = game:GetService("CoreGui")
-
-local background = Instance.new("Frame")
-background.Name = "Background"
-background.Size = UDim2.new(1, 0, 1, 0)
-background.BackgroundColor3 = Color3.new(0, 0, 0)
-background.BackgroundTransparency = 0.5
-background.BorderSizePixel = 0
-background.ZIndex = 1
-background.Parent = screenGui
-
-local circle = Instance.new("Frame")
-circle.Name = "Circle"
-circle.AnchorPoint = Vector2.new(0.5, 0.5)
-circle.Position = UDim2.new(0.5, 0, 0.45, 0)
-circle.Size = UDim2.new(0, 90, 0, 90)
-circle.BackgroundTransparency = 1
-circle.ZIndex = 2
-circle.Parent = background
-
-local circleCorner = Instance.new("UICorner")
-circleCorner.CornerRadius = UDim.new(1, 0)
-circleCorner.Parent = circle
-
-local circleStroke = Instance.new("UIStroke")
-circleStroke.Color = Color3.new(1, 1, 1)
-circleStroke.Thickness = 10
-circleStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-circleStroke.Parent = circle
-
-local loadingText = Instance.new("TextLabel")
-loadingText.Name = "LoadingText"
-loadingText.AnchorPoint = Vector2.new(0.5, 0.5)
-loadingText.Position = UDim2.new(0.5, 0, 0.45, 90)
-loadingText.Size = UDim2.new(0, 300, 0, 40)
-loadingText.BackgroundTransparency = 1
-loadingText.Text = "Loading..."
-loadingText.TextColor3 = Color3.new(1, 1, 1)
-loadingText.Font = Enum.Font.GothamBold
-loadingText.TextSize = 28
-loadingText.ZIndex = 2
-loadingText.Parent = background
-
-pcall(function()
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "Maru Hub",
-        Text = "Success!",
-        Icon = "rbxassetid://9681970193",
-        Duration = 15
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VirtualUser = game:GetService("VirtualUser")
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+local Player = Players.LocalPlayer
+local plr = Player
+local Remotes = ReplicatedStorage:WaitForChild("Remotes", 5)
+local CommF = Remotes:WaitForChild("CommF_", 5) 
+local PlayerGui = Player:WaitForChild("PlayerGui", 5)
+local MainGui = PlayerGui:WaitForChild("Main", 5)
+local lastNotificationTime = 0
+local notificationCooldown = 10
+local currentTime = tick()
+if currentTime - lastNotificationTime >= notificationCooldown then
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "check whitelist ",
+        Text = "Loading...",
+        Duration = 5
     })
-end)
-
-local blinkTween = TweenService:Create(
-    loadingText,
-    TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, 0),
-    {TextTransparency = 0.4}
-)
-blinkTween:Play()
-
-local originalSize = circle.Size
-local pulseSize = UDim2.new(0, originalSize.X.Offset * 1.15, 0, originalSize.Y.Offset * 1.15)
-local pulseLoopActive = true
-
-local function playPulse()
-    if not pulseLoopActive then return end
-
-    local growTween = TweenService:Create(
-        circle,
-        TweenInfo.new(0.25, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
-        {Size = pulseSize}
-    )
-
-    growTween:Play()
-
-    growTween.Completed:Connect(function()
-        if not pulseLoopActive then return end
-
-        TweenService:Create(
-            circle,
-            TweenInfo.new(0.25, Enum.EasingStyle.Sine, Enum.EasingDirection.In),
-            {Size = originalSize}
-        ):Play()
-    end)
+    lastNotificationTime = currentTime
 end
 
-local elapsed = 0
-
-while elapsed < 12 do
-    task.wait(1)
-    elapsed += 1
-
-    if elapsed == 5 or elapsed == 10 then
-        playPulse()
-    end
-end
-
-blinkTween:Cancel()
-pulseLoopActive = false
-
-local fadeOutBg = TweenService:Create(
-    background,
-    TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-    {BackgroundTransparency = 1}
-)
-
-local fadeOutCircle = TweenService:Create(
-    circleStroke,
-    TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-    {Transparency = 1}
-)
-
-local fadeOutText = TweenService:Create(
-    loadingText,
-    TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-    {TextTransparency = 1}
-)
-
-fadeOutBg:Play()
-fadeOutCircle:Play()
-fadeOutText:Play()
-
-fadeOutBg.Completed:Wait()
-
-screenGui:Destroy()
-LoadingFinished = true
-
-end)
-
-repeat task.wait() until LoadingFinished
-repeat task.wait() until game:IsLoaded()
-local Players = game:GetService("Players")
-plr = Players.LocalPlayer
-repeat task.wait() until plr and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") and plr:FindFirstChild("Data") and plr.Data:FindFirstChild("Level")
+repeat task.wait() until plr and plr.Character
+local Character = plr.Character or plr.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RootPart = Character:WaitForChild("HumanoidRootPart")
+local PlayerData = plr:WaitForChild("Data")
+local LevelValue = PlayerData:WaitForChild("Level")
+local EnergyValue = Character:WaitForChild("Energy")
 
 do
 
   ply = game.Players
-
   plr = ply.LocalPlayer
-
-  Root = plr.Character:WaitForChild("HumanoidRootPart")
-
+  Root = RootPart
   replicated = game:GetService("ReplicatedStorage")
-
-  Lv = game.Players.LocalPlayer.Data.Level.Value
-
+  Lv = LevelValue.Value
   TeleportService = game:GetService("TeleportService")
-
   TW = game:GetService("TweenService")
-
-  Lighting = game:GetService("Lighting")  
-
+  Lighting = game:GetService("Lighting")
   Enemies = workspace:WaitForChild("Enemies")
-
   vim1 = game:GetService("VirtualInputManager")
-
   vim2 = game:GetService("VirtualUser")
-
   TeamSelf = plr.Team
-
   RunSer = game:GetService("RunService")
-
-  Stats = game:GetService("Stats")  
-
-  local energyObject = plr.Character:FindFirstChild("Energy")
-  Energy = energyObject and energyObject.Value or 0
+  Stats = game:GetService("Stats")
+  Energy = EnergyValue.Value
 
   Boss = {}
 
@@ -214,7 +82,13 @@ do
 
 end
 
-repeat task.wait() until game:IsLoaded() and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+-- Do not wait forever for the old Main.Loading GUI: newer game builds may not create it.
+repeat task.wait() until game:IsLoaded()
+local playerGui = plr:WaitForChild("PlayerGui")
+local mainGui = playerGui:WaitForChild("Main", 15)
+if not mainGui then
+    warn("Main GUI was not found after 15 seconds; continuing startup without the old Loading check.")
+end
 
 World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
 
@@ -223,10 +97,6 @@ World2 = game.PlaceId == 4442272183 or game.PlaceId == 79091703265657
 World3 = game.PlaceId == 7449423635 or game.PlaceId == 100117331123089
 
 Sea = World1 or World2 or World3
-if not Sea then
-    warn("Maru Hub: Place ID chưa được hỗ trợ.")
-    return
-end
 Marines = function() replicated.Remotes.CommF_:InvokeServer("SetTeam","Marines") end
 
 Pirates = function() replicated.Remotes.CommF_:InvokeServer("SetTeam","Pirates") end
@@ -333,9 +203,7 @@ Attack.Alive = function(model)
 end
 
 Attack.Pos = function(model, dist)
-    local targetRoot = model and model:FindFirstChild("HumanoidRootPart")
-    if not targetRoot or not Root or not Root.Parent then return false end
-    return (Root.Position - targetRoot.Position).Magnitude <= dist
+    return (Root.Position - model.Position).Magnitude <= dist
 end
 
 Attack.Dist = function(model, dist)
@@ -2570,10 +2438,14 @@ end
 
 task.wait(1)
 
-local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/DkAqkRMp/raw"))()
+local FluentSource = game:HttpGet("https://pastefy.app/DkAqkRMp/raw")
+assert(type(FluentSource) == "string" and #FluentSource > 0, "Fluent library download returned empty content")
+local FluentLoader = loadstring(FluentSource)
+assert(type(FluentLoader) == "function", "Fluent library could not be compiled")
+local Fluent, SaveManager, InterfaceManager = FluentLoader()
 
-local title = "Maru Hub Premium"
-local subtitle = "[ Blox Fruit By Day ]"
+local title = "Maru Hub Premium by Day"
+local subtitle = "[ Blox Fruit ]"
 
 local Window = Fluent:CreateWindow({
     Title = title,
@@ -2584,10 +2456,6 @@ local Window = Fluent:CreateWindow({
     MinimizeKey = Enum.KeyCode.LeftControl,
     TabWidth = 140
 })
-
-if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit By Day ]" then
-    game.Players.LocalPlayer:Kick("Lộn key rồi hoặc reset")
-end
 
 local Tabs = {
     Status = Window:AddTab({
@@ -5841,7 +5709,7 @@ spawn(function()
 
             else
 
-              _tp(CFrame.new(970.369446, 142.653198, 1217.3667, 0.162079468, -4.85452638e-08, -0.986777723, 1.03357589e-08, 1, -4.74980872e-08, 0.986777723, -2.50063148e-09, 0.162079468))
+              _tp(CFrame.nee(970.369446, 142.653198, 1217.3667, 0.162079468, -4.85452638e-08, -0.986777723, 1.03357589e-08, 1, -4.74980872e-08, 0.986777723, -2.50063148e-09, 0.162079468))
 
             end
 
