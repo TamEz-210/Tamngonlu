@@ -16,8 +16,8 @@ local notificationCooldown = 10
 local currentTime = tick()
 if currentTime - lastNotificationTime >= notificationCooldown then
     game.StarterGui:SetCore("SendNotification", {
-        Title = "Maru Hub",
-        Text = "success!",
+        Title = "check whitelist ",
+        Text = "Loading...",
         Duration = 5
     })
     lastNotificationTime = currentTime
@@ -73,6 +73,190 @@ plr = Players.LocalPlayer
 replicated = ReplicatedStorage
 Root = plr.Character:WaitForChild("HumanoidRootPart")
 Sec = 0.1
+
+-- Core farm helpers: restored from the Maru source and made respawn-safe.
+local FarmTweenService = game:GetService("TweenService")
+local FarmCurrentTween = nil
+shouldTween = true
+if _B == nil then _B = getgenv().BringMonster end
+
+local function RefreshFarmRoot()
+    local character = plr and plr.Character
+    Root = character and character:FindFirstChild("HumanoidRootPart") or nil
+    return Root
+end
+
+plr.CharacterAdded:Connect(function(character)
+    local newRoot = character:WaitForChild("HumanoidRootPart", 10)
+    if newRoot then Root = newRoot end
+end)
+
+_tp = function(target)
+    if typeof(target) ~= "CFrame" then return false end
+    local character = plr and plr.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not humanoid or humanoid.Health <= 0 or not root then return false end
+    if getgenv().StopTween then return false end
+
+    if FarmCurrentTween then
+        pcall(function() FarmCurrentTween:Cancel() end)
+        FarmCurrentTween = nil
+    end
+
+    local distance = (target.Position - root.Position).Magnitude
+    if distance <= 8 then
+        root.CFrame = target
+        return true
+    end
+
+    local speed = tonumber(getgenv().TweenSpeed) or 350
+    speed = math.max(50, math.min(speed, 1200))
+    local duration = math.max(distance / speed, 0.05)
+    FarmCurrentTween = FarmTweenService:Create(
+        root,
+        TweenInfo.new(duration, Enum.EasingStyle.Linear),
+        {CFrame = target}
+    )
+    local activeTween = FarmCurrentTween
+    activeTween:Play()
+    while activeTween.PlaybackState == Enum.PlaybackState.Playing do
+        if plr.Character ~= character or getgenv().StopTween then
+            pcall(function() activeTween:Cancel() end)
+            break
+        end
+        task.wait()
+    end
+    if FarmCurrentTween == activeTween then FarmCurrentTween = nil end
+    return true
+end
+
+notween = function(target)
+    if typeof(target) ~= "CFrame" then return end
+    local root = RefreshFarmRoot()
+    if root and not getgenv().StopTween then root.CFrame = target end
+end
+
+weaponSc = function(category)
+    local character = plr and plr.Character
+    local backpack = plr and plr:FindFirstChildOfClass("Backpack")
+    if not character or not backpack then return end
+    for _, tool in ipairs(backpack:GetChildren()) do
+        if tool:IsA("Tool") and tool.ToolTip == category then
+            EquipWeapon(tool.Name)
+            return tool
+        end
+    end
+end
+
+Useskills = function(category, skill)
+    if category == "Melee" or category == "Sword" or category == "Gun" or category == "Blox Fruit" then
+        weaponSc(category)
+    end
+    local input = game:GetService("VirtualInputManager")
+    local key = tostring(skill or "")
+    local keyCode = Enum.KeyCode[key]
+    if keyCode then
+        pcall(function() input:SendKeyEvent(true, keyCode, false, game) end)
+        task.wait(0.05)
+        pcall(function() input:SendKeyEvent(false, keyCode, false, game) end)
+    end
+end
+
+BringEnemy = function()
+    if _B == false then return end
+    local enemies = workspace:FindFirstChild("Enemies")
+    if not enemies or not PosMon then return end
+    local targetName = getgenv().CurrentMobName or getgenv().CurrentBoneName
+    for _, enemy in ipairs(enemies:GetChildren()) do
+        local hum = enemy:FindFirstChildOfClass("Humanoid")
+        local enemyRoot = enemy:FindFirstChild("HumanoidRootPart") or enemy.PrimaryPart
+        if hum and hum.Health > 0 and enemyRoot
+            and (not targetName or enemy.Name == targetName)
+            and (enemyRoot.Position - PosMon).Magnitude <= 400 then
+            pcall(function()
+                enemyRoot.CFrame = CFrame.new(PosMon)
+                enemyRoot.CanCollide = false
+                hum.WalkSpeed = 0
+                hum.JumpPower = 0
+            end)
+        end
+    end
+end
+
+Attack = Attack or {}
+Attack.__index = Attack
+Attack.Alive = function(model)
+    local hum = model and model:FindFirstChildOfClass("Humanoid")
+    return hum ~= nil and hum.Health > 0
+end
+Attack.Pos = function(model, distance)
+    local root = RefreshFarmRoot()
+    local targetRoot = model and model:FindFirstChild("HumanoidRootPart")
+    return root ~= nil and targetRoot ~= nil and (root.Position - targetRoot.Position).Magnitude <= (distance or 0)
+end
+Attack.Dist = Attack.Pos
+Attack.DistH = function(model, distance)
+    return not Attack.Pos(model, distance)
+end
+
+local function FarmPositionTarget(model, height, side)
+    if not Attack.Alive(model) then return end
+    local targetRoot = model:FindFirstChild("HumanoidRootPart")
+    if not targetRoot then return end
+    if not model:GetAttribute("Locked") then
+        pcall(function() model:SetAttribute("Locked", targetRoot.CFrame) end)
+    end
+    PosMon = targetRoot.Position
+    pcall(BringEnemy)
+    if _G.SelectWeapon and type(EquipWeapon) == "function" then
+        pcall(EquipWeapon, _G.SelectWeapon)
+    end
+    _tp(targetRoot.CFrame * CFrame.new(side or 0, height or 15, 0))
+end
+
+Attack.Kill = function(model, enabled)
+    if enabled then FarmPositionTarget(model, 15, 0) end
+end
+Attack.Kill2 = function(model, enabled)
+    if enabled then FarmPositionTarget(model, 25, 8) end
+end
+Attack.KillSea = function(model, enabled)
+    if enabled then FarmPositionTarget(model, 15, 8) end
+end
+Attack.Sword = function(model, enabled)
+    if enabled then
+        weaponSc("Sword")
+        FarmPositionTarget(model, 30, 0)
+    end
+end
+Attack.Mas = function(model, enabled)
+    if not enabled or not Attack.Alive(model) then return end
+    local hum = model:FindFirstChildOfClass("Humanoid")
+    if HealthM and hum.Health <= HealthM then
+        FarmPositionTarget(model, 20, 0)
+        Useskills("Blox Fruit", "Z")
+        Useskills("Blox Fruit", "X")
+        Useskills("Blox Fruit", "C")
+    else
+        weaponSc("Melee")
+        FarmPositionTarget(model, 30, 0)
+    end
+end
+Attack.Masgun = function(model, enabled)
+    if not enabled or not Attack.Alive(model) then return end
+    local hum = model:FindFirstChildOfClass("Humanoid")
+    if HealthM and hum.Health <= HealthM then
+        weaponSc("Gun")
+        FarmPositionTarget(model, 35, 8)
+        Useskills("Gun", "Z")
+        Useskills("Gun", "X")
+    else
+        weaponSc("Melee")
+        FarmPositionTarget(model, 30, 0)
+    end
+end
+getgenv().Attack = Attack
 
 -- FULL CONFIGS DEFAULT - không cắt
 getgenv().BringMonster = getgenv().BringMonster or true
@@ -4172,68 +4356,6 @@ spawn(function()
             end)
         end
     end
-end)
-
-local Chest = Tabs.Main:AddToggle("Chest", {Title = "Auto Farm Chest", Description = "", Default = false})
-
-Chest:OnChanged(function(Value)
-
-  _G.AutoFarmChest = Value
-
-end)
-
-spawn(function()
-
-  while wait(Sec) do
-
-    if _G.AutoFarmChest then
-
-      pcall(function()
-
-        local CollectionService = game:GetService("CollectionService")
-
-        local Players = game:GetService("Players")
-
-        local Player = Players.LocalPlayer
-
-        local Character = Player.Character or Player.CharacterAdded:Wait()                
-
-        if not Character then return end                
-
-        local Position = Character:GetPivot().Position
-
-        local Chests = CollectionService:GetTagged("_ChestTagged")      
-
-        local Distance, Nearest = math.huge, nil  
-
-        for i = 1, #Chests do
-
-          local Chest = Chests[i]
-
-          local Magnitude = (Chest:GetPivot().Position - Position).Magnitude        
-
-          if not SelectedIsland or Chest:IsDescendantOf(SelectedIsland) then
-
-            if not Chest:GetAttribute("IsDisabled") and Magnitude < Distance then
-
-              Distance = Magnitude
-
-              Nearest = Chest
-
-            end
-
-          end
-
-        end
-
-      if Nearest then _tp(Nearest:GetPivot()) end
-
-      end)
-
-    end
-
-  end
-
 end)
 
 Tabs.Main:AddSection("Mob")
