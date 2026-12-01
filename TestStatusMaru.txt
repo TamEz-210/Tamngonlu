@@ -10,29 +10,28 @@ local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local Player = Players.LocalPlayer
 local plr = Player
-local Remotes = ReplicatedStorage:WaitForChild("Remotes", 5)
-local CommF = Remotes:WaitForChild("CommF_", 5) 
-local PlayerGui = Player:WaitForChild("PlayerGui", 5)
-local MainGui = PlayerGui:WaitForChild("Main", 5)
-local lastNotificationTime = 0
-local notificationCooldown = 10
-local currentTime = tick()
-if currentTime - lastNotificationTime >= notificationCooldown then
-    game.StarterGui:SetCore("SendNotification", {
-        Title = "check whitelist ",
+
+-- Wait for essential game objects without short timeouts that can return nil on new servers.
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local CommF = Remotes:WaitForChild("CommF_")
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- Notifications are optional; failure to display one must not stop menu startup.
+pcall(function()
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "Maru Hub",
         Text = "Loading...",
         Duration = 5
     })
-    lastNotificationTime = currentTime
-end
+end)
 
-repeat task.wait() until plr and plr.Character
 local Character = plr.Character or plr.CharacterAdded:Wait()
 local Humanoid = Character:WaitForChild("Humanoid")
 local RootPart = Character:WaitForChild("HumanoidRootPart")
 local PlayerData = plr:WaitForChild("Data")
 local LevelValue = PlayerData:WaitForChild("Level")
-local EnergyValue = Character:WaitForChild("Energy")
+-- Energy is optional during initial spawn; avoid blocking the whole UI on it.
+local EnergyValue = Character:FindFirstChild("Energy")
 
 do
 
@@ -50,7 +49,7 @@ do
   TeamSelf = plr.Team
   RunSer = game:GetService("RunService")
   Stats = game:GetService("Stats")
-  Energy = EnergyValue.Value
+  Energy = EnergyValue and EnergyValue.Value or 0
 
   Boss = {}
 
