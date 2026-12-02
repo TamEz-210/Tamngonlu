@@ -758,37 +758,37 @@ local uiOk, uiErr = pcall(function()
 	local t2 = {}
 	
 	t1.UIColor = {
-		["Border Color"] = Color3.fromRGB(65, 65, 65),
-		["Click Effect Color"] = Color3.fromRGB(230, 230, 230),
-		["Setting Icon Color"] = Color3.fromRGB(230, 230, 230),
+		["Border Color"] = Color3.fromRGB(0, 190, 255),
+		["Click Effect Color"] = Color3.fromRGB(0, 220, 255),
+		["Setting Icon Color"] = Color3.fromRGB(190, 225, 255),
 		["Logo Image"] = "rbxassetid://139130278662056",
-		["Search Icon Color"] = Color3.fromRGB(255, 255, 255),
-		["Search Icon Highlight Color"] = Color3.fromRGB(229, 204, 255),
-		["GUI Text Color"] = Color3.fromRGB(230, 230, 230),
-		["Text Color"] = Color3.fromRGB(230, 230, 230),
-		["Placeholder Text Color"] = Color3.fromRGB(178, 178, 178),
-		["Title Text Color"] = Color3.fromRGB(235, 235, 235),
-		["Background Main Color"] = Color3.fromRGB(5, 5, 5),
-		["Background 1 Color"] = Color3.fromRGB(18, 18, 18),
+		["Search Icon Color"] = Color3.fromRGB(230, 245, 255),
+		["Search Icon Highlight Color"] = Color3.fromRGB(255, 80, 120),
+		["GUI Text Color"] = Color3.fromRGB(225, 240, 255),
+		["Text Color"] = Color3.fromRGB(225, 240, 255),
+		["Placeholder Text Color"] = Color3.fromRGB(120, 155, 180),
+		["Title Text Color"] = Color3.fromRGB(245, 250, 255),
+		["Background Main Color"] = Color3.fromRGB(5, 9, 16),
+		["Background 1 Color"] = Color3.fromRGB(9, 15, 25),
 		["Background 1 Transparency"] = 0.25,
-		["Background 2 Color"] = Color3.fromRGB(24, 24, 24),
-		["Background 3 Color"] = Color3.fromRGB(8, 8, 8),
+		["Background 2 Color"] = Color3.fromRGB(13, 21, 34),
+		["Background 3 Color"] = Color3.fromRGB(4, 8, 14),
 		["Background Image"] = "",
-		["Page Selected Color"] = Color3.fromRGB(255, 255, 255),
-		["Section Text Color"] = Color3.fromRGB(210, 210, 210),
-		["Section Underline Color"] = Color3.fromRGB(210, 210, 210),
-		["Toggle Border Color"] = Color3.fromRGB(255, 255, 255),
-		["Toggle Checked Color"] = Color3.fromRGB(255, 255, 255),
-		["Toggle Desc Color"] = Color3.fromRGB(185, 185, 185),
-		["Button Color"] = Color3.fromRGB(255, 255, 255),
-		["Label Color"] = Color3.fromRGB(24, 24, 24),
-		["Dropdown Icon Color"] = Color3.fromRGB(230, 230, 230),
-		["Dropdown Selected Color"] = Color3.fromRGB(235, 235, 235),
-		["Dropdown Selected Check Color"] = Color3.fromRGB(220, 220, 220),
-		["Textbox Highlight Color"] = Color3.fromRGB(235, 235, 235),
-		["Box Highlight Color"] = Color3.fromRGB(235, 235, 235),
-		["Slider Line Color"] = Color3.fromRGB(55, 55, 55),
-		["Slider Highlight Color"] = Color3.fromRGB(220, 220, 220),
+		["Page Selected Color"] = Color3.fromRGB(0, 220, 255),
+		["Section Text Color"] = Color3.fromRGB(175, 215, 235),
+		["Section Underline Color"] = Color3.fromRGB(0, 190, 255),
+		["Toggle Border Color"] = Color3.fromRGB(0, 190, 255),
+		["Toggle Checked Color"] = Color3.fromRGB(255, 65, 105),
+		["Toggle Desc Color"] = Color3.fromRGB(130, 165, 190),
+		["Button Color"] = Color3.fromRGB(0, 205, 255),
+		["Label Color"] = Color3.fromRGB(10, 18, 28),
+		["Dropdown Icon Color"] = Color3.fromRGB(0, 205, 255),
+		["Dropdown Selected Color"] = Color3.fromRGB(0, 220, 255),
+		["Dropdown Selected Check Color"] = Color3.fromRGB(255, 75, 115),
+		["Textbox Highlight Color"] = Color3.fromRGB(0, 210, 255),
+		["Box Highlight Color"] = Color3.fromRGB(0, 210, 255),
+		["Slider Line Color"] = Color3.fromRGB(25, 45, 60),
+		["Slider Highlight Color"] = Color3.fromRGB(255, 65, 105),
 		["Tween Animation 1 Speed"] = TouchGui and 0 or 0.25,
 		["Tween Animation 2 Speed"] = TouchGui and 0 or 0.5,
 		["Tween Animation 3 Speed"] = TouchGui and 0 or 0.1,
@@ -7538,7 +7538,85 @@ getgenv().TopiTranslator = (function()
 end)()
 
 Main = guardUI(A.CreateMain({ Title = "Blox Fruit", Desc = " - Blox Fruit By wzarii" }), "Main")
-PageIntro = Main.CreatePage({ Page_Name = "Giới thiệu", Page_Title = "Giới thiệu" })
+
+-- [Car Motion UI] Neon dashboard / moving speed-line skin.
+-- Keeps the existing UI/functions intact; only changes the visual theme.
+pcall(function()
+    local RunService = game:GetService("RunService")
+    local mainFrame = Main and Main:FindFirstChild("Main")
+    local container = mainFrame and mainFrame:FindFirstChild("MainContainer")
+
+    if mainFrame and container then
+        local speedLine = Instance.new("Frame")
+        speedLine.Name = "CarMotionSpeedLine"
+        speedLine.BorderSizePixel = 0
+        speedLine.BackgroundColor3 = Color3.fromRGB(0, 210, 255)
+        speedLine.BackgroundTransparency = 0.08
+        speedLine.Size = UDim2.new(0, 95, 0, 2)
+        speedLine.Position = UDim2.new(0, -110, 0, 28)
+        speedLine.ZIndex = 20
+        speedLine.Parent = mainFrame
+
+        local lineCorner = Instance.new("UICorner")
+        lineCorner.CornerRadius = UDim.new(1, 0)
+        lineCorner.Parent = speedLine
+
+        local lineGlow = Instance.new("UIStroke")
+        lineGlow.Thickness = 2
+        lineGlow.Transparency = 0.35
+        lineGlow.Color = Color3.fromRGB(0, 210, 255)
+        lineGlow.Parent = speedLine
+
+        local accent = Instance.new("UIStroke")
+        accent.Name = "CarMotionAccent"
+        accent.Thickness = 1.5
+        accent.Transparency = 0.1
+        accent.Parent = container
+
+        task.spawn(function()
+            local x = -110
+            local direction = 1
+            local hue = 0.52
+
+            while speedLine.Parent and container.Parent do
+                local dt = RunService.RenderStepped:Wait()
+                x += direction * 260 * dt
+
+                if x > mainFrame.AbsoluteSize.X + 110 then
+                    x = -110
+                end
+
+                hue = (hue + dt * 0.045) % 1
+                local c = Color3.fromHSV(hue, 0.82, 1)
+                speedLine.BackgroundColor3 = c
+                lineGlow.Color = c
+                accent.Color = c
+                speedLine.Position = UDim2.new(0, x, 0, 28)
+            end
+        end)
+
+        -- Subtle animated neon accents on existing strokes.
+        task.spawn(function()
+            local hue = 0.52
+            while container.Parent do
+                local dt = RunService.RenderStepped:Wait()
+                hue = (hue + dt * 0.025) % 1
+                local c = Color3.fromHSV(hue, 0.78, 1)
+
+                for _, obj in ipairs(container:GetDescendants()) do
+                    if obj:IsA("UIStroke") and obj ~= accent and obj.Name ~= "CarMotionSpeedLine" then
+                        local current = obj.Color
+                        -- Only animate the bright accent-like strokes, not dark structural borders.
+                        if current.R > 0.35 or current.G > 0.35 or current.B > 0.35 then
+                            obj.Color = c
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+PageIntro = Main.CreatePage({ Page_Name = "info", Page_Title = "info" })
 SectionIntro = PageIntro.CreateSection("About Me")
 SectionIntro.CreateLabel({ Title = "Tên: Tâm" })
 SectionIntro.CreateLabel({ Title = "Biệt danh: Day" })
@@ -37134,6 +37212,11 @@ do
 
         task.spawn(function()
             local ok, err = pcall(function()
+                -- Skip accounts that already own Godhuman; do not farm or change settings.
+                if GodhumanTool("Godhuman") then
+                    GodhumanStatus("Tài khoản đã có Godhuman, bỏ qua tiến trình")
+                    return
+                end
                 if game.PlaceId ~= getgenv().CheckPlaceId3 then
                     GodhumanStatus("Cần ở Third Sea để bắt đầu tiến trình Godhuman")
                     return
@@ -37224,3 +37307,452 @@ do
         end)
     end
 end
+
+
+-- ============================================================
+-- [Maru Merge] New helper/feature functions from Maru Hub
+-- Added without replacing the existing Banana/Tam code.
+-- ============================================================
+
+function AttackNoCoolDown()
+
+    local player = game:GetService("Players").LocalPlayer
+
+    local character = player.Character
+
+    if not character then return end
+
+    local equippedWeapon = nil
+
+    for _, item in ipairs(character:GetChildren()) do
+
+        if item:IsA("Tool") then
+
+            equippedWeapon = item
+
+            break
+
+        end
+
+function BTP(p)
+    local player = game.Players.LocalPlayer
+    local humanoidRootPart = player.Character.HumanoidRootPart
+    local humanoid = player.Character.Humanoid
+    local playerGui = player.PlayerGui.Main
+    local targetPosition = p.Position
+    local lastPosition = humanoidRootPart.Position
+
+    repeat
+        humanoid.Health = 0
+        humanoidRootPart.CFrame = p
+        playerGui.Quest.Visible = false
+
+        if (humanoidRootPart.Position - lastPosition).Magnitude > 1 then
+            lastPosition = humanoidRootPart.Position
+            humanoidRootPart.CFrame = p
+        end
+
+function BringEnemy()
+    if not _B then return end
+
+    local enemies = workspace:FindFirstChild("Enemies")
+    if not enemies then return end
+
+    local MobName = getgenv().CurrentBringMob
+    local Target = getgenv().CurrentFarmTarget
+
+    local BringStuds = 250
+
+    if _G.AutoFarm_Bone
+        or _G.Auto_Cake_Prince
+        or _G.Auto_Spawn_Boss
+        or _G.Farm_Cake_Quest then
+        BringStuds = 300
+    end
+
+function CheckVolcanoLavaDone()
+    local island = workspace.Map:FindFirstChild("PrehistoricIsland")
+
+    if not island
+    or not island:FindFirstChild("Core")
+    or not island.Core:FindFirstChild("VolcanoRocks") then
+        return false
+    end
+
+function FPSBooster()
+
+-- ===== SERVICES =====
+
+local g = game
+
+local w = g:GetService("Workspace")
+
+local l = g:GetService("Lighting")
+
+local t = w.Terrain
+
+
+
+-- ===== DISABLE GRAPHICS SETTINGS =====
+
+sethiddenproperty(l, "Technology", 2)
+
+sethiddenproperty(t, "Decoration", false)
+
+
+
+t.WaterWaveSize = 0
+
+t.WaterWaveSpeed = 0
+
+t.WaterReflectance = 0
+
+t.WaterTransparency = 1
+
+
+
+l.GlobalShadows = false
+
+l.FogEnd = 9e9
+
+l.FogStart = 0
+
+l.Brightness = 1.5
+
+l.Ambient = Color3.new(1, 1, 1)
+
+l.OutdoorAmbient = Color3.new(1, 1, 1)
+
+l.ColorShift_Bottom = Color3.new(1, 1, 1)
+
+l.ColorShift_Top = Color3.new(1, 1, 1)
+
+l.ClockTime = 12
+
+l.GeographicLatitude = 0
+
+l.ExposureCompensation = 0.5
+
+
+
+-- ===== GRAPHICS QUALITY =====
+
+settings().Rendering.QualityLevel = "Level01"
+
+
+
+-- ===== REMOVE EFFECTS FUNCTION =====
+
+local function removeEffects(obj)
+
+    if not obj or not obj.Parent then return end
+
+    
+
+    local class = obj.ClassName
+
+    
+
+    if class == "Decal" or class == "Texture" then
+
+        obj:Destroy()
+
+        
+
+    elseif class == "Part" or class == "Union" or class == "CornerWedgePart" or class == "TrussPart" or class == "MeshPart" then
+
+        obj.Material = Enum.Material.SmoothPlastic
+
+        obj.Reflectance = 0
+
+        obj.Transparency = 0
+
+        if class == "MeshPart" then
+
+            obj.TextureID = ""
+
+        end
+
+        
+
+    elseif class == "ParticleEmitter" or class == "Trail" or class == "Fire" or class == "Smoke" or class == "Sparkles" then
+
+        obj.Enabled = false
+
+        obj:Destroy()
+
+        
+
+    elseif class == "SpotLight" or class == "PointLight" or class == "SurfaceLight" then
+
+        obj.Enabled = false
+
+        obj:Destroy()
+
+        
+
+    elseif class == "Beam" then
+
+        obj.Enabled = false
+
+        obj:Destroy()
+
+        
+
+    elseif class == "Explosion" then
+
+        obj.BlastPressure = 0
+
+        obj.BlastRadius = 0
+
+        obj.Visible = false
+
+        obj:Destroy()
+
+        
+
+    elseif class == "Sound" then
+
+        obj:Stop()
+
+        obj:Destroy()
+
+    end
+
+local function GetEnemiesInRange(character, range)
+
+    local enemies = game:GetService("Workspace").Enemies:GetChildren()
+
+    local players = game:GetService("Players"):GetPlayers()
+
+    local targets = {}
+
+    local playerPos = character:GetPivot().Position
+
+    for _, enemy in ipairs(enemies) do
+
+        local rootPart = enemy:FindFirstChild("HumanoidRootPart")
+
+        if rootPart and IsEntityAlive(enemy) then
+
+            local distance = (rootPart.Position - playerPos).Magnitude
+
+            if distance <= range then
+
+                table.insert(targets, enemy)
+
+            end
+
+local function IsEntityAlive(entity)
+
+    if not entity then return false end
+
+    local humanoid = entity:FindFirstChild("Humanoid")
+
+    return humanoid and humanoid.Health > 0
+
+end
+
+function IsIslandRaid(cu)
+    local hrp = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then
+        return
+    end
+
+function KillAuraGolem()
+
+    if not _G.Prehis_Skills then
+        return
+    end
+
+function KillAuraRaid()
+    local island = getNextIsland()
+
+    if not island then
+        return
+    end
+
+function MoveCamtoMoon()
+
+workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position,Lighting:GetMoonDirection() + workspace.CurrentCamera.CFrame.Position)
+
+plr.Character.HumanoidRootPart.CFrame = CFrame.new(plr.Character.HumanoidRootPart.Position,Lighting:GetMoonDirection() + plr.Character.HumanoidRootPart.CFrame.Position)
+
+end
+
+function UseSoulGuitarSkills()
+
+    local backpack = game.Players.LocalPlayer.Backpack
+    local char = game.Players.LocalPlayer.Character
+    local tool = (char and char:FindFirstChild("Soul Guitar"))
+    or backpack:FindFirstChild("Soul Guitar")
+
+    if tool then
+
+        local mastery = 0
+
+        pcall(function()
+            mastery = game.Players.LocalPlayer.Data.Mastery["Soul Guitar"].Level.Value
+        end)
+
+local function addCommas(number)
+
+    local formatted = tostring(number)
+
+    while true do  
+
+        formatted, k = formatted:gsub("^(-?%d+)(%d%d%d)", '%1,%2')
+
+        if k == 0 then break end
+
+    end
+
+function attackNearbyEnemies()
+    local player = game.Players.LocalPlayer
+    local char = player.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+
+    if not hrp then
+        return false
+    end
+
+function getNextIsland()
+    local TableIslandsRaid = {5,4,3,2,1}
+    local hrp = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+    if not hrp then
+        return
+    end
+
+function getRT(num)
+
+    local Trophy_Q = workspace.Map["Haunted Castle"].Trophies.Quest
+
+    local Trophy_Pos
+
+    for _, v in pairs(Trophy_Q:GetChildren()) do
+
+        if num == 1 and v.Name == "Trophy1" and v:FindFirstChild("Handle") then
+
+            Trophy_Pos = v.Handle.Rotation
+
+        elseif num == 2 and v.Name == "Trophy2" and v:FindFirstChild("Handle") then
+
+            Trophy_Pos = v.Handle.Rotation         
+
+        elseif num == 3 and v.Name == "Trophy3" and v:FindFirstChild("Handle") then
+
+            Trophy_Pos = v.Handle.Rotation       
+
+        elseif num == 4 and v.Name == "Trophy4" and v:FindFirstChild("Handle") then
+
+            Trophy_Pos = v.Handle.Rotation  
+
+        elseif num == 5 and v.Name == "Trophy5" and v:FindFirstChild("Handle") then
+
+            Trophy_Pos = v.Handle.Rotation     
+
+        end
+
+function getT(num)
+
+    local rotation
+
+    if num == 1 then
+
+        rotation = workspace.Map["Haunted Castle"].Tablet.Segment1.Line.Rotation
+
+    elseif num == 3 then
+
+        rotation = workspace.Map["Haunted Castle"].Tablet.Segment3.Line.Rotation
+
+    elseif num == 4 then
+
+        rotation = workspace.Map["Haunted Castle"].Tablet.Segment4.Line.Rotation
+
+    elseif num == 7 then
+
+        rotation = workspace.Map["Haunted Castle"].Tablet.Segment7.Line.Rotation
+
+    elseif num == 10 then
+
+        rotation = workspace.Map["Haunted Castle"].Tablet.Segment10.Line.Rotation
+
+    end
+
+function isnil(thing)
+
+  return (thing == nil)
+
+end
+
+function printBeltName(data) if type(data) == "table" and data.Quest["BeltName"] then return data.Quest["BeltName"] end end
+
+spawn(function()
+
+  while wait(Sec) do
+
+    if _G.Dojoo then
+
+      pcall(function()
+
+        local args = {[1] = {["NPC"] = "Dojo Trainer",["Command"] = "RequestQuest"}}        
+
+        local progress = replicated.Modules.Net:FindFirstChild("RF/InteractDragonQuest"):InvokeServer(unpack(args))
+
+        local NameBelt = printBeltName(progress)
+
+        if debug == false and not progress and not NameBelt then
+
+          _tp(CFrame.new(5865.0234375, 1208.3154296875, 871.15185546875))
+
+          debug = true
+
+        elseif debug == true and (CFrame.new(5865.0234375, 1208.3154296875, 871.15185546875).Position - plr.Character.HumanoidRootPart.Position).Magnitude <= 50 then
+
+          if NameBelt == "White" then
+
+            local v = GetConnectionEnemies("Skull Slayer")
+
+            if v then repeat task.wait() Attack.Kill(v, _G.Dojoo) until not progress or not _G.Dojoo or not Attack.Alive(v)
+
+            else _tp(CFrame.new(-16759.58984375, 71.28376770019531, 1595.3399658203125))
+
+            end
+
+local function removeEffects(obj)
+
+    if not obj or not obj.Parent then return end
+
+    
+
+    local class = obj.ClassName
+
+    
+
+    if class == "Decal" or class == "Texture" then
+
+        obj:Destroy()
+
+        
+
+    elseif class == "Part" or class == "Union" or class == "CornerWedgePart" or class == "TrussPart" or class == "MeshPart" then
+
+        obj.Material = Enum.Material.SmoothPlastic
+
+        obj.Reflectance = 0
+
+        obj.Transparency = 0
+
+        if class == "MeshPart" then
+
+            obj.TextureID = ""
+
+        end
+
+local function round(n)
+
+  return math.floor(tonumber(n) + 0.5)
+
+end
+
