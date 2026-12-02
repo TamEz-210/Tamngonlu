@@ -2,7 +2,10 @@ task.wait(1)
 pcall(function()
     local loader = loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))
     if type(loader) == "function" then
-        loader()
+        local ok, err = pcall(loader)
+        if not ok then warn("[Maru Hub] Startup loader error:", err) end
+    else
+        warn("[Maru Hub] Startup loader returned nil/non-function")
     end
 end)
 task.spawn(function()
@@ -23,11 +26,17 @@ task.spawn(function()
 
     local success, err = pcall(function()
         local src = game:HttpGet("https://pastefy.app/wTNqqh25/raw")
+        if type(src) ~= "string" or src == "" then
+            error("Auto-load returned empty response")
+        end
         local loader = loadstring(src)
         if type(loader) ~= "function" then
             error("Auto-load response is not executable Lua")
         end
-        loader()
+        local runOk, runErr = pcall(loader)
+        if not runOk then
+            error("Auto-load execution failed: " .. tostring(runErr))
+        end
     end)
 
 
@@ -2490,7 +2499,20 @@ end
 task.wait(1)
 
 print("--[[Loaded UI]]--")
-local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))()
+local Fluent, SaveManager, InterfaceManager
+local fluentOk, fluentErr = pcall(function()
+    local response = game:HttpGet("https://pastefy.app/7FZyOFl0/raw")
+    local fn = loadstring(response)
+    if type(fn) ~= "function" then
+        error("Fluent UI loader returned nil/non-function")
+    end
+    Fluent, SaveManager, InterfaceManager = fn()
+end)
+
+if not fluentOk or type(Fluent) ~= "table" then
+    warn("[Maru Hub] Fluent UI failed to load:", fluentErr)
+    return
+end
 
 local title = "Maru Hub Premium"
 local subtitle = "[ Blox Fruit ]"
