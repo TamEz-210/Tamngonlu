@@ -22,9 +22,12 @@ task.spawn(function()
 
 
     local success, err = pcall(function()
-
-        loadstring(game:HttpGet("https://pastefy.app/wTNqqh25/raw"))()
-
+        local src = game:HttpGet("https://pastefy.app/wTNqqh25/raw")
+        local loader = loadstring(src)
+        if type(loader) ~= "function" then
+            error("Auto-load response is not executable Lua")
+        end
+        loader()
     end)
 
 
@@ -48,7 +51,9 @@ do
 
   replicated = game:GetService("ReplicatedStorage")
 
-  Lv = game.Players.LocalPlayer.Data.Level.Value
+  local dataFolder = plr:FindFirstChild("Data") or plr:WaitForChild("Data", 10)
+  local levelValue = dataFolder and (dataFolder:FindFirstChild("Level") or dataFolder:WaitForChild("Level", 10))
+  Lv = levelValue and levelValue.Value or 0
 
   TeleportService = game:GetService("TeleportService")
 
@@ -68,7 +73,8 @@ do
 
   Stats = game:GetService("Stats")  
 
-  Energy = plr.Character.Energy.Value
+  local energyValue = plr.Character:FindFirstChild("Energy") or plr.Character:WaitForChild("Energy", 5)
+  Energy = energyValue and energyValue.Value or 0
 
   Boss = {}
 
@@ -100,10 +106,14 @@ do
 
 end
 
-repeat
-    local start = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded()
-    task.wait()
-until start
+local playerGui = plr:FindFirstChildOfClass("PlayerGui") or plr:WaitForChild("PlayerGui", 10)
+local mainGui = playerGui and playerGui:FindFirstChild("Main")
+local loadingGui = mainGui and mainGui:FindFirstChild("Loading")
+local guiReady = loadingGui ~= nil
+if not guiReady then
+    warn("Main/Loading GUI not found; continuing without waiting for it.")
+end
+repeat task.wait() until game:IsLoaded()
 
 World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
 
@@ -136,7 +146,14 @@ local DungeonTables = {"Flame","Ice","Quake","Light","Dark","String","Rumble","M
 
 local RenMon = {"Snow Lurker","Arctic Warrior","Hidden Key","Awakened Ice Admiral"}
 
-local CursedTables = {["Mob"] = "Mythological Pirate",["Mob2"] = "Cursed Skeleton","Hell's Messenger",["Mob3"] = "Cursed Skeleton","Heaven's Guardian"}
+local CursedTables = { ["Mob"] = "Mythological Pirate", ["Mob2"] = {"Cursed Skeleton", "Hell's Messenger"}, ["Mob3"] = {"Cursed Skeleton", "Heaven's Guardian"} }
+
+local function GetEnemiesFolder()
+    local folder = workspace:FindFirstChild("Enemies")
+    if folder then Enemies = folder end
+    return folder or Enemies
+end
+
 
 local Past = {"Part","SpawnLocation","Terrain","WedgePart","MeshPart"}
 
@@ -811,12 +828,11 @@ Useskills = function(weapon, skill)
 
 end
 
+if type(getrawmetatable) == "function" and type(setreadonly) == "function" and type(newcclosure) == "function" and type(getnamecallmethod) == "function" then
 local gg = getrawmetatable(game)
-
-local old = gg.__namecall
-
+local old = gg and gg.__namecall
+if gg and type(old) == "function" then
 setreadonly(gg, false)
-
 gg.__namecall = newcclosure(function(...)
 
   local method = getnamecallmethod()
@@ -846,6 +862,7 @@ gg.__namecall = newcclosure(function(...)
   return old(...)
 
 end)
+end
 end
 end
 
@@ -978,7 +995,7 @@ end;
 
 CheckEnemiesBoat = function()
 
-  for _,v in pairs(workspace.Enemies:GetChildren()) do
+  for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
     if (v.Name == "FishBoat") and v:FindFirstChild("Health").Value > 0 then
 
@@ -994,7 +1011,7 @@ end;
 
 CheckPirateGrandBrigade = function()
 
-  for _,v in pairs(workspace.Enemies:GetChildren()) do
+  for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
     if (v.Name == "PirateGrandBrigade" or v.Name == "PirateBrigade") and v:FindFirstChild("Health").Value > 0 then
 
@@ -1010,7 +1027,7 @@ end
 
 CheckShark = function()
 
-  for _,v in pairs(workspace.Enemies:GetChildren()) do
+  for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
     if v.Name == "Shark" and Attack.Alive(v) then
 
@@ -1026,7 +1043,7 @@ end;
 
 CheckTerrorShark = function()
 
-  for _,v in pairs(workspace.Enemies:GetChildren()) do
+  for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
     if v.Name == "Terrorshark" and Attack.Alive(v) then
 
@@ -1042,7 +1059,7 @@ end;
 
 CheckPiranha = function()
 
-  for _,v in pairs(workspace.Enemies:GetChildren()) do
+  for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
     if v.Name == "Piranha" and Attack.Alive(v) then
 
@@ -1058,7 +1075,7 @@ end;
 
 CheckFishCrew = function()
 
-  for _,v in pairs(workspace.Enemies:GetChildren()) do
+  for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
     if (v.Name == "Fish Crew Member" or v.Name == "Haunted Crew Member") and Attack.Alive(v) then
 
@@ -1074,7 +1091,7 @@ end;
 
 CheckHauntedCrew = function()
 
-  for _,v in pairs(workspace.Enemies:GetChildren()) do
+  for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
     if (v.Name == "Haunted Crew Member") and Attack.Alive(v) then
 
@@ -2935,7 +2952,7 @@ spawn(function()
 
                 local Target = nil
 
-                for _, v in pairs(workspace.Enemies:GetChildren()) do
+                for _, v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
                     if v.Name == qData[1]
                     and v:FindFirstChild("Humanoid")
                     and v:FindFirstChild("HumanoidRootPart")
@@ -4565,7 +4582,7 @@ spawn(function()
 
       if _G.AutoFarmNear then
 
-        for i,v in pairs(workspace.Enemies:GetChildren()) do
+        for i,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
           if v:FindFirstChild("Humanoid") or v:FindFirstChild("HumanoidRootPart") then
 
@@ -5054,7 +5071,7 @@ spawn(function()
     while task.wait(0.1) do
         if _G.Auto_Rau_Den then
             pcall(function()
-                if GetBP("Fist of Darkness") and not workspace.Enemies:FindFirstChild("Darkbeard") then
+                if GetBP("Fist of Darkness") and not (GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Darkbeard")) then
                     _tp(CFrame.new(3677.08203125, 62.751937866211, -3144.8332519531))
                 elseif GetConnectionEnemies("Darkbeard") then
                     local v = GetConnectionEnemies("Darkbeard")
@@ -5122,7 +5139,7 @@ spawn(function()
     while task.wait(0.1) do
         if _G.Auto_Def_DarkCoat and _G.DarkbreadHop then
             pcall(function()
-                if not workspace.Enemies:FindFirstChild("Darkbeard") then
+                if not (GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Darkbeard")) then
                     Hop()
                 end
             end)
@@ -5178,7 +5195,7 @@ task.spawn(function()
             local Target = nil
             local Distance = math.huge
 
-            for _,v in pairs(workspace.Enemies:GetChildren()) do
+            for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
                 if v:FindFirstChild("Humanoid")
                 and v:FindFirstChild("HumanoidRootPart")
                 and v.Humanoid.Health > 0 then
@@ -5957,7 +5974,7 @@ checkQuesta=function()local a={[1]={["Context"]="Check"}}local b=nil;pcall(funct
 
 BackTODoJo=function()for a,b in pairs(game:GetService("Players").LocalPlayer.PlayerGui.Notifications:GetChildren())do if b.Name=="NotificationTemplate"then if string.find(b.Text,"Head back to the Dojo to complete more tasks")then return true end end end;return false end
 
-DragonMobClear=function(a,b,c)if workspace.Enemies:FindFirstChild(b)then for d,e in pairs(workspace.Enemies:GetChildren())do if e.Name==b and Attack.Alive(e)then if a then Attack.Kill(e,a)end end end else _tp(c)end end
+DragonMobClear=function(a,b,c)if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild(b)then for d,e in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if e.Name==b and Attack.Alive(e)then if a then Attack.Kill(e,a)end end end else _tp(c)end end
 
 spawn(function()
 
@@ -6183,42 +6200,42 @@ spawn(function()
     pcall(function()
       if _G.obsFarm then
         if World1 then
-          if workspace.Enemies:FindFirstChild("Galley Captain") then
+          if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Galley Captain") then
             if KenTest then
               repeat wait()
-                plr.Character.HumanoidRootPart.CFrame = workspace.Enemies:FindFirstChild("Galley Captain").HumanoidRootPart.CFrame * CFrame.new(3,0,0)
+                plr.Character.HumanoidRootPart.CFrame = GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Galley Captain").HumanoidRootPart.CFrame * CFrame.new(3,0,0)
               until _G.obsFarm == false or KenTest == false
             else
               repeat wait()
-                plr.Character.HumanoidRootPart.CFrame = workspace.Enemies:FindFirstChild("Galley Captain").HumanoidRootPart.CFrame * CFrame.new(0,50,0)
+                plr.Character.HumanoidRootPart.CFrame = GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Galley Captain").HumanoidRootPart.CFrame * CFrame.new(0,50,0)
               until _G.obsFarm == false or KenTest
             end
           else
             _tp(CFrame.new(5533.29785, 88.1079102, 4852.3916))
           end
         elseif World2 then
-          if workspace.Enemies:FindFirstChild("Lava Pirate") then
+          if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Lava Pirate") then
             if KenTest then
               repeat wait()
-                plr.Character.HumanoidRootPart.CFrame = workspace.Enemies:FindFirstChild("Lava Pirate").HumanoidRootPart.CFrame * CFrame.new(3,0,0)
+                plr.Character.HumanoidRootPart.CFrame = GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Lava Pirate").HumanoidRootPart.CFrame * CFrame.new(3,0,0)
               until _G.obsFarm == false or KenTest == false
             else
               repeat wait()
-                plr.Character.HumanoidRootPart.CFrame = workspace.Enemies:FindFirstChild("Lava Pirate").HumanoidRootPart.CFrame * CFrame.new(0,50,0)
+                plr.Character.HumanoidRootPart.CFrame = GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Lava Pirate").HumanoidRootPart.CFrame * CFrame.new(0,50,0)
               until _G.obsFarm == false or KenTest
             end
           else
             _tp(CFrame.new(-5478.39209, 15.9775667, -5246.9126))
           end
         elseif World3 then
-          if workspace.Enemies:FindFirstChild("Venomous Assailant") then
+          if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Venomous Assailant") then
             if KenTest then
               repeat wait()
-                _tp(workspace.Enemies:FindFirstChild("Venomous Assailant").HumanoidRootPart.CFrame * CFrame.new(3,0,0))
+                _tp(GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Venomous Assailant").HumanoidRootPart.CFrame * CFrame.new(3,0,0))
               until _G.obsFarm == false or KenTest == false
             else
               repeat wait()
-                _tp(workspace.Enemies:FindFirstChild("Venomous Assailant").HumanoidRootPart.CFrame * CFrame.new(0,50,0))
+                _tp(GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Venomous Assailant").HumanoidRootPart.CFrame * CFrame.new(0,50,0))
               until _G.obsFarm == false or KenTest
             end
           else
@@ -7231,7 +7248,7 @@ spawn(function()
 
               repeat task.wait()
 
-                if not workspace.Enemies:FindFirstChild("Forest Pirate") then
+                if not GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Forest Pirate") then
 
                   _tp(CFrame.new(-13223.521484375, 428.1938171386719, -7766.06787109375))
 
@@ -7239,7 +7256,7 @@ spawn(function()
 
                   local v = GetConnectionEnemies("Forest Pirate")
 
-                  if v then _tp(workspace.Enemies:FindFirstChild("Forest Pirate").HumanoidRootPart.CFrame)end
+                  if v then _tp(GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Forest Pirate").HumanoidRootPart.CFrame)end
 
                 end
 
@@ -7255,9 +7272,9 @@ spawn(function()
 
                   if string.find(NameMonHaze,HitMon.Name) and HitMon.Value > 0 then
 
-                    if (CFramePos.Position - Root.Position).Magnitude <= 1000 and workspace.Enemies:FindFirstChild(NameMonHaze) then
+                    if (CFramePos.Position - Root.Position).Magnitude <= 1000 and GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild(NameMonHaze) then
 
-                      for i,v in pairs(workspace.Enemies:GetChildren()) do
+                      for i,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
                         if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChild("Humanoid") and v:FindFirstChild("Humanoid").Health > 0 and v:FindFirstChild("HazeESP") then
 
@@ -7357,7 +7374,7 @@ spawn(function()
 
                   end
 
-                  for i,v in pairs(workspace.Enemies:GetChildren()) do
+                  for i,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
                     if (v:FindFirstChild("HumanoidRootPart").Position - workspace.Map.HellDimension.Spawn.Position).Magnitude <= 300 then
 
@@ -7417,11 +7434,11 @@ spawn(function()
 
             else
 
-              if replicated.Remotes.CommF_:InvokeServer("Bones","Check") < 50 and not workspace.Enemies:FindFirstChild("Soul Reaper") and not replicated:FindFirstChild("Soul Reaper") and not workspace.Map:FindFirstChild("HellDimension") then
+              if replicated.Remotes.CommF_:InvokeServer("Bones","Check") < 50 and not GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Soul Reaper") and not replicated:FindFirstChild("Soul Reaper") and not workspace.Map:FindFirstChild("HellDimension") then
 
-                if workspace.Enemies:FindFirstChild("Reborn Skeleton") or workspace.Enemies:FindFirstChild("Living Zombie") or workspace.Enemies:FindFirstChild("Domenic Soul") or workspace.Enemies:FindFirstChild("Posessed Mummy") then
+                if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Reborn Skeleton") or GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Living Zombie") or GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Domenic Soul") or GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Posessed Mummy") then
 
-                  for i,v in pairs(workspace.Enemies:GetChildren()) do
+                  for i,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
                     if v.Name == "Reborn Skeleton" or v.Name == "Living Zombie" or v.Name == "Demonic Soul" or v.Name == "Posessed Mummy" then
 
@@ -7557,9 +7574,9 @@ spawn(function()
 
                     QuestTushita_3 = true
 
-                    if workspace.Enemies:FindFirstChild("Cake Queen") then
+                    if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Cake Queen") then
 
-                      for i,v in pairs(workspace.Enemies:GetChildren()) do
+                      for i,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
                         if v.Name == "Cake Queen" then
 
@@ -7657,7 +7674,7 @@ spawn(function()
 
                   until _G.DoneT3 or _G.CDK_TS == false
 
-                  for i,v in pairs(workspace.Enemies:GetChildren()) do
+                  for i,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
                     if (v:FindFirstChild("HumanoidRootPart").Position - CFrame.new(-22695.7012, 5270.93652, 3814.42847, 0.11794927, 3.32185834e-08, 0.99301964, -8.73070718e-08, 1, -2.30819008e-08, -0.99301964, -8.3975138e-08, 0.11794927).Position).Magnitude <= 300 then
 
@@ -8068,11 +8085,11 @@ spawn(function()
 
 		          elseif replicated.Remotes.CommF_:InvokeServer("ProQuestProgress","RichSon") == 0 then
 
-			        if workspace.Enemies:FindFirstChild("Mob Leader") or replicated:FindFirstChild("Mob Leader") then
+			        if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Mob Leader") or replicated:FindFirstChild("Mob Leader") then
 
 			          _tp(CFrame.new(-2967.59521, -4.91089821, 5328.70703, 0.342208564, -0.0227849055, 0.939347804, 0.0251603816, 0.999569714, 0.0150796166, -0.939287126, 0.0184739735, 0.342634559))
 
-			         for i,v in pairs(workspace.Enemies:GetChildren()) do
+			         for i,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
 				       if v.Name == "Mob Leader" and Attack.Alive(v) then
 
@@ -8102,9 +8119,9 @@ spawn(function()
 
 		 else
 
-	     if workspace.Enemies:FindFirstChild("Saber Expert") or replicated:FindFirstChild("Saber Expert") then
+	     if GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Saber Expert") or replicated:FindFirstChild("Saber Expert") then
 
-	       for _,v in pairs(workspace.Enemies:GetChildren()) do
+	       for _,v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
 		     if v.Name == "Saber Expert" and Attack.Alive(v) then
 
@@ -8633,7 +8650,7 @@ spawn(function()
 
         if GetBP("Fist of Darkness") > 1 then
 
-          if not workspace.Enemies:FindFirstChild("Darkbeard") then
+          if not (GetEnemiesFolder() and GetEnemiesFolder():FindFirstChild("Darkbeard")) then
 
             _tp(CFrame.new(3677.08203125, 62.751937866211, -3144.8332519531))
 
@@ -11472,23 +11489,23 @@ spawn(function()
 
     pcall(function()	
 
-      if _G.Shark then local a={"Shark"}if CheckShark()then for b,c in pairs(workspace.Enemies:GetChildren())do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.Shark)until _G.Shark==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
+      if _G.Shark then local a={"Shark"}if CheckShark()then for b,c in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.Shark)until _G.Shark==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
 
-      if _G.TerrorShark then local a={"Terrorshark"}if CheckTerrorShark()then for b,c in pairs(workspace.Enemies:GetChildren())do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.KillSea(c,_G.TerrorShark)until _G.TerrorShark==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
+      if _G.TerrorShark then local a={"Terrorshark"}if CheckTerrorShark()then for b,c in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.KillSea(c,_G.TerrorShark)until _G.TerrorShark==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
 
-      if _G.Piranha then local a={"Piranha"}if CheckPiranha()then for b,c in pairs(workspace.Enemies:GetChildren())do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.Piranha)until _G.Piranha==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
+      if _G.Piranha then local a={"Piranha"}if CheckPiranha()then for b,c in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.Piranha)until _G.Piranha==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
 
-      if _G.MobCrew then local a={"Fish Crew Member"}if CheckFishCrew()then for b,c in pairs(workspace.Enemies:GetChildren())do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.MobCrew)until _G.MobCrew==false or not c.Parent or c.Humanoid.Health<=0 end end end end end                 
+      if _G.MobCrew then local a={"Fish Crew Member"}if CheckFishCrew()then for b,c in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.MobCrew)until _G.MobCrew==false or not c.Parent or c.Humanoid.Health<=0 end end end end end                 
 
-      if _G.HCM then local a={"Haunted Crew Member"}if CheckHauntedCrew()then for b,c in pairs(workspace.Enemies:GetChildren())do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.HCM)until _G.HCM==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
+      if _G.HCM then local a={"Haunted Crew Member"}if CheckHauntedCrew()then for b,c in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if table.find(a,c.Name)then if Attack.Alive(c)then repeat task.wait()Attack.Kill(c,_G.HCM)until _G.HCM==false or not c.Parent or c.Humanoid.Health<=0 end end end end end
 
       if _G.SeaBeast1 then if workspace.SeaBeasts:FindFirstChild("SeaBeast1")then for a,b in pairs(workspace.SeaBeasts:GetChildren())do if b:FindFirstChild("HumanoidRootPart")and b:FindFirstChild("Health")and b.Health.Value>0 then repeat task.wait()spawn(function()_tp(CFrame.new(b.HumanoidRootPart.Position.X,game:GetService("Workspace").Map["WaterBase-Plane"].Position.Y+200,b.HumanoidRootPart.Position.Z))end)if plr:DistanceFromCharacter(b.HumanoidRootPart.CFrame.Position)<=500 then AitSeaSkill_Custom=b.HumanoidRootPart.CFrame;MousePos=AitSeaSkill_Custom.Position;if CheckF()then weaponSc("Blox Fruit")Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")else Useskills("Melee","Z")Useskills("Melee","X")Useskills("Melee","C")wait(.1)Useskills("Sword","Z")Useskills("Sword","X")wait(.1)Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")wait(.1)Useskills("Gun","Z")Useskills("Gun","X")end end until _G.SeaBeast1==false or not b:FindFirstChild("HumanoidRootPart")or not b.Parent or b.Health.Value<=0 end end end end
 
       if _G.Leviathan1 then if workspace.SeaBeasts:FindFirstChild("Leviathan")then for a,b in pairs(workspace.SeaBeasts:GetChildren())do if b:FindFirstChild("HumanoidRootPart")and b:FindFirstChild("Leviathan Segment")and b:FindFirstChild("Health")and b.Health.Value>0 then repeat task.wait()spawn(function()_tp(CFrame.new(b.HumanoidRootPart.Position.X,game:GetService("Workspace").Map["WaterBase-Plane"].Position.Y+200,b.HumanoidRootPart.Position.Z))end)if plr:DistanceFromCharacter(b.HumanoidRootPart.CFrame.Position)<=500 then MousePos=b:FindFirstChild("Leviathan Segment").Position;if CheckF()then weaponSc("Blox Fruit")Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")else Useskills("Melee","Z")Useskills("Melee","X")Useskills("Melee","C")wait(.1)Useskills("Sword","Z")Useskills("Sword","X")wait(.1)Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")wait(.1)Useskills("Gun","Z")Useskills("Gun","X")end end until _G.Leviathan1==false or not b:FindFirstChild("HumanoidRootPart")or not b.Parent or b.Health.Value<=0 end end end end
 
-      if _G.FishBoat then if CheckEnemiesBoat()then for a,b in pairs(workspace.Enemies:GetChildren())do if b:FindFirstChild("Health")and b.Health.Value>0 and b:FindFirstChild("VehicleSeat")then repeat task.wait()spawn(function()if b.Name=="FishBoat"then _tp(b.Engine.CFrame*CFrame.new(0,-50,-25))end end)if plr:DistanceFromCharacter(b.Engine.CFrame.Position)<=150 then AitSeaSkill_Custom=b.Engine.CFrame;MousePos=AitSeaSkill_Custom.Position;if CheckF()then weaponSc("Blox Fruit")Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")else Useskills("Melee","Z")Useskills("Melee","X")Useskills("Melee","C")wait(.1)Useskills("Sword","Z")Useskills("Sword","X")wait(.1)Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")wait(.1)Useskills("Gun","Z")Useskills("Gun","X")end end until _G.FishBoat==false or not b:FindFirstChild("VehicleSeat")or b.Health.Value<=0 end end end end
+      if _G.FishBoat then if CheckEnemiesBoat()then for a,b in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if b:FindFirstChild("Health")and b.Health.Value>0 and b:FindFirstChild("VehicleSeat")then repeat task.wait()spawn(function()if b.Name=="FishBoat"then _tp(b.Engine.CFrame*CFrame.new(0,-50,-25))end end)if plr:DistanceFromCharacter(b.Engine.CFrame.Position)<=150 then AitSeaSkill_Custom=b.Engine.CFrame;MousePos=AitSeaSkill_Custom.Position;if CheckF()then weaponSc("Blox Fruit")Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")else Useskills("Melee","Z")Useskills("Melee","X")Useskills("Melee","C")wait(.1)Useskills("Sword","Z")Useskills("Sword","X")wait(.1)Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")wait(.1)Useskills("Gun","Z")Useskills("Gun","X")end end until _G.FishBoat==false or not b:FindFirstChild("VehicleSeat")or b.Health.Value<=0 end end end end
 
-      if _G.PGB then if CheckPirateGrandBrigade()then for a,b in pairs(workspace.Enemies:GetChildren())do if b:FindFirstChild("Health")and b.Health.Value>0 and b:FindFirstChild("VehicleSeat")then repeat task.wait()spawn(function()if b.Name=="PirateBrigade"then _tp(b.Engine.CFrame*CFrame.new(0,-30,-10))elseif b.Name=="PirateGrandBrigade"then _tp(b.Engine.CFrame*CFrame.new(0,-50,-50))end end)if plr:DistanceFromCharacter(b.Engine.CFrame.Position)<=150 then AitSeaSkill_Custom=b.Engine.CFrame;MousePos=AitSeaSkill_Custom.Position;if CheckF()then weaponSc("Blox Fruit")Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")else Useskills("Melee","Z")Useskills("Melee","X")Useskills("Melee","C")wait(.1)Useskills("Sword","Z")Useskills("Sword","X")wait(.1)Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")wait(.1)Useskills("Gun","Z")Useskills("Gun","X")end end until _G.PGB==false or not b:FindFirstChild("VehicleSeat")or b.Health.Value<=0 end end end end
+      if _G.PGB then if CheckPirateGrandBrigade()then for a,b in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if b:FindFirstChild("Health")and b.Health.Value>0 and b:FindFirstChild("VehicleSeat")then repeat task.wait()spawn(function()if b.Name=="PirateBrigade"then _tp(b.Engine.CFrame*CFrame.new(0,-30,-10))elseif b.Name=="PirateGrandBrigade"then _tp(b.Engine.CFrame*CFrame.new(0,-50,-50))end end)if plr:DistanceFromCharacter(b.Engine.CFrame.Position)<=150 then AitSeaSkill_Custom=b.Engine.CFrame;MousePos=AitSeaSkill_Custom.Position;if CheckF()then weaponSc("Blox Fruit")Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")else Useskills("Melee","Z")Useskills("Melee","X")Useskills("Melee","C")wait(.1)Useskills("Sword","Z")Useskills("Sword","X")wait(.1)Useskills("Blox Fruit","Z")Useskills("Blox Fruit","X")Useskills("Blox Fruit","C")wait(.1)Useskills("Gun","Z")Useskills("Gun","X")end end until _G.PGB==false or not b:FindFirstChild("VehicleSeat")or b.Health.Value<=0 end end end end
 
     end)
 
@@ -11821,7 +11838,7 @@ function KillAuraRaid()
         return
     end
 
-    for _, v in pairs(workspace.Enemies:GetChildren()) do
+    for _, v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
         if Attack.Alive(v) then
             pcall(function()
                 sethiddenproperty(game.Players.LocalPlayer, "SimulationRadius", math.huge)
@@ -11903,7 +11920,7 @@ function KillAuraRaid()
         )
     end)
 
-    for _, v in pairs(workspace.Enemies:GetChildren()) do
+    for _, v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
         if Attack.Alive(v) then
             pcall(function()
                 local hrp = v:FindFirstChild("HumanoidRootPart")
@@ -11933,7 +11950,7 @@ function attackNearbyEnemies()
 
     local found = false
 
-    for _, enemy in pairs(workspace.Enemies:GetChildren()) do
+    for _, enemy in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
         local enemyHRP = enemy:FindFirstChild("HumanoidRootPart")
         local humanoid = enemy:FindFirstChild("Humanoid")
 
@@ -12054,7 +12071,7 @@ spawn(function()
 
     if _G.KillH then
 
-      for _, v in pairs(workspace.Enemies:GetChildren()) do
+      for _, v in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {}) do
 
         if Attack.Alive(v) then
 
@@ -15494,7 +15511,7 @@ CameraShakerR = require(game.ReplicatedStorage.Util.CameraShaker)
 
 CameraShakerR:Stop()
 
-get_Monster=function()for a,b in pairs(workspace.Enemies:GetChildren())do local c=b:FindFirstChild("UpperTorso")or b:FindFirstChild("Head")if b:FindFirstChild("HumanoidRootPart",true)and c then if(b.Head.Position-plr.Character.HumanoidRootPart.Position).Magnitude<=50 then return true,c.Position end end end;for a,d in pairs(workspace.SeaBeasts:GetChildren())do if d:FindFirstChild("HumanoidRootPart")and d:FindFirstChild("Health")and d.Health.Value>0 then return true,d.HumanoidRootPart.Position end end;for a,d in pairs(workspace.Enemies:GetChildren())do if d:FindFirstChild("Health")and d.Health.Value>0 and d:FindFirstChild("VehicleSeat")then return true,d.Engine.Position end end end
+get_Monster=function()for a,b in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do local c=b:FindFirstChild("UpperTorso")or b:FindFirstChild("Head")if b:FindFirstChild("HumanoidRootPart",true)and c then if(b.Head.Position-plr.Character.HumanoidRootPart.Position).Magnitude<=50 then return true,c.Position end end end;for a,d in pairs(workspace.SeaBeasts:GetChildren())do if d:FindFirstChild("HumanoidRootPart")and d:FindFirstChild("Health")and d.Health.Value>0 then return true,d.HumanoidRootPart.Position end end;for a,d in pairs((GetEnemiesFolder() and GetEnemiesFolder():GetChildren()) or {})do if d:FindFirstChild("Health")and d.Health.Value>0 and d:FindFirstChild("VehicleSeat")then return true,d.Engine.Position end end end
 
 Actived=function()local a=game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")for b,c in next,getconnections(a.Activated)do if typeof(c.Function)=='function'then getupvalues(c.Function)end end end
 
