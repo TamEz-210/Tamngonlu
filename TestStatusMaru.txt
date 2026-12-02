@@ -1,16 +1,4 @@
-repeat
-	wait()
-until game:IsLoaded() and game.Players.LocalPlayer
-
--- [BananaFix] Loading UI theo mau Chuoi Hub.
-local __BF_LoadingDone = false
-local __BF_LoadingGui
-local __BF_LoadingFill
-local __BF_LoadingPercent
-local __BF_LoadingStatus
-local __BF_LoadingLog
-
-task.wait("1")
+task.wait(1)
 loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))()
 task.spawn(function()
 
@@ -186,11 +174,25 @@ weaponSc = function(weapon)
 
 end
 
-hookfunction(require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule")).ChangeDisplayedNPC,function()end)
+-- Safe hook setup: skip unsupported or unavailable hook targets instead of stopping the script.
+if type(hookfunction) == "function" then
+    local guideOK, guideModule = pcall(function()
+        return require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule", 10))
+    end)
 
-hookfunction(error, function()end)
+    if guideOK and type(guideModule) == "table"
+        and type(guideModule.ChangeDisplayedNPC) == "function" then
+        pcall(hookfunction, guideModule.ChangeDisplayedNPC, function() end)
+    end
 
-hookfunction(warn, function()end)
+    if type(error) == "function" then
+        pcall(hookfunction, error, function() end)
+    end
+
+    if type(warn) == "function" then
+        pcall(hookfunction, warn, function() end)
+    end
+end
 
 local Rock = workspace:FindFirstChild("Rocks")
 
@@ -2457,12 +2459,13 @@ QuestNeta = function()
 
 end
 
-task.wait("1")
+task.wait(1)
 
+print("--[[Loaded UI]]--")
 local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))()
 
 local title = "Maru Hub Premium"
-local subtitle = "[ By Day ]"
+local subtitle = "[ Blox Fruit ]"
 
 local Window = Fluent:CreateWindow({
     Title = title,
@@ -2474,85 +2477,26 @@ local Window = Fluent:CreateWindow({
     TabWidth = 140
 })
 
-if title ~= "Maru Hub Premium" or subtitle ~= "[ By Day ]" then
-    game.Players.LocalPlayer:Kick("crack con mẹ mày")
+if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit ]" then
+    game.Players.LocalPlayer:Kick("Lộn key rồi hoặc reset")
 end
 
 local Tabs = {
-    Status = Window:AddTab({
-        Title = "Status",
-        Icon = "bar-chart"
-    }),
-
-    Settings = Window:AddTab({
-        Title = "Farm Settings",
-        Icon = "wrench"
-    }),
-
-    Main = Window:AddTab({
-        Title = "Main",
-        Icon = "home"
-    }),
-
-    MultiFarm = Window:AddTab({
-        Title = "Multi Farm",
-        Icon = "component"
-    }),
-
-    Quest = Window:AddTab({
-        Title = "Quests",
-        Icon = "scroll"
-    }),
-
-    Quests = Window:AddTab({
-        Title = "Items",
-        Icon = "package"
-    }),
-
-    Mirage = Window:AddTab({
-        Title = "Race",
-        Icon = "star"
-    }),
-
-    SeaEvent = Window:AddTab({
-        Title = "Sea Events",
-        Icon = "waves"
-    }),
-
-    Raids = Window:AddTab({
-        Title = "Raid",
-        Icon = "swords"
-    }),
-
-    Dungeons = Window:AddTab({
-        Title = "Dungeon",
-        Icon = "door-open"
-    }),
-
-    Locations = Window:AddTab({
-        Title = "Location",
-        Icon = "compass"
-    }),
-
-    Fruit = Window:AddTab({
-        Title = "Fruit",
-        Icon = "apple"
-    }),
-
-    Shop = Window:AddTab({
-        Title = "Shop",
-        Icon = "shopping-cart"
-    }),
-
-    Combat = Window:AddTab({
-        Title = "PVP",
-        Icon = "users"
-    }),
-
-    Setting = Window:AddTab({
-        Title = "Settings",
-        Icon = "settings"
-    })
+    Status       = Window:AddTab({ Title = "Status",         Icon = "bar-chart" }),
+    Settings     = Window:AddTab({ Title = "Farm Settings",  Icon = "wrench" }),
+    Main         = Window:AddTab({ Title = "Main",           Icon = "home" }),
+    MultiFarm    = Window:AddTab({ Title = "Multi Farm",     Icon = "component" }),
+    Quest        = Window:AddTab({ Title = "Quests",          Icon = "scroll" }),
+    Quests       = Window:AddTab({ Title = "Items",          Icon = "package" }),
+    Mirage         = Window:AddTab({ Title = "Race",           Icon = "star" }),
+    SeaEvent     = Window:AddTab({ Title = "Sea Events",     Icon = "waves" }),
+    Raids        = Window:AddTab({ Title = "Raid",           Icon = "swords" }),
+    Dungeons     = Window:AddTab({ Title = "Dungeon",        Icon = "door-open" }),
+    Locations    = Window:AddTab({ Title = "Location",       Icon = "compass" }),
+    Fruit        = Window:AddTab({ Title = "Fruits",         Icon = "apple" }),
+    Shop         = Window:AddTab({ Title = "Shop",           Icon = "shopping-cart" }),
+    Combat       = Window:AddTab({ Title = "PVP",            Icon = "users" }),
+    Setting      = Window:AddTab({ Title = "Settings",       Icon = "settings" })
 }
 
 Tabs.Status:AddSection("Server Stats")
