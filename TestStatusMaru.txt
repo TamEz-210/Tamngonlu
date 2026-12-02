@@ -1,5 +1,9 @@
 task.wait(1)
-loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))()
+local __bootOK, __bootErr = pcall(function()
+    local __boot = loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))
+    if type(__boot) == "function" then __boot() end
+end)
+if not __bootOK then warn("[Maru] Optional bootstrap failed:", __bootErr) end
 task.spawn(function()
 
     local HttpService = game:GetService("HttpService")
@@ -32,13 +36,24 @@ task.spawn(function()
 
 end)
 
+repeat task.wait() until game:IsLoaded()
+ply = game:GetService("Players")
+plr = ply.LocalPlayer
+repeat task.wait() until plr and plr.Character
+local __character = plr.Character
+local __root = __character:WaitForChild("HumanoidRootPart", 30)
+if not __root then
+    warn("[Maru] UI startup stopped: HumanoidRootPart was not found.")
+    return
+end
+
 do
 
   ply = game.Players
 
   plr = ply.LocalPlayer
 
-  Root = plr.Character.HumanoidRootPart
+  Root = plr.Character:WaitForChild("HumanoidRootPart")
 
   replicated = game:GetService("ReplicatedStorage")
 
@@ -62,7 +77,8 @@ do
 
   Stats = game:GetService("Stats")  
 
-  Energy = plr.Character.Energy.Value
+  local __energy = plr.Character:FindFirstChild("Energy") or plr.Character:WaitForChild("Energy", 10)
+  Energy = __energy and __energy.Value or 0
 
   Boss = {}
 
@@ -94,10 +110,7 @@ do
 
 end
 
-repeat
-    local start = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded()
-    task.wait()
-until start
+repeat task.wait() until game:IsLoaded() and plr and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
 
 World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
 
@@ -2448,7 +2461,15 @@ end
 task.wait(1)
 
 print("--[[Loaded UI]]--")
-local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))()
+local __fluentOK, Fluent, SaveManager, InterfaceManager = pcall(function()
+    local __loader = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))
+    if type(__loader) ~= "function" then error("Fluent loader did not return a function") end
+    return __loader()
+end)
+if not __fluentOK or not Fluent then
+    warn("[Maru] Cannot load Fluent UI library:", Fluent)
+    return
+end
 
 local title = "Maru Hub Premium"
 local subtitle = "[ Blox Fruit ]"
