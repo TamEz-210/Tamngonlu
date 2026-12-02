@@ -1,9 +1,10 @@
 task.wait(1)
-local __bootOK, __bootErr = pcall(function()
-    local __boot = loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))
-    if type(__boot) == "function" then __boot() end
+pcall(function()
+    local loader = loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))
+    if type(loader) == "function" then
+        loader()
+    end
 end)
-if not __bootOK then warn("[Maru] Optional bootstrap failed:", __bootErr) end
 task.spawn(function()
 
     local HttpService = game:GetService("HttpService")
@@ -36,24 +37,14 @@ task.spawn(function()
 
 end)
 
-repeat task.wait() until game:IsLoaded()
-ply = game:GetService("Players")
-plr = ply.LocalPlayer
-repeat task.wait() until plr and plr.Character
-local __character = plr.Character
-local __root = __character:WaitForChild("HumanoidRootPart", 30)
-if not __root then
-    warn("[Maru] UI startup stopped: HumanoidRootPart was not found.")
-    return
-end
-
 do
 
   ply = game.Players
 
   plr = ply.LocalPlayer
 
-  Root = plr.Character:WaitForChild("HumanoidRootPart")
+  repeat task.wait() until plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+  Root = plr.Character.HumanoidRootPart
 
   replicated = game:GetService("ReplicatedStorage")
 
@@ -65,7 +56,7 @@ do
 
   Lighting = game:GetService("Lighting")  
 
-  Enemies = workspace.Enemies
+  Enemies = workspace:FindFirstChild("Enemies")
 
   vim1 = game:GetService("VirtualInputManager")
 
@@ -77,8 +68,7 @@ do
 
   Stats = game:GetService("Stats")  
 
-  local __energy = plr.Character:FindFirstChild("Energy") or plr.Character:WaitForChild("Energy", 10)
-  Energy = __energy and __energy.Value or 0
+  Energy = plr.Character.Energy.Value
 
   Boss = {}
 
@@ -110,7 +100,10 @@ do
 
 end
 
-repeat task.wait() until game:IsLoaded() and plr and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+repeat
+    local start = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded()
+    task.wait()
+until start
 
 World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
 
@@ -187,19 +180,23 @@ weaponSc = function(weapon)
 
 end
 
--- Safe optional hook: only suppress the GuideModule hint.
--- Do NOT hook global error()/warn(); Fluent and other libraries rely on them
--- to report startup failures.
+-- Safe hook setup: skip unsupported or unavailable hook targets instead of stopping the script.
 if type(hookfunction) == "function" then
     local guideOK, guideModule = pcall(function()
-        local guide = game:GetService("ReplicatedStorage"):WaitForChild("GuideModule", 10)
-        if not guide then return nil end
-        return require(guide)
+        return require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule", 10))
     end)
 
     if guideOK and type(guideModule) == "table"
         and type(guideModule.ChangeDisplayedNPC) == "function" then
         pcall(hookfunction, guideModule.ChangeDisplayedNPC, function() end)
+    end
+
+    if type(error) == "function" then
+        pcall(hookfunction, error, function() end)
+    end
+
+    if type(warn) == "function" then
+        pcall(hookfunction, warn, function() end)
     end
 end
 
@@ -849,6 +846,8 @@ gg.__namecall = newcclosure(function(...)
   return old(...)
 
 end)
+end
+end
 
 GetConnectionEnemies = function(a)
 
@@ -862,7 +861,10 @@ GetConnectionEnemies = function(a)
 
   end
 
-  for i,v in next,game.Workspace.Enemies:GetChildren() do
+  local enemyFolder = game.Workspace:FindFirstChild("Enemies")
+  if not enemyFolder then return end
+
+  for i,v in next,enemyFolder:GetChildren() do
 
     if v:IsA("Model") and ((typeof(a) == "table" and table.find(a, v.Name)) or v.Name == a)  and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
 
@@ -1212,59 +1214,73 @@ GetBP = function(v)
 
 end
 
--- Safely retrieve inventory: the server may temporarily return nil/non-table.
-local function GetInventorySafe()
-    local ok, inventory = pcall(function()
-        return replicated.Remotes.CommF_:InvokeServer("getInventory")
-    end)
-    if ok and type(inventory) == "table" then
-        return inventory
-    end
-    return {}
-end
-
 GetIn = function(Name)
-    local character = plr.Character
-    if (character and character:FindFirstChild(Name))
-        or plr.Backpack:FindFirstChild(Name) then
+
+  for _ ,v1 in pairs(replicated.Remotes.CommF_:InvokeServer("getInventory")) do
+
+    if type(v1) == "table" then
+
+      if v1.Name == Name or plr.Character:FindFirstChild(Name) or plr.Backpack:FindFirstChild(Name) then
+
         return true
+
+	 end
+
     end
 
-    for _, item in pairs(GetInventorySafe()) do
-        if type(item) == "table" and item.Name == Name then
-            return true
-        end
-    end
-    return false
+  end
+
+  return false
+
 end
 
 GetM = function(Name)
-    for _, item in pairs(GetInventorySafe()) do
-        if type(item) == "table"
-            and item.Type == "Material"
-            and item.Name == Name then
-            return tonumber(item.Count) or 0
-        end
+
+  for _,tab in pairs(replicated.Remotes.CommF_:InvokeServer("getInventory")) do
+
+    if type(tab) == "table" then
+
+	  if tab.Type == "Material" then
+
+	    if tab.Name == Name then
+
+		  return tab.Count
+
+	    end
+
+	  end
+
     end
-    return 0
+
+  end
+
+return 0
+
 end
 
 GetWP = function(nametool)
-    local character = plr.Character
-    if (character and character:FindFirstChild(nametool))
-        or plr.Backpack:FindFirstChild(nametool) then
-        return true
+
+  for _,v4 in pairs(replicated.Remotes.CommF_:InvokeServer("getInventory")) do
+
+    if type(v4) == "table" then
+
+      if v4.Type == "Sword" then
+
+        if v4.Name == nametool or plr.Character:FindFirstChild(nametool) or plr.Backpack:FindFirstChild(nametool) then
+
+	     return true
+
+	     end
+
+	   end
+
+      end
+
     end
 
-    for _, item in pairs(GetInventorySafe()) do
-        if type(item) == "table"
-            and item.Type == "Sword"
-            and item.Name == nametool then
-            return true
-        end
-    end
-    return false
-end
+  return false
+
+end 
 
 getInfinity_Ability = function(Method, Var)
 
@@ -2457,53 +2473,20 @@ end
 task.wait(1)
 
 print("--[[Loaded UI]]--")
-print("[Maru] Loading Fluent UI library...")
-local __fluentOK, Fluent, SaveManager, InterfaceManager = pcall(function()
-    if type(loadstring) ~= "function" then
-        error("Executor does not provide loadstring")
-    end
-    local response = game:HttpGet("https://pastefy.app/7FZyOFl0/raw")
-    if type(response) ~= "string" or response == "" then
-        error("Fluent loader returned an empty response")
-    end
-    local __loader = loadstring(response)
-    if type(__loader) ~= "function" then
-        error("Fluent loader did not compile to a function")
-    end
-    return __loader()
-end)
-if not __fluentOK or type(Fluent) ~= "table" then
-    warn("[Maru] Fluent load failed:", tostring(Fluent))
-    return
-end
-if type(Fluent.CreateWindow) ~= "function" then
-    warn("[Maru] Fluent API mismatch: CreateWindow is missing.")
-    return
-end
+local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))()
 
 local title = "Maru Hub Premium"
 local subtitle = "[ Blox Fruit ]"
 
-local __windowOK, Window = pcall(function()
-    return Fluent:CreateWindow({
-        Title = title,
-        SubTitle = subtitle,
-        Size = UDim2.fromOffset(475, 380),
-        Acrylic = true,
-        Theme = "Dark",
-        MinimizeKey = Enum.KeyCode.LeftControl,
-        TabWidth = 140
-    })
-end)
-if not __windowOK or type(Window) ~= "table" then
-    warn("[Maru] Window creation failed:", tostring(Window))
-    return
-end
-if type(Window.AddTab) ~= "function" then
-    warn("[Maru] Fluent API mismatch: Window:AddTab is missing.")
-    return
-end
-print("[Maru] Fluent window created; building tabs...")
+local Window = Fluent:CreateWindow({
+    Title = title,
+    SubTitle = subtitle,
+    Size = UDim2.fromOffset(475, 380),
+    Acrylic = true,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl,
+    TabWidth = 140
+})
 
 if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit ]" then
     game.Players.LocalPlayer:Kick("Lộn key rồi hoặc reset")
@@ -15185,15 +15168,9 @@ Tabs.Setting:AddButton({
         end)
     end
 })
-if type(InterfaceManager) == "table" then
-    pcall(function()
-        InterfaceManager:SetLibrary(Fluent)
-        InterfaceManager:SetFolder("MaruConfig")
-        InterfaceManager:BuildInterfaceSection(Tabs.Setting)
-    end)
-else
-    warn("[Maru] InterfaceManager unavailable; interface settings section skipped.")
-end
+InterfaceManager:SetLibrary(Fluent)
+InterfaceManager:SetFolder("MaruConfig")
+InterfaceManager:BuildInterfaceSection(Tabs.Setting)
 briggt1 = Tabs.Locations:AddToggle("briggt1", {Title = "Turn on Full Bright", Description = "", Default = false})
 
 briggt1:OnChanged(function(Value)
@@ -15909,32 +15886,24 @@ end)
 Window:SelectTab(1)
 local AutoConfigName = "Phuocmaru"
 
-if type(SaveManager) == "table" then
-    pcall(function()
-        SaveManager:SetLibrary(Fluent)
-        SaveManager:SetFolder("MaruConfig")
-    end)
+SaveManager:SetLibrary(Fluent)
+SaveManager:SetFolder("MaruConfig")
 
-    task.defer(function()
-        pcall(function()
-            SaveManager:Load(AutoConfigName)
-        end)
-    end)
-else
-    warn("[Maru] SaveManager unavailable; auto-config loading skipped.")
-end
+task.defer(function()
+pcall(function()
+SaveManager:Load(AutoConfigName)
+end)
+end)
 
 task.spawn(function()
-    while task.wait(1) do
-        if type(SaveManager) == "table" then
-            pcall(function()
-                SaveManager:Save(AutoConfigName)
-            end)
-        end
-        if type(InterfaceManager) == "table" then
-            pcall(function()
-                InterfaceManager:SaveSettings()
-            end)
-        end
-    end
+while task.wait(1) do
+pcall(function()
+SaveManager:Save(AutoConfigName)
+end)
+
+pcall(function()  
+        InterfaceManager:SaveSettings()  
+    end)  
+end
+
 end)
