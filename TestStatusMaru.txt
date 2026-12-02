@@ -1203,73 +1203,59 @@ GetBP = function(v)
 
 end
 
+-- Safely retrieve inventory: the server may temporarily return nil/non-table.
+local function GetInventorySafe()
+    local ok, inventory = pcall(function()
+        return replicated.Remotes.CommF_:InvokeServer("getInventory")
+    end)
+    if ok and type(inventory) == "table" then
+        return inventory
+    end
+    return {}
+end
+
 GetIn = function(Name)
-
-  for _ ,v1 in pairs(replicated.Remotes.CommF_:InvokeServer("getInventory")) do
-
-    if type(v1) == "table" then
-
-      if v1.Name == Name or plr.Character:FindFirstChild(Name) or plr.Backpack:FindFirstChild(Name) then
-
+    local character = plr.Character
+    if (character and character:FindFirstChild(Name))
+        or plr.Backpack:FindFirstChild(Name) then
         return true
-
-	 end
-
     end
 
-  end
-
-  return false
-
+    for _, item in pairs(GetInventorySafe()) do
+        if type(item) == "table" and item.Name == Name then
+            return true
+        end
+    end
+    return false
 end
 
 GetM = function(Name)
-
-  for _,tab in pairs(replicated.Remotes.CommF_:InvokeServer("getInventory")) do
-
-    if type(tab) == "table" then
-
-	  if tab.Type == "Material" then
-
-	    if tab.Name == Name then
-
-		  return tab.Count
-
-	    end
-
-	  end
-
+    for _, item in pairs(GetInventorySafe()) do
+        if type(item) == "table"
+            and item.Type == "Material"
+            and item.Name == Name then
+            return tonumber(item.Count) or 0
+        end
     end
-
-  end
-
-return 0
-
+    return 0
 end
 
 GetWP = function(nametool)
-
-  for _,v4 in pairs(replicated.Remotes.CommF_:InvokeServer("getInventory")) do
-
-    if type(v4) == "table" then
-
-      if v4.Type == "Sword" then
-
-        if v4.Name == nametool or plr.Character:FindFirstChild(nametool) or plr.Backpack:FindFirstChild(nametool) then
-
-	     return true
-
-	     end
-
-	   end
-
-      end
-
+    local character = plr.Character
+    if (character and character:FindFirstChild(nametool))
+        or plr.Backpack:FindFirstChild(nametool) then
+        return true
     end
 
-  return false
-
-end 
+    for _, item in pairs(GetInventorySafe()) do
+        if type(item) == "table"
+            and item.Type == "Sword"
+            and item.Name == nametool then
+            return true
+        end
+    end
+    return false
+end
 
 getInfinity_Ability = function(Method, Var)
 
