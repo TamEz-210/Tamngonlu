@@ -187,23 +187,19 @@ weaponSc = function(weapon)
 
 end
 
--- Safe hook setup: skip unsupported or unavailable hook targets instead of stopping the script.
+-- Safe optional hook: only suppress the GuideModule hint.
+-- Do NOT hook global error()/warn(); Fluent and other libraries rely on them
+-- to report startup failures.
 if type(hookfunction) == "function" then
     local guideOK, guideModule = pcall(function()
-        return require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule", 10))
+        local guide = game:GetService("ReplicatedStorage"):WaitForChild("GuideModule", 10)
+        if not guide then return nil end
+        return require(guide)
     end)
 
     if guideOK and type(guideModule) == "table"
         and type(guideModule.ChangeDisplayedNPC) == "function" then
         pcall(hookfunction, guideModule.ChangeDisplayedNPC, function() end)
-    end
-
-    if type(error) == "function" then
-        pcall(hookfunction, error, function() end)
-    end
-
-    if type(warn) == "function" then
-        pcall(hookfunction, warn, function() end)
     end
 end
 
@@ -2461,28 +2457,53 @@ end
 task.wait(1)
 
 print("--[[Loaded UI]]--")
+print("[Maru] Loading Fluent UI library...")
 local __fluentOK, Fluent, SaveManager, InterfaceManager = pcall(function()
-    local __loader = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))
-    if type(__loader) ~= "function" then error("Fluent loader did not return a function") end
+    if type(loadstring) ~= "function" then
+        error("Executor does not provide loadstring")
+    end
+    local response = game:HttpGet("https://pastefy.app/7FZyOFl0/raw")
+    if type(response) ~= "string" or response == "" then
+        error("Fluent loader returned an empty response")
+    end
+    local __loader = loadstring(response)
+    if type(__loader) ~= "function" then
+        error("Fluent loader did not compile to a function")
+    end
     return __loader()
 end)
-if not __fluentOK or not Fluent then
-    warn("[Maru] Cannot load Fluent UI library:", Fluent)
+if not __fluentOK or type(Fluent) ~= "table" then
+    warn("[Maru] Fluent load failed:", tostring(Fluent))
+    return
+end
+if type(Fluent.CreateWindow) ~= "function" then
+    warn("[Maru] Fluent API mismatch: CreateWindow is missing.")
     return
 end
 
 local title = "Maru Hub Premium"
 local subtitle = "[ Blox Fruit ]"
 
-local Window = Fluent:CreateWindow({
-    Title = title,
-    SubTitle = subtitle,
-    Size = UDim2.fromOffset(475, 380),
-    Acrylic = true,
-    Theme = "Dark",
-    MinimizeKey = Enum.KeyCode.LeftControl,
-    TabWidth = 140
-})
+local __windowOK, Window = pcall(function()
+    return Fluent:CreateWindow({
+        Title = title,
+        SubTitle = subtitle,
+        Size = UDim2.fromOffset(475, 380),
+        Acrylic = true,
+        Theme = "Dark",
+        MinimizeKey = Enum.KeyCode.LeftControl,
+        TabWidth = 140
+    })
+end)
+if not __windowOK or type(Window) ~= "table" then
+    warn("[Maru] Window creation failed:", tostring(Window))
+    return
+end
+if type(Window.AddTab) ~= "function" then
+    warn("[Maru] Fluent API mismatch: Window:AddTab is missing.")
+    return
+end
+print("[Maru] Fluent window created; building tabs...")
 
 if title ~= "Maru Hub Premium" or subtitle ~= "[ Blox Fruit ]" then
     game.Players.LocalPlayer:Kick("Lộn key rồi hoặc reset")
@@ -15164,9 +15185,15 @@ Tabs.Setting:AddButton({
         end)
     end
 })
-InterfaceManager:SetLibrary(Fluent)
-InterfaceManager:SetFolder("MaruConfig")
-InterfaceManager:BuildInterfaceSection(Tabs.Setting)
+if type(InterfaceManager) == "table" then
+    pcall(function()
+        InterfaceManager:SetLibrary(Fluent)
+        InterfaceManager:SetFolder("MaruConfig")
+        InterfaceManager:BuildInterfaceSection(Tabs.Setting)
+    end)
+else
+    warn("[Maru] InterfaceManager unavailable; interface settings section skipped.")
+end
 briggt1 = Tabs.Locations:AddToggle("briggt1", {Title = "Turn on Full Bright", Description = "", Default = false})
 
 briggt1:OnChanged(function(Value)
@@ -15882,24 +15909,32 @@ end)
 Window:SelectTab(1)
 local AutoConfigName = "Phuocmaru"
 
-SaveManager:SetLibrary(Fluent)
-SaveManager:SetFolder("MaruConfig")
+if type(SaveManager) == "table" then
+    pcall(function()
+        SaveManager:SetLibrary(Fluent)
+        SaveManager:SetFolder("MaruConfig")
+    end)
 
-task.defer(function()
-pcall(function()
-SaveManager:Load(AutoConfigName)
-end)
-end)
-
-task.spawn(function()
-while task.wait(1) do
-pcall(function()
-SaveManager:Save(AutoConfigName)
-end)
-
-pcall(function()  
-        InterfaceManager:SaveSettings()  
-    end)  
+    task.defer(function()
+        pcall(function()
+            SaveManager:Load(AutoConfigName)
+        end)
+    end)
+else
+    warn("[Maru] SaveManager unavailable; auto-config loading skipped.")
 end
 
+task.spawn(function()
+    while task.wait(1) do
+        if type(SaveManager) == "table" then
+            pcall(function()
+                SaveManager:Save(AutoConfigName)
+            end)
+        end
+        if type(InterfaceManager) == "table" then
+            pcall(function()
+                InterfaceManager:SaveSettings()
+            end)
+        end
+    end
 end)
