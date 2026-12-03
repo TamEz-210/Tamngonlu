@@ -2,43 +2,26 @@ task.wait("1")
 pcall(function()
     loadstring(game:HttpGet("https://pastefy.app/gFtbfZ7n/raw"))()
 end)
-task.spawn(function()
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
 
-    local HttpService = game:GetService("HttpService")
+repeat task.wait() until game:IsLoaded()
 
-    local Players = game:GetService("Players")
-
-    local LP = Players.LocalPlayer
-
-
-
-    repeat task.wait() until game:IsLoaded()
-
-    local LP = game:GetService("Players").LocalPlayer
-repeat task.wait() until LP
+repeat
+    task.wait()
+until LP
     and LP.Character
     and LP.Character:FindFirstChild("HumanoidRootPart")
     and LP.Character:FindFirstChild("Energy")
 
-
-
-    local success, err = pcall(function()
-
-        loadstring(game:HttpGet("https://pastefy.app/wTNqqh25/raw"))()
-
-    end)
-
-
-
-    if not success then
-
-        warn("Falha ao executar auto-load:", err)
-
-    end
-
+local success, err = pcall(function()
+    loadstring(game:HttpGet("https://pastefy.app/wTNqqh25/raw"))()
 end)
 
-do
+if not success then
+    warn("Falha ao executar auto-load:", err)
+end
 
   ply = game.Players
 
@@ -199,6 +182,9 @@ gay = (function()
   if lightingLayers and game:GetService("Lighting") and game:GetService("Lighting") then
 
     local darkFog = lightingLayers:FindFirstChild("DarkFog")
+    
+hookfunction(error, function()end)
+hookfunction(warn, function()end)
 
     if darkFog then darkFog:Destroy() end
 
