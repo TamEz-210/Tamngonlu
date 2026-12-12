@@ -16,7 +16,7 @@ screenGui.Name = "LoadingScreen"
 screenGui.IgnoreGuiInset = true
 screenGui.DisplayOrder = 999
 screenGui.ResetOnSpawn = false
-screenGui.Parent = game:GetService("CoreGui")
+screenGui.Parent = playerGui
 
 local background = Instance.new("Frame")
 background.Name = "Background"
@@ -59,12 +59,14 @@ loadingText.TextSize = 28
 loadingText.ZIndex = 2
 loadingText.Parent = background
 
-game:GetService("StarterGui"):SetCore("SendNotification", {
-    Title = "Maru Hub",
-    Text = "Success!",
-    Icon = "rbxassetid://9681970193",
-    Duration = 15
-})
+pcall(function()
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "Maru Hub",
+        Text = "Success!",
+        Icon = "rbxassetid://9681970193",
+        Duration = 15
+    })
+end)
 
 local blinkTween = TweenService:Create(
     loadingText,
@@ -294,9 +296,15 @@ weaponSc = function(weapon)
 
 end
 
-hookfunction(require(game:GetService("ReplicatedStorage").Effect.Container.Death),function() end)
+pcall(function()
+    local deathModule = require(game:GetService("ReplicatedStorage").Effect.Container.Death)
+    hookfunction(deathModule, function() end)
+end)
 
-hookfunction(require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule")).ChangeDisplayedNPC,function()end)
+pcall(function()
+    local guideModule = require(game:GetService("ReplicatedStorage"):WaitForChild("GuideModule"))
+    hookfunction(guideModule.ChangeDisplayedNPC, function() end)
+end)
 
 local Rock = workspace:FindFirstChild("Rocks")
 
@@ -2249,7 +2257,19 @@ end
 
 task.wait(1.5)
 
-local Fluent, SaveManager, InterfaceManager = loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))()
+local Fluent, SaveManager, InterfaceManager
+local libraryOk, libraryResult = pcall(function()
+    local response = game:HttpGet("https://pastefy.app/7FZyOFl0/raw")
+    local loader = loadstring(response)
+    assert(type(loader) == "function", "Fluent library response is not executable Lua")
+    return {loader()}
+end)
+if not libraryOk then
+    warn("[Maru Hub] Fluent library load failed: " .. tostring(libraryResult))
+    return
+end
+Fluent, SaveManager, InterfaceManager = libraryResult[1], libraryResult[2], libraryResult[3]
+assert(type(Fluent) == "table" and type(Fluent.CreateWindow) == "function", "Fluent library did not return a valid UI library")
 
 local winTitle = "Maru Hub Premium"
 local winSubTitle = "[ By Day ]"
@@ -14740,6 +14760,6 @@ spawn(function()
 
   end
 
-end)
-
 Window:SelectTab(1)
+
+end)
