@@ -211,7 +211,12 @@ do
 
 end
 
-repeat local start = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded() wait() until start
+-- Wait for the game itself, not the transient Main.Loading GUI.
+-- Main.Loading may already be removed by the time this script reaches here.
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+task.wait(1)
 
 World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
 
