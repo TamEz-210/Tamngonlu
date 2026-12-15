@@ -254,36 +254,11 @@ Attack.Kill = function(model, Succes)
         getgenv().CurrentBringMob = model.Name
         BringEnemy()
 
-        local Character = game.Players.LocalPlayer.Character
-        local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
-        if not Character or not Humanoid then return end
-
-        -- Try the configured weapon first, then fall back to a usable melee tool.
         EquipWeapon(_G.SelectWeapon)
-        task.wait(0.1)
 
-        local Equipped = Character:FindFirstChildOfClass("Tool")
-        if not Equipped then
-            weaponSc("Melee")
-            task.wait(0.1)
-            Equipped = Character:FindFirstChildOfClass("Tool")
-        end
-        if not Equipped then
-            local fallback = plr.Backpack:FindFirstChildOfClass("Tool")
-            if fallback then
-                Humanoid:EquipTool(fallback)
-                task.wait(0.1)
-                Equipped = Character:FindFirstChildOfClass("Tool")
-            end
-        end
+        local Character = game.Players.LocalPlayer.Character
+        local Equipped = Character and Character:FindFirstChildOfClass("Tool")
         if not Equipped then return end
-
-        -- Perform an actual basic attack; the old helper only moved/equipped.
-        pcall(function()
-            vim1:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-            task.wait(0.05)
-            vim1:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-        end)
 
         local ToolTip = Equipped.ToolTip
 
@@ -364,36 +339,11 @@ Attack.Kill2 = function(model, Succes)
         getgenv().CurrentBringMob = model.Name
         BringEnemy()
 
-        local Character = game.Players.LocalPlayer.Character
-        local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
-        if not Character or not Humanoid then return end
-
-        -- Try the configured weapon first, then fall back to a usable melee tool.
         EquipWeapon(_G.SelectWeapon)
-        task.wait(0.1)
 
-        local Equipped = Character:FindFirstChildOfClass("Tool")
-        if not Equipped then
-            weaponSc("Melee")
-            task.wait(0.1)
-            Equipped = Character:FindFirstChildOfClass("Tool")
-        end
-        if not Equipped then
-            local fallback = plr.Backpack:FindFirstChildOfClass("Tool")
-            if fallback then
-                Humanoid:EquipTool(fallback)
-                task.wait(0.1)
-                Equipped = Character:FindFirstChildOfClass("Tool")
-            end
-        end
+        local Character = game.Players.LocalPlayer.Character
+        local Equipped = Character and Character:FindFirstChildOfClass("Tool")
         if not Equipped then return end
-
-        -- Perform an actual basic attack; the old helper only moved/equipped.
-        pcall(function()
-            vim1:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-            task.wait(0.05)
-            vim1:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-        end)
 
         local ToolTip = Equipped.ToolTip
 
@@ -461,36 +411,11 @@ Attack.KillSea = function(model, Succes)
         getgenv().CurrentBringMob = model.Name
         BringEnemy()
 
-        local Character = game.Players.LocalPlayer.Character
-        local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
-        if not Character or not Humanoid then return end
-
-        -- Try the configured weapon first, then fall back to a usable melee tool.
         EquipWeapon(_G.SelectWeapon)
-        task.wait(0.1)
 
-        local Equipped = Character:FindFirstChildOfClass("Tool")
-        if not Equipped then
-            weaponSc("Melee")
-            task.wait(0.1)
-            Equipped = Character:FindFirstChildOfClass("Tool")
-        end
-        if not Equipped then
-            local fallback = plr.Backpack:FindFirstChildOfClass("Tool")
-            if fallback then
-                Humanoid:EquipTool(fallback)
-                task.wait(0.1)
-                Equipped = Character:FindFirstChildOfClass("Tool")
-            end
-        end
+        local Character = game.Players.LocalPlayer.Character
+        local Equipped = Character and Character:FindFirstChildOfClass("Tool")
         if not Equipped then return end
-
-        -- Perform an actual basic attack; the old helper only moved/equipped.
-        pcall(function()
-            vim1:SendMouseButtonEvent(0, 0, 0, true, game, 1)
-            task.wait(0.05)
-            vim1:SendMouseButtonEvent(0, 0, 0, false, game, 1)
-        end)
 
         local ToolTip = Equipped.ToolTip
 
@@ -4092,10 +4017,9 @@ spawn(function()
                 local player = game.Players.LocalPlayer
                 local character = player.Character or player.CharacterAdded:Wait()
                 local root = character:FindFirstChild("HumanoidRootPart")
-                local mainGui = player.PlayerGui:FindFirstChild("Main")
-                local questUI = mainGui and mainGui:FindFirstChild("Quest")
+                local questUI = player.PlayerGui.Main.Quest
 
-                if not root or not questUI then
+                if not root then
                     return
                 end
 
@@ -4163,8 +4087,19 @@ spawn(function()
 
                         _tp(questPos)
 
-                        while (questPos.Position - root.Position).Magnitude > 50 do
-                            wait(0.2)
+                        local travelTimeout = 0
+                        while _G.AutoFarm_Bone and travelTimeout < 75 do
+                            local currentCharacter = player.Character
+                            local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
+                            if not currentRoot or (questPos.Position - currentRoot.Position).Magnitude <= 50 then
+                                break
+                            end
+                            task.wait(0.2)
+                            travelTimeout = travelTimeout + 1
+                        end
+
+                        if not _G.AutoFarm_Bone then
+                            return
                         end
 
                         local randomQuest = math.random(1,4)
@@ -4542,14 +4477,15 @@ spawn(function()
 
 end)
 
-local Chest = Tabs.Main:AddToggle("Chest", {
+local HopChestToggle = Tabs.Main:AddToggle("HopChest", {
     Title = "Hop Farm Chest",
-    Description = "Server-hops to farm chests continuously.",
+    Description = "Server-hops when no eligible chest is available.",
     Default = false
 })
 
-Chest:OnChanged(function(Value)
-    _G.AutoFarmChest = Value
+_G.HopFarmChest = false
+HopChestToggle:OnChanged(function(Value)
+    _G.HopFarmChest = Value
 end)
 
 local TeleportService = game:GetService("TeleportService")
@@ -4582,9 +4518,10 @@ local function HopServer()
     end
 end
 
+local LastChestHop = 0
 spawn(function()
     while task.wait(Sec) do
-        if _G.AutoFarmChest then
+        if _G.HopFarmChest then
             pcall(function()
                 local Player = Players.LocalPlayer
                 local Character = Player.Character or Player.CharacterAdded:Wait()
@@ -4608,7 +4545,8 @@ spawn(function()
 
                 if Nearest then
                     _tp(Nearest:GetPivot())
-                else
+                elseif tick() - LastChestHop >= 15 then
+                    LastChestHop = tick()
                     HopServer()
                 end
             end)
@@ -16031,7 +15969,7 @@ spawn(function()
 end)
 
 Window:SelectTab(1)
-local AutoConfigName = "Phuocmaru"
+local AutoConfigName = "Tammaru"
 
 SaveManager:SetLibrary(Fluent)
 SaveManager:SetFolder("MaruConfig")
