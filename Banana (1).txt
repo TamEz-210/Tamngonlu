@@ -13,9 +13,9 @@ then
 end
 
 if getgenv().RealKidHubRunning == true then
-	warn("[RealKid] Script is already running")
+	warn("[Day Hub] Script is already running")
 elseif getgenv().RealKidHubRunning == game.JobId then
-	warn("[RealKid] Script is already running")
+	warn("[Day Hub] Script is already running")
 else
 	-- [RealKid fix] removido: loadstring de 2º loader externo e oculto
 	-- (github.com/traurobloxdeptrai/traukhoaito/anhdomixi.lua), sem relação
@@ -5965,7 +5965,7 @@ else
 		SP = "Default"
 	end
 
-	local v26 = loadstring(game:HttpGet("https://raw.githubusercontent.com/traurobloxdeptrai/oii/refs/heads/main/bnn"))()
+	local v26 = loadstring(game:HttpGet("https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/v%C4%83n%20b%E1%BA%A3n%20(3).txt"))()
 	getgenv().Flags = getgenv().Flags or {}
 	getgenv().FarmToggleStates = {}
 	local HttpService = game:GetService("HttpService")
@@ -7007,7 +7007,7 @@ else
 	getgenv().PendingConfigCallbacks = {}
 	local v32 = v26:MakeWindow({
 		Title = "Day Hub",
-		SubTitle = ": Blox Fruits deobf by Tam",
+		SubTitle = ": Blox Fruits",
 		ScriptFolder = "RealKidHub/save2",
 	})
 
@@ -23051,7 +23051,7 @@ else
 						return thread2(
 							"🍎 Đã cất trái: " .. name .. "\nĐộ hiếm: " .. rarity,
 							nil,
-							"Day Hub • Trái đã cất"
+							"Day hub• Trái đã cất"
 						)
 					end
 				end
@@ -23374,7 +23374,7 @@ else
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "Thank For Using Day Hub",
+				Content = "script tâm làm đó con cho lớp xài thôi",
 				Image = "rbxassetid://96220014754961",
 				Duration = 5,
 			})
