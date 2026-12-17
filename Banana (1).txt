@@ -7982,6 +7982,8 @@ FastGun = {
 	local callback3 = v32:MakeTab({ Title = "Quest And Item", Icon = "swords" })
 	local v179 = v32:MakeTab({ Title = "Combat Settings", Icon = "swords" })
 	Players = v179 -- Route Combat Settings controls to the correct tab.
+	_G.ChooseWP = _G.ChooseWP or "Melee"
+	_G.FarmHeight = tonumber(_G.FarmHeight) or 30
 	farmTab:AddSection("Weapon Selection")
 	farmTab:AddDropdown({
 		Name = "Choose Weapon",
@@ -7993,7 +7995,7 @@ FastGun = {
 			_G.ChooseWP = chooseWP
 		end,
 	})
-	Players:AddSlider({
+	farmTab:AddSlider({
 		Title = "Độ cao Farm (Melee/Sword)",
 		Min = 10,
 		Max = 100,
@@ -8325,16 +8327,32 @@ FastGun = {
 	task.spawn(function()
 		while task.wait(Sec) do
 			pcall(function()
-				if not _G.ChooseWP then
-					return
-				end
+				local wanted = _G.ChooseWP or "Melee"
+				local character = plr.Character
+				local backpack = plr:FindFirstChildOfClass("Backpack")
+				local found
 
-				for _, child in ipairs(plr.Backpack:GetChildren()) do
-					if child.ToolTip == _G.ChooseWP then
-						_G.SelectWeapon = child.Name
-						break
+				-- Prefer the currently equipped matching tool.
+				if character then
+					for _, tool in ipairs(character:GetChildren()) do
+						if tool:IsA("Tool") and tool.ToolTip == wanted then
+							found = tool
+							break
+						end
 					end
 				end
+
+				-- Otherwise find the matching tool in the Backpack.
+				if not found and backpack then
+					for _, tool in ipairs(backpack:GetChildren()) do
+						if tool:IsA("Tool") and tool.ToolTip == wanted then
+							found = tool
+							break
+						end
+					end
+				end
+
+				_G.SelectWeapon = found and found.Name or nil
 			end)
 		end
 	end)
