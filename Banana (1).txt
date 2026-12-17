@@ -23051,7 +23051,7 @@ else
 						return thread2(
 							"🍎 Đã cất trái: " .. name .. "\nĐộ hiếm: " .. rarity,
 							nil,
-							"RealKid Hub • Trái đã cất"
+							"Day Hub • Trái đã cất"
 						)
 					end
 				end
@@ -23185,7 +23185,7 @@ else
 						inline = false,
 					},
 				}
-				return thread2(nil, v97, "RealKid Hub • Báo cáo tài khoản")
+				return thread2(nil, v97, "Day Hub • Báo cáo tài khoản")
 			end
 
 			local v377 = 0
