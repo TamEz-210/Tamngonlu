@@ -5965,7 +5965,7 @@ else
 		SP = "Default"
 	end
 
-	local v26 = loadstring(game:HttpGet("https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/v%C4%83n%20b%E1%BA%A3n%20(3).txt"))()
+	local v26 = loadstring(game:HttpGet("https://raw.githubusercontent.com/traurobloxdeptrai/oii/refs/heads/main/bnn"))()
 	getgenv().Flags = getgenv().Flags or {}
 	getgenv().FarmToggleStates = {}
 	local HttpService = game:GetService("HttpService")
@@ -6244,7 +6244,7 @@ else
 	v27["Tự Động Đổi"] = "Automatically trade"
 	v27["Đổi vật phẩm"] = "Exchange items"
 	v27["Nói chuyện"] = "Talk"
-	v27["Copy config. Dán vào executor trước khi chạy RealKid."] = "Copy your config. Paste it into the executor before running RealKid."
+	v27["Copy config. Dán vào executor trước khi chạy Day Hub."] = "Copy your config. Paste it into the executor before running Day Hub."
 	v27["Xóa toàn bộ cài đặt đã lưu trước đó"] = "Delete all previously saved settings"
 	v27["Tự động xóa lava"] = "Automatically remove lava"
 	v27["Dùng Cổng Dịch Chuyển"] = "Use portals for travel"
@@ -7007,7 +7007,7 @@ else
 	getgenv().PendingConfigCallbacks = {}
 	local v32 = v26:MakeWindow({
 		Title = "Day Hub",
-		SubTitle = ": Blox Fruits",
+		SubTitle = ": Blox Fruits deobf by Tam",
 		ScriptFolder = "RealKidHub/save2",
 	})
 
@@ -22270,7 +22270,7 @@ else
 			})
 			v3:AddButton({
 				Name = "Copy Config",
-				Description = "Copy config. Dán vào executor trước khi chạy RealKid.",
+				Description = "Copy config. Dán vào executor trước khi chạy Day Hub.",
 				Callback = function()
 					local formatted = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().RealKidConfig=h:JSONDecode(j)"):format(
 						"HttpService",
@@ -22286,7 +22286,7 @@ else
 					setclipboard(formatted)
 					v32:Notify({
 						Title = "Thành Công",
-						Desc = "Đã copy config. Dán vào executor trước khi chạy RealKid.",
+						Desc = "Đã copy config. Dán vào executor trước khi chạy Day Hub.",
 						Duration = 5,
 					})
 				end,
@@ -23051,7 +23051,7 @@ else
 						return thread2(
 							"🍎 Đã cất trái: " .. name .. "\nĐộ hiếm: " .. rarity,
 							nil,
-							"Day hub• Trái đã cất"
+							"Day Hub • Trái đã cất"
 						)
 					end
 				end
@@ -23374,7 +23374,7 @@ else
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "script tâm làm đó con cho lớp xài thôi",
+				Content = "Thank For Using Day Hub",
 				Image = "rbxassetid://96220014754961",
 				Duration = 5,
 			})
