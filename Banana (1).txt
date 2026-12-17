@@ -10122,7 +10122,7 @@ else
 							end
 
 							v32:Notify({
-								Title = "RealKid Hub",
+								Title = "Day Hub",
 								Content = "Đang hop server tìm berry",
 								Image = "rbxassetid://96220014754961",
 								Duration = 5,
@@ -11950,7 +11950,7 @@ else
 						if GetIn("Terror Jaw") then
 							rfCraft:InvokeServer("Craft", "SharkAnchor", 1, {})
 							v32:Notify({
-								Title = "RealKid Hub Craft",
+								Title = "Day Hub Craft",
 								Content = "Đang chế: Monster Magnet!",
 								Image = "rbxassetid://96220014754961",
 								Duration = 5,
@@ -11963,7 +11963,7 @@ else
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "RealKid Hub Craft",
+									Title = "Day Hub Craft",
 									Content = "Đang chế: Terror Jaw...",
 									Image = "rbxassetid://96220014754961",
 									Duration = 4,
@@ -11973,7 +11973,7 @@ else
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "RealKid Hub Craft",
+									Title = "Day Hub Craft",
 									Content = "Đang chế: Shark Tooth Necklace...",
 									Image = "rbxassetid://96220014754961",
 									Duration = 4,
@@ -23374,7 +23374,7 @@ else
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "Chan đê Đạt bot D.an H.Đăng Ninh Bảo ",
+				Content = "Thank For Used RealKid Hub",
 				Image = "rbxassetid://96220014754961",
 				Duration = 5,
 			})
