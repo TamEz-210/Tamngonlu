@@ -1092,7 +1092,7 @@ else
 			end
 
 			local window = result:MakeWindow({
-				Title = "Day Hub",
+				Title = "Day hub",
 				SubTitle = "Menu Hop",
 				ScriptFolder = scriptFolder,
 			})
@@ -6244,7 +6244,7 @@ else
 	v27["Tự Động Đổi"] = "Automatically trade"
 	v27["Đổi vật phẩm"] = "Exchange items"
 	v27["Nói chuyện"] = "Talk"
-	v27["Copy config. Dán vào executor trước khi chạy RealKid."] = "Copy your config. Paste it into the executor before running RealKid."
+	v27["Copy config. Dán vào executor trước khi chạy Day hub."] = "Copy your config. Paste it into the executor before running Day hub."
 	v27["Xóa toàn bộ cài đặt đã lưu trước đó"] = "Delete all previously saved settings"
 	v27["Tự động xóa lava"] = "Automatically remove lava"
 	v27["Dùng Cổng Dịch Chuyển"] = "Use portals for travel"
@@ -7006,7 +7006,7 @@ else
 	getgenv().IsScriptLoading = true
 	getgenv().PendingConfigCallbacks = {}
 	local v32 = v26:MakeWindow({
-		Title = "Day Hub",
+		Title = "Day hub",
 		SubTitle = ": Blox Fruits",
 		ScriptFolder = "RealKidHub/save2",
 	})
@@ -10122,7 +10122,7 @@ else
 							end
 
 							v32:Notify({
-								Title = "Day Hub",
+								Title = "Day hub",
 								Content = "Đang hop server tìm berry",
 								Image = "rbxassetid://96220014754961",
 								Duration = 5,
@@ -11950,7 +11950,7 @@ else
 						if GetIn("Terror Jaw") then
 							rfCraft:InvokeServer("Craft", "SharkAnchor", 1, {})
 							v32:Notify({
-								Title = "Day Hub Craft",
+								Title = "Day hub Craft",
 								Content = "Đang chế: Monster Magnet!",
 								Image = "rbxassetid://96220014754961",
 								Duration = 5,
@@ -11963,7 +11963,7 @@ else
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "Day Hub Craft",
+									Title = "Day hub Craft",
 									Content = "Đang chế: Terror Jaw...",
 									Image = "rbxassetid://96220014754961",
 									Duration = 4,
@@ -11973,7 +11973,7 @@ else
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "Day Hub Craft",
+									Title = "Day hub Craft",
 									Content = "Đang chế: Shark Tooth Necklace...",
 									Image = "rbxassetid://96220014754961",
 									Duration = 4,
@@ -22270,7 +22270,7 @@ else
 			})
 			v3:AddButton({
 				Name = "Copy Config",
-				Description = "Copy config. Dán vào executor trước khi chạy RealKid.",
+				Description = "Copy config. Dán vào executor trước khi chạy Day hub.",
 				Callback = function()
 					local formatted = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().RealKidConfig=h:JSONDecode(j)"):format(
 						"HttpService",
@@ -22286,7 +22286,7 @@ else
 					setclipboard(formatted)
 					v32:Notify({
 						Title = "Thành Công",
-						Desc = "Đã copy config. Dán vào executor trước khi chạy RealKid.",
+						Desc = "Đã copy config. Dán vào executor trước khi chạy Day hub.",
 						Duration = 5,
 					})
 				end,
@@ -22923,10 +22923,10 @@ else
 
 				if request and discordWebhookURL and discordWebhookURL ~= "" then
 					local v86 = {}
-					v86.username = "Day Hub"
+					v86.username = "Day hub"
 					v86.avatar_url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter"
 					local v88 = {}
-					v88.title = value or "Day Hub Notification"
+					v88.title = value or "Day hub Notification"
 					v88.color = 39423
 					v88.thumbnail = {
 						url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter",
@@ -22954,7 +22954,7 @@ else
 					end
 
 					v88.fields = fields
-					v88.footer = { text = "Day Hub" }
+					v88.footer = { text = "Day hub" }
 					v88.timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
 					v86.embeds = { v88 }
 
@@ -23051,7 +23051,7 @@ else
 						return thread2(
 							"🍎 Đã cất trái: " .. name .. "\nĐộ hiếm: " .. rarity,
 							nil,
-							"RealKid Hub • Trái đã cất"
+							"Day hub • Trái đã cất"
 						)
 					end
 				end
@@ -23185,7 +23185,7 @@ else
 						inline = false,
 					},
 				}
-				return thread2(nil, v97, "Day Hub • Báo cáo tài khoản")
+				return thread2(nil, v97, "Day hub • Báo cáo tài khoản")
 			end
 
 			local v377 = 0
@@ -23374,7 +23374,7 @@ else
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "script tâm làm đó con cho lớp xài thôi",
+				Content = "Thank For Used Day hub",
 				Image = "rbxassetid://96220014754961",
 				Duration = 5,
 			})
