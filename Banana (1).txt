@@ -5965,7 +5965,7 @@ else
 		SP = "Default"
 	end
 
-	local v26 = loadstring(game:HttpGet("https://raw.githubusercontent.com/traurobloxdeptrai/oii/refs/heads/main/bnn"))()
+	local v26 = loadstring(game:HttpGet("https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/v%C4%83n%20b%E1%BA%A3n%20(3).txt"))()
 	getgenv().Flags = getgenv().Flags or {}
 	getgenv().FarmToggleStates = {}
 	local HttpService = game:GetService("HttpService")
@@ -7068,7 +7068,7 @@ else
 	v32:NewMinimizer({ KeyCode = Enum.KeyCode.LeftControl })
 	Players = v32:MakeTab({ Title = "Discord", Icon = "info" })
 	Players:AddDiscordInvite({
-		Title = "ReadKid Hub | Community",
+		Title = "Day Hub | Community",
 		Description = "Join our discord community to receive information about the next update",
 		Logo = "rbxassetid://96220014754961",
 		Invite = "https://discord.gg/s8R9b5NfsU",
@@ -23051,7 +23051,7 @@ else
 						return thread2(
 							"🍎 Đã cất trái: " .. name .. "\nĐộ hiếm: " .. rarity,
 							nil,
-							"RealKid Hub • Trái đã cất"
+							"Day hub• Trái đã cất"
 						)
 					end
 				end
