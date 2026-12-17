@@ -7981,9 +7981,9 @@ FastGun = {
 	v32.SecretQuestTab = v32:MakeTab({ Title = "Auto Level 3000", Icon = "scroll" })
 	local callback3 = v32:MakeTab({ Title = "Quest And Item", Icon = "swords" })
 	local v179 = v32:MakeTab({ Title = "Combat Settings", Icon = "swords" })
-	Players = v179 -- [RealKid fix] sem isso, todo o conteúdo de "Combat Settings" caía na aba "Farm" e a aba Combat Settings ficava vazia
-	Players:AddSection("Weapon & Position")
-	Players:AddDropdown({
+	Players = v179 -- Route Combat Settings controls to the correct tab.
+	farmTab:AddSection("Weapon Selection")
+	farmTab:AddDropdown({
 		Name = "Choose Weapon",
 		Description = "Chọn công cụ bạn muốn sử dụng",
 		Options = { "Melee", "Blox Fruit", "Sword", "Gun" },
