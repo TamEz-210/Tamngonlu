@@ -22923,10 +22923,10 @@ else
 
 				if request and discordWebhookURL and discordWebhookURL ~= "" then
 					local v86 = {}
-					v86.username = "RealKid Hub"
+					v86.username = "Day Hub"
 					v86.avatar_url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter"
 					local v88 = {}
-					v88.title = value or "RealKid Hub Notification"
+					v88.title = value or "Day Hub Notification"
 					v88.color = 39423
 					v88.thumbnail = {
 						url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter",
@@ -22954,7 +22954,7 @@ else
 					end
 
 					v88.fields = fields
-					v88.footer = { text = "RealKid Hub" }
+					v88.footer = { text = "Day Hub" }
 					v88.timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
 					v86.embeds = { v88 }
 
@@ -23374,7 +23374,7 @@ else
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "Thank For Used RealKid Hub",
+				Content = "Chan đê Đạt bot D.an H.Đăng Ninh Bảo ",
 				Image = "rbxassetid://96220014754961",
 				Duration = 5,
 			})
