@@ -7007,7 +7007,7 @@ else
 	getgenv().PendingConfigCallbacks = {}
 	local v32 = v26:MakeWindow({
 		Title = "Day hub",
-		SubTitle = ": Blox Fruits",
+		SubTitle = ": blox fruit",
 		ScriptFolder = "RealKidHub/save2",
 	})
 
