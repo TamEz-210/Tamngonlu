@@ -22956,7 +22956,7 @@ FastGun = {
 			})
 			v3:AddButton({
 				Name = "Copy Config",
-				Description = "Copy config. Dán vào executor trước khi chạy AZC.",
+				Description = "Copy config. Dán vào executor trước khi chạy Day.",
 				Callback = function()
 					local formatted = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().RealKidConfig=h:JSONDecode(j)"):format(
 						"HttpService",
@@ -22972,7 +22972,7 @@ FastGun = {
 					setclipboard(formatted)
 					v32:Notify({
 						Title = "Thành Công",
-						Desc = "Đã copy config. Dán vào executor trước khi chạy AZC.",
+						Desc = "Đã copy config. Dán vào executor trước khi chạy Day.",
 						Duration = 5,
 					})
 				end,
@@ -24065,7 +24065,7 @@ FastGun = {
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "Đụ Má Tao Chan Cả Lớp",
+				Content = "Chan mày giờ",
 				Image = "rbxassetid://136485684668174",
 				Duration = 5,
 			})
