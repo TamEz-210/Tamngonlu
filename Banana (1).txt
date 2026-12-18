@@ -9550,6 +9550,86 @@ Restock: %s
 					end
 				end)
 			end)
+
+			-- RealKid-style server hop controls integrated with Quantum APIs.
+			tbl16:CreateToggle(v26, "Anti-Ban Server Hop (30 min)", "QuantumAntiBanHop", false, {
+				global = true, save = true, stop = false,
+				callback = function(enabled)
+					if enabled then
+						local token = (tbl.QuantumAntiBanToken or 0) + 1
+						tbl.QuantumAntiBanToken = token
+						task.spawn(function()
+							while tbl.QuantumAntiBanHop and tbl.QuantumAntiBanToken == token do
+								task.wait(1800)
+								if tbl.QuantumAntiBanHop and tbl.QuantumAntiBanToken == token then
+									pcall(function() utilities:ServerHop() end)
+								end
+							end
+						end)
+					else
+						tbl.QuantumAntiBanToken = (tbl.QuantumAntiBanToken or 0) + 1
+					end
+				end
+			})
+
+			local quantumHopEvents = {
+				"Full Moon", "Near Full Moon", "Mirage Island", "Elite Hunter",
+				"Kitsune Island", "Prehistoric Island", "Factory Raid",
+				"Server 4 Hours", "Pirate Raid", "Legendary Swords",
+				"Fruits", "Berries", "Dough King", "Rip Indra",
+				"God's Chalice", "Fist of Darkness"
+			}
+			local quantumHopApi = {
+				["Full Moon"] = "FullMoon", ["Near Full Moon"] = "NearFullMoon",
+				["Mirage Island"] = "mirage", ["Elite Hunter"] = "elites",
+				["Kitsune Island"] = "kitsune", ["Prehistoric Island"] = "prehistoric",
+				["Factory Raid"] = "factory", ["Server 4 Hours"] = "fourhours",
+				["Pirate Raid"] = "pirate", ["Legendary Swords"] = "legendarysword",
+				["Fruits"] = "fruit", ["Berries"] = "berries", ["Dough King"] = "DoughKing", ["Rip Indra"] = "Ripindra",
+				["God's Chalice"] = "GodsChalice", ["Fist of Darkness"] = "FistOfDarkness"
+			}
+			tbl16:CreateDropdown(v26, "Select Auto Hop Event", "QuantumHopEvent", "Full Moon", quantumHopEvents, { global = true, save = true })
+			tbl16:CreateToggle(v26, "Auto Hop Selected Event", "QuantumAutoHopEvent", false, {
+				global = true, save = true, stop = false,
+				callback = function(enabled)
+					local token = (tbl.QuantumAutoHopToken or 0) + 1
+					tbl.QuantumAutoHopToken = token
+					if not enabled then return end
+					task.spawn(function()
+						while tbl.QuantumAutoHopEvent and tbl.QuantumAutoHopToken == token do
+							local eventName = tbl.QuantumHopEvent or "Full Moon"
+							local apiName = quantumHopApi[eventName]
+							if apiName and tbl19.JoinAPI then
+								pcall(function() tbl19.JoinAPI(apiName) end)
+							end
+							for _ = 1, 20 do
+								if not tbl.QuantumAutoHopEvent or tbl.QuantumAutoHopToken ~= token then break end
+								task.wait(1)
+							end
+						end
+					end)
+				end
+			})
+
+			v26:addButton("Hop Dough King", function()
+				tbl19.JoinAPI("DoughKing")
+			end)
+
+			v26:addButton("Hop Rip Indra", function()
+				tbl19.JoinAPI("Ripindra")
+			end)
+
+			v26:addButton("Hop Server 4 Hours", function()
+				tbl19.JoinAPI("fourhours")
+			end)
+
+			v26:addButton("Hop God's Chalice Server", function()
+				tbl19.JoinAPI("GodsChalice")
+			end)
+
+			v26:addButton("Hop Fist of Darkness Server", function()
+				tbl19.JoinAPI("FistOfDarkness")
+			end)
 		end)
 
 		fn50("Shop", function()
