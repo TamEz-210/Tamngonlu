@@ -1703,7 +1703,7 @@ FastGun = {
 			end
 
 			local window = result:MakeWindow({
-				Title = "Day Hub",
+				Title = "AZC Hub",
 				SubTitle = "Menu Hop",
 				ScriptFolder = scriptFolder,
 			})
@@ -7646,7 +7646,7 @@ FastGun = {
 	getgenv().IsScriptLoading = true
 	getgenv().PendingConfigCallbacks = {}
 	local v32 = v26:MakeWindow({
-		Title = "Day Hub",
+		Title = "AZC Hub",
 		SubTitle = ": Blox Fruits",
 		ScriptFolder = "RealKidHub/save2",
 	})
@@ -7708,7 +7708,7 @@ FastGun = {
 	v32:NewMinimizer({ KeyCode = Enum.KeyCode.LeftControl })
 	Players = v32:MakeTab({ Title = "Discord", Icon = "info" })
 	Players:AddDiscordInvite({
-		Title = "Day Hub | Community",
+		Title = "AZC Hub | Community",
 		Description = "Join our discord community to receive information about the next update",
 		Logo = "rbxassetid://136485684668174",
 		Invite = "https://discord.gg/s8R9b5NfsU",
@@ -10763,7 +10763,7 @@ FastGun = {
 							end
 
 							v32:Notify({
-								Title = "Day Hub",
+								Title = "AZC Hub",
 								Content = "Đang hop server tìm berry",
 								Image = "rbxassetid://136485684668174",
 								Duration = 5,
@@ -12591,7 +12591,7 @@ FastGun = {
 						if GetIn("Terror Jaw") then
 							rfCraft:InvokeServer("Craft", "SharkAnchor", 1, {})
 							v32:Notify({
-								Title = "Day Hub Craft",
+								Title = "AZC Hub Craft",
 								Content = "Đang chế: Monster Magnet!",
 								Image = "rbxassetid://136485684668174",
 								Duration = 5,
@@ -12604,7 +12604,7 @@ FastGun = {
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "Day Hub Craft",
+									Title = "AZC Hub Craft",
 									Content = "Đang chế: Terror Jaw...",
 									Image = "rbxassetid://136485684668174",
 									Duration = 4,
@@ -12614,7 +12614,7 @@ FastGun = {
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "Day Hub Craft",
+									Title = "AZC Hub Craft",
 									Content = "Đang chế: Shark Tooth Necklace...",
 									Image = "rbxassetid://136485684668174",
 									Duration = 4,
@@ -22956,7 +22956,7 @@ FastGun = {
 			})
 			v3:AddButton({
 				Name = "Copy Config",
-				Description = "Copy config. Dán vào executor trước khi chạy Day.",
+				Description = "Copy config. Dán vào executor trước khi chạy AZC.",
 				Callback = function()
 					local formatted = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().RealKidConfig=h:JSONDecode(j)"):format(
 						"HttpService",
@@ -22972,7 +22972,7 @@ FastGun = {
 					setclipboard(formatted)
 					v32:Notify({
 						Title = "Thành Công",
-						Desc = "Đã copy config. Dán vào executor trước khi chạy Day.",
+						Desc = "Đã copy config. Dán vào executor trước khi chạy AZC.",
 						Duration = 5,
 					})
 				end,
@@ -23609,10 +23609,10 @@ FastGun = {
 
 				if request and discordWebhookURL and discordWebhookURL ~= "" then
 					local v86 = {}
-					v86.username = "Day Hub"
+					v86.username = "AZC Hub"
 					v86.avatar_url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter"
 					local v88 = {}
-					v88.title = value or "Day Hub Notification"
+					v88.title = value or "AZC Hub Notification"
 					v88.color = 39423
 					v88.thumbnail = {
 						url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter",
@@ -23640,7 +23640,7 @@ FastGun = {
 					end
 
 					v88.fields = fields
-					v88.footer = { text = "Day Hub" }
+					v88.footer = { text = "AZC Hub" }
 					v88.timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
 					v86.embeds = { v88 }
 
@@ -23737,7 +23737,7 @@ FastGun = {
 						return thread2(
 							"🍎 Đã cất trái: " .. name .. "\nĐộ hiếm: " .. rarity,
 							nil,
-							"Day Hub • Trái đã cất"
+							"AZC Hub • Trái đã cất"
 						)
 					end
 				end
@@ -23871,7 +23871,7 @@ FastGun = {
 						inline = false,
 					},
 				}
-				return thread2(nil, v97, "Day Hub • Báo cáo tài khoản")
+				return thread2(nil, v97, "AZC Hub • Báo cáo tài khoản")
 			end
 
 			local v377 = 0
@@ -24065,7 +24065,7 @@ FastGun = {
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "Chan mày giờ",
+				Content = "Thank For Used AZC Hub",
 				Image = "rbxassetid://136485684668174",
 				Duration = 5,
 			})
