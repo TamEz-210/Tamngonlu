@@ -151,8 +151,8 @@ pcall(function()
 	end)
 end)
 
--- [Day fix] Giải mã jobId dạng REALKID_ (thử nhiều cách, chỉ nhận kết quả đúng định dạng GUID)
-local DayDecode
+-- [AZC fix] Giải mã jobId dạng REALKID_ (thử nhiều cách, chỉ nhận kết quả đúng định dạng GUID)
+local AZCDecode
 do
 	local K = {1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986, 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344, 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298}
 	local band, bxor, bnot, rrot, rsh = bit32.band, bit32.bxor, bit32.bnot, bit32.rrotate, bit32.rshift
@@ -264,7 +264,7 @@ do
 
 	local cache = {}
 
-	function DayDecode(value)
+	function AZCDecode(value)
 		value = tostring(value or "")
 		if value:match(GUID) then
 			return value
@@ -319,12 +319,12 @@ do
 end
 
 
--- [Day fix] Xóa hiệu ứng bắn khi cầm Dragonstorm (chỉ ẩn hình ảnh, không ảnh hưởng sát thương)
+-- [AZC fix] Xóa hiệu ứng bắn khi cầm Dragonstorm (chỉ ẩn hình ảnh, không ảnh hưởng sát thương)
 pcall(function()
-	if getgenv().DayNoDragonFX then
+	if getgenv().AZCNoDragonFX then
 		return
 	end
-	getgenv().DayNoDragonFX = true
+	getgenv().AZCNoDragonFX = true
 	local plr = game:GetService("Players").LocalPlayer
 	local function holding()
 		local ch = plr.Character
@@ -378,9 +378,9 @@ then
 end
 
 if getgenv().RealKidHubRunning == true then
-	warn("[Day] Script is already running")
+	warn("[AZC] Script is already running")
 elseif getgenv().RealKidHubRunning == game.JobId then
-	warn("[Day] Script is already running")
+	warn("[AZC] Script is already running")
 else
 	-- [RealKid fix] removido: loadstring de 2º loader externo e oculto
 	-- (github.com/traurobloxdeptrai/traukhoaito/anhdomixi.lua), sem relação
@@ -479,7 +479,7 @@ else
 	Lighting = Players
 	Enemies = workspace:WaitForChild("Enemies")
 
-	-- ===== Day FIX: ENGINE FAST ATTACK + AUTO SHOOT GUN =====
+	-- ===== AZC FIX: ENGINE FAST ATTACK + AUTO SHOOT GUN =====
 	-- File nay vi mat doan code thuc hien tan cong (2 cong tac chi gan _G.Seriality / _G.Shoot
 	-- nhung khong co vong lap nao doc chung). Engine nay doc dung 2 bien do:
 	--   _G.Seriality        = Fast Attack (Melee / Sword) + M1 trai ac quy neu _G.MagicFastFruit
@@ -497,7 +497,7 @@ else
 			local localPlayer = lp
 
 			local Engine = { melee = 0, fruit = 0, shots = 0, note = "" }
-			getgenv().Day_Engine = Engine
+			getgenv().AZC_Engine = Engine
 
 			local function EquipTool(name)
 				local char = lp.Character
@@ -593,7 +593,7 @@ FastGun = {
 
 			-- ---------- [C] FAST ATTACK: Melee / Sword ----------
 			local function attackMelee(root)
-				local range = tonumber(_G.Day_AttackRange) or 60
+				local range = tonumber(_G.AZC_AttackRange) or 60
 				local parts, mobs = {}, 0
 				for _, m in ipairs(EnemiesFolder:GetChildren()) do
 					local hum = m:FindFirstChildOfClass("Humanoid")
@@ -660,7 +660,7 @@ FastGun = {
 				if not (re and re:IsA("RemoteEvent")) then
 					return false
 				end
-				local target = nearestEnemy(root.Position, tonumber(_G.Day_AttackRange) or 60)
+				local target = nearestEnemy(root.Position, tonumber(_G.AZC_AttackRange) or 60)
 				if not target then
 					return false
 				end
@@ -718,7 +718,7 @@ FastGun = {
 							shootGun(root)
 						end
 					elseif tip == "Melee" or tip == "Sword" then
-						if _G.Seriality and (now - lastMelee) >= (tonumber(_G.Day_AttackDelay) or 0.07) then
+						if _G.Seriality and (now - lastMelee) >= (tonumber(_G.AZC_AttackDelay) or 0.07) then
 							lastMelee = now
 							attackMelee(root)
 						end
@@ -1505,8 +1505,8 @@ FastGun = {
 		local function fn4(jobId)
 			local v7 = tostring(jobId or "")
 
-			-- [Day fix] GUID thường hoặc REALKID_ đều giải được; thất bại trả về ""
-			local okA, resA = pcall(DayDecode, v7)
+			-- [AZC fix] GUID thường hoặc REALKID_ đều giải được; thất bại trả về ""
+			local okA, resA = pcall(AZCDecode, v7)
 			if okA and type(resA) == "string" and resA ~= "" then
 				return resA
 			end
@@ -1933,7 +1933,7 @@ FastGun = {
 										task.wait(1)
 										local realId = fn4(jobId)
 										if not realId or realId == "" then
-											-- [Day fix] không giải mã được id VIP -> hop sang server công khai khác để vẫn vào được server
+											-- [AZC fix] không giải mã được id VIP -> hop sang server công khai khác để vẫn vào được server
 											-- [FIX] Không hop sang server công khai nữa (người dùng chỉ muốn server API).
 											warn("[RealKid Hop] Không giải mã được jobId: " .. tostring(jobId))
 											-- Chẩn đoán: copy ID thô vào clipboard để gửi cho người sửa script
@@ -6883,7 +6883,7 @@ FastGun = {
 	v27["Tự Động Đổi"] = "Automatically trade"
 	v27["Đổi vật phẩm"] = "Exchange items"
 	v27["Nói chuyện"] = "Talk"
-	v27["Copy config. Dán vào executor trước khi chạy Day."] = "Copy your config. Paste it into the executor before running Day."
+	v27["Copy config. Dán vào executor trước khi chạy AZC."] = "Copy your config. Paste it into the executor before running AZC."
 	v27["Xóa toàn bộ cài đặt đã lưu trước đó"] = "Delete all previously saved settings"
 	v27["Tự động xóa lava"] = "Automatically remove lava"
 	v27["Dùng Cổng Dịch Chuyển"] = "Use portals for travel"
@@ -22934,10 +22934,10 @@ FastGun = {
 				v69 = bit32.bxor(v2, 664846232)
 			end
 			end, function(err)
-				warn("[Day] Lỗi khi tải tab Draco/Sea Event: " .. tostring(err))
+				warn("[AZC] Lỗi khi tải tab Draco/Sea Event: " .. tostring(err))
 				pcall(function()
 					if setclipboard then
-						setclipboard("[Day] Lỗi tab Draco/Sea Event: " .. tostring(err))
+						setclipboard("[AZC] Lỗi tab Draco/Sea Event: " .. tostring(err))
 					end
 				end)
 			end)
@@ -22956,7 +22956,7 @@ FastGun = {
 			})
 			v3:AddButton({
 				Name = "Copy Config",
-				Description = "Copy config. Dán vào executor trước khi chạy Day.",
+				Description = "Copy config. Dán vào executor trước khi chạy AZC.",
 				Callback = function()
 					local formatted = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().RealKidConfig=h:JSONDecode(j)"):format(
 						"HttpService",
@@ -22972,7 +22972,7 @@ FastGun = {
 					setclipboard(formatted)
 					v32:Notify({
 						Title = "Thành Công",
-						Desc = "Đã copy config. Dán vào executor trước khi chạy Day.",
+						Desc = "Đã copy config. Dán vào executor trước khi chạy AZC.",
 						Duration = 5,
 					})
 				end,
@@ -23165,7 +23165,7 @@ FastGun = {
 						return
 					end
 
-					queue_on_teleport("repeat task.wait() until game:IsLoaded()\nlocal ok, src = pcall(readfile, \"Day_Hub.lua\")\nif ok and src then loadstring(src)() else loadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua\"))() end")
+					queue_on_teleport("repeat task.wait() until game:IsLoaded()\nlocal ok, src = pcall(readfile, \"AZC_Hub.lua\")\nif ok and src then loadstring(src)() else loadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua\"))() end")
 				end,
 			})
 			local v373 = {
@@ -24065,7 +24065,7 @@ FastGun = {
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "Đụ má chan cả lớp luôn",
+				Content = "Đụ Má Tao Chan Cả Lớp",
 				Image = "rbxassetid://136485684668174",
 				Duration = 5,
 			})
