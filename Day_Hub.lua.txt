@@ -17,11 +17,9 @@ if getgenv().RealKidHubRunning == true then
 elseif getgenv().RealKidHubRunning == game.JobId then
 	warn("[RealKid] Script is already running")
 else
-	task.spawn(function()
-		pcall(function()
-			loadstring(game:HttpGet("https://raw.githubusercontent.com/traurobloxdeptrai/traukhoaito/refs/heads/main/anhdomixi.lua"))()
-		end)
-	end)
+	-- [RealKid fix] removido: loadstring de 2º loader externo e oculto
+	-- (github.com/traurobloxdeptrai/traukhoaito/anhdomixi.lua), sem relação
+	-- com nenhuma função do hub, executado escondido em pcall a cada load.
 	getgenv().RealKidHubRunning = game.JobId
 
 	repeat
@@ -115,6 +113,261 @@ else
 	Players = game:GetService("Lighting")
 	Lighting = Players
 	Enemies = workspace:WaitForChild("Enemies")
+
+	-- ===== AZC FIX: ENGINE FAST ATTACK + AUTO SHOOT GUN =====
+	-- File nay vi mat doan code thuc hien tan cong (2 cong tac chi gan _G.Seriality / _G.Shoot
+	-- nhung khong co vong lap nao doc chung). Engine nay doc dung 2 bien do:
+	--   _G.Seriality        = Fast Attack (Melee / Sword) + M1 trai ac quy neu _G.MagicFastFruit
+	--   _G.Shoot            = Auto Shoot Gun
+	-- Chi danh QUAI (workspace.Enemies), khong tu danh nguoi choi.
+	do
+		local realDebug = debug -- phia sau file gan debug = false, nen giu ban goc o day
+		task.spawn(function()
+			local debug = realDebug
+			local RS = game:GetService("ReplicatedStorage")
+			local lp = game:GetService("Players").LocalPlayer
+			local modules = RS:WaitForChild("Modules")
+			local NetFolder = modules:WaitForChild("Net")
+			local EnemiesFolder = workspace:WaitForChild("Enemies")
+			local localPlayer = lp
+
+			local Engine = { melee = 0, fruit = 0, shots = 0, note = "" }
+			getgenv().AZC_Engine = Engine
+
+			local function EquipTool(name)
+				local char = lp.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				local tool = lp.Backpack:FindFirstChild(name)
+				if hum and tool then
+					pcall(function() hum:EquipTool(tool) end)
+				end
+			end
+
+			-- ---------- [A] CODE FASTGUN (cua ban, giu nguyen) ----------
+			local FastGun, ResolveShootGun, GunData, AimPartOf, GunReady, GunCooling, ShootGunAt
+			local WeaponLock, HoldWeapon, SpamGunNamed, WeaponLocked
+
+FastGun = {
+			fn = nil,
+			assist = nil,
+			looked = 0,
+			heat = {},
+			last = {},
+			data = {},
+			Distance = 400,
+			ShootsPerTarget = { ["Dual Flintlock"] = 2 },
+			SpecialShoots = {
+				["Skull Guitar"] = "Custom",
+				Bazooka = "Position",
+				Cannon = "Position",
+				Dragonstorm = "Overheat",
+			},
+			input = {
+				UserInputType = game:GetService("UserInputService").TouchEnabled and not game:GetService("UserInputService").MouseEnabled and Enum.UserInputType.Touch or Enum.UserInputType.MouseButton1,
+				Position = Vector3.zero,
+			},
+		}
+
+		ResolveShootGun = function()if FastGun.fn then return FastGun.fn;end;if tick()-FastGun.looked<3 then return nil;end;FastGun.looked=tick();for c,n in ipairs(getgc(false))do if type(n)=="function"and(islclosure(n))then c=debug.getinfo(n);if c and c.numparams==2 then local c,L=pcall(debug.getconstants,n);if c and(table.find(L,"LocalShotsLeft"))and(table.find(L,"LocalTotalShots"))then FastGun.fn=n;break;end;end;end;end;if FastGun.fn then for c,c in ipairs(getupvalues(FastGun.fn))do if type(c)=="table"and type(rawget(c,"getTargetInfo"))=="function"then FastGun.assist=c;break;end;end;end;return FastGun.fn;end
+		GunData = function(n)local L=FastGun.data[n];if L then return L;end;local U,w=pcall(function()return require( modules .CombatUtil):GetWeaponData(n);end);L=U and type(w)=="table"and w or{};FastGun.data[n]=L;return L;end
+		AimPartOf = function(c)if typeof(c)=="Vector3"then return{CFrame=CFrame.new(c),Position=c};end;if typeof(c)=="CFrame"then return{CFrame=c,Position=c.Position};end;if typeof(c)~="Instance"then return nil;end;if c:IsA("BasePart")then return c;end;local n=c:FindFirstChild("HumanoidRootPart")or(c:FindFirstChild("Hitbox"))or c.PrimaryPart;if n then return n;end;local n,L=pcall(function()return c:GetPivot();end);return n and{CFrame=L,Position=L.Position}or nil;end
+		GunReady = function(n,L)local U,w=tick(),tonumber(L.Cooldown)or 0.2;if L.ShootStyle=="Gatling"then local y,S=(tonumber(L.OverheatLimit)or 3)-0.1,FastGun.heat[n.Name];if not S then S={heat=0,cooling=false,prev=U};FastGun.heat[n.Name]=S;end;local L=U-S.prev;S.prev=U;if S.cooling or L>0.4 then S.heat=math.max(S.heat-L,0);if S.heat<=0 then S.cooling=false;end;else S.heat=S.heat+L;if S.heat>=y then S.cooling=true;end;end;if S.cooling then return false;end;else if not n.Enabled or(tonumber(n:GetAttribute("LocalShotsLeft"))or 1)<1 then return false;end;if require( modules .CombatUtil):IsGunReloading(n)then return false;end;end;return U-(FastGun.last[n.Name]or 0)>=w;end
+		GunCooling = function(c)local n=FastGun.heat[c];if not n or not n.cooling then return false;end;c=tick()-n.prev;if n.heat-c<=0 then n.heat,n.cooling,n.prev=0,false,tick();return false;end;return true;end
+		ShootGunAt = function(n)local L= localPlayer .Character;local c=L and(L:FindFirstChildOfClass("Tool"));if not c or c.ToolTip~="Gun"then return false;end;local U,w=ResolveShootGun(),AimPartOf(n);if not U or not w then return false;end;L=GunData(c.Name);if not GunReady(c,L)then return false;end;local y,S,K=tick(),tonumber(L.Cooldown)or 0.2,FastGun.ShootsPerTarget[c.Name]or 1;if L.ShootStyle=="Gatling"then n=math.floor((y-(FastGun.last[c.Name]or 0))/S);K=(math.clamp(n,1,3));end;FastGun.last[c.Name]=y;local y=FastGun.assist;n=y and y.getTargetInfo;if y then y.getTargetInfo=function()return{Part=w};end;end;L=0;for w=1,K,1 do L=if pcall(U,c,FastGun.input)then L+1 else L;end;if y then y.getTargetInfo=n;end;return L>0;end
+		WeaponLock = { name = nil, expires = 0 }
+		HoldWeapon = function(c,n)WeaponLock.name=c;WeaponLock.expires=tick()+(tonumber(n)or 2);end
+		SpamGunNamed = function(n,L)local U= localPlayer .Character;if not U or not L then return false;end;if GunCooling(n)then if WeaponLock.name==n then HoldWeapon(n,0.6);end;return false;end;HoldWeapon(n,1.5);if not U:FindFirstChild(n)then if  localPlayer .Backpack:FindFirstChild(n)then EquipTool(n);end;return false;end;return ShootGunAt(L);end
+		WeaponLocked = function()if WeaponLock.name and tick()<WeaponLock.expires then return WeaponLock.name;end;WeaponLock.name=nil;return nil;end
+
+			-- ---------- [B] tien ich ----------
+			local function findNet(name)
+				local r = NetFolder:FindFirstChild(name)
+				if r then
+					return r
+				end
+				for _, v in ipairs(NetFolder:GetDescendants()) do
+					if v:IsA("RemoteEvent") and v.Name == name then
+						return v
+					end
+				end
+			end
+
+			-- remote "co Id" dung cho RegisterHit ban moi
+			local remote, idremote
+			local function scanRemote(n)
+				if n:IsA("RemoteEvent") and n:GetAttribute("Id") then
+					remote, idremote = n, n:GetAttribute("Id")
+				end
+			end
+			for _, folderName in ipairs({ "Util", "Common", "Remotes", "Assets", "FX" }) do
+				local folder = RS:FindFirstChild(folderName)
+				if folder then
+					for _, c in ipairs(folder:GetChildren()) do
+						scanRemote(c)
+					end
+					folder.ChildAdded:Connect(scanRemote)
+				end
+			end
+
+			local okNet, NetModule = pcall(require, NetFolder)
+
+			local function nearestEnemy(origin, maxDist)
+				local best, bestD = nil, maxDist
+				for _, m in ipairs(EnemiesFolder:GetChildren()) do
+					local hum = m:FindFirstChildOfClass("Humanoid")
+					local hrp = m:FindFirstChild("HumanoidRootPart")
+					if hum and hrp and hum.Health > 0 then
+						local d = (hrp.Position - origin).Magnitude
+						if d < bestD then
+							best, bestD = m, d
+						end
+					end
+				end
+				return best, bestD
+			end
+
+			-- ---------- [C] FAST ATTACK: Melee / Sword ----------
+			local function attackMelee(root)
+				local range = tonumber(_G.AZC_AttackRange) or 60
+				local parts, mobs = {}, 0
+				for _, m in ipairs(EnemiesFolder:GetChildren()) do
+					local hum = m:FindFirstChildOfClass("Humanoid")
+					local hrp = m:FindFirstChild("HumanoidRootPart")
+					if hum and hrp and hum.Health > 0 and (hrp.Position - root.Position).Magnitude <= range then
+						mobs = mobs + 1
+						for _, bp in ipairs(m:GetChildren()) do
+							if bp:IsA("BasePart") then
+								table.insert(parts, { m, bp })
+							end
+						end
+						if mobs >= 8 then
+							break
+						end
+					end
+				end
+				if #parts == 0 then
+					return false
+				end
+				local head = parts[1][1]:FindFirstChild("Head") or parts[1][2]
+
+				local registerAttack = findNet("RE/RegisterAttack")
+				local registerHit = findNet("RE/RegisterHit")
+				if registerAttack then
+					registerAttack:FireServer(0.1)
+				end
+				if okNet and type(NetModule) == "table" and NetModule.RemoteEvent then
+					pcall(function() NetModule:RemoteEvent("RegisterHit", true) end)
+				end
+				if registerHit then
+					registerHit:FireServer(head, parts, {}, tostring(lp.UserId):sub(2, 4) .. tostring(coroutine.running()):sub(11, 15))
+				end
+				-- phan ban moi: goi them remote co Id (neu tim thay)
+				if remote and idremote then
+					local seed = 0
+					local sd = NetFolder:FindFirstChild("seed")
+					if sd then
+						local ok, v = pcall(function() return sd:InvokeServer() end)
+						if ok and tonumber(v) then
+							seed = v
+						end
+					end
+					local target = (cloneref and cloneref(remote)) or remote
+					target:FireServer(
+						string.gsub("RE/RegisterHit", ".", function(c)
+							return string.char(bit32.bxor(string.byte(c), math.floor(workspace:GetServerTimeNow() / 10 % 10) + 1))
+						end),
+						bit32.bxor(idremote + 909090, seed * 2),
+						head,
+						parts
+					)
+				end
+				Engine.melee = Engine.melee + 1
+				return true
+			end
+
+			-- ---------- [D] M1 trai ac quy (khi bat "Double Attack With M1 Fruits") ----------
+			local function attackFruit(root, tool)
+				local n = string.lower(tool.Name)
+				if string.find(n, "light", 1, true) or string.find(n, "ice", 1, true) then
+					return false -- 2 trai nay khong dung LeftClickRemote
+				end
+				local re = tool:FindFirstChild("LeftClickRemote")
+				if not (re and re:IsA("RemoteEvent")) then
+					return false
+				end
+				local target = nearestEnemy(root.Position, tonumber(_G.AZC_AttackRange) or 60)
+				if not target then
+					return false
+				end
+				local dir = (target.HumanoidRootPart.Position - root.Position)
+				if dir.Magnitude < 0.01 then
+					return false
+				end
+				re:FireServer(dir.Unit, 1)
+				Engine.fruit = Engine.fruit + 1
+				return true
+			end
+
+			-- ---------- [E] AUTO SHOOT GUN ----------
+			local lastFallback = 0
+			local function shootGun(root)
+				local target = nearestEnemy(root.Position, tonumber(FastGun.Distance) or 400)
+				if not target then
+					return
+				end
+				if ShootGunAt(target) then
+					Engine.shots = Engine.shots + 1
+					return
+				end
+				-- du phong: chua tim thay ham ban cua game -> gui thang remote
+				if not FastGun.fn and (tick() - lastFallback) > 0.12 then
+					lastFallback = tick()
+					local re = findNet("RE/ShootGunEvent")
+					local hrp = target:FindFirstChild("HumanoidRootPart")
+					if re and hrp then
+						re:FireServer(hrp.Position, { hrp })
+						Engine.shots = Engine.shots + 1
+						Engine.note = "gun: dung remote du phong"
+					end
+				end
+			end
+
+			-- ---------- [F] VONG LAP CHINH ----------
+			local lastMelee, lastFruit = 0, 0
+			while task.wait() do
+				pcall(function()
+					local char = lp.Character
+					local root = char and char:FindFirstChild("HumanoidRootPart")
+					local hum = char and char:FindFirstChildOfClass("Humanoid")
+					if not root or not hum or hum.Health <= 0 then
+						return
+					end
+					local tool = char:FindFirstChildOfClass("Tool")
+					if not tool then
+						return
+					end
+					local tip = tool.ToolTip
+					local now = tick()
+					if tip == "Gun" then
+						if _G.Shoot then
+							shootGun(root)
+						end
+					elseif tip == "Melee" or tip == "Sword" then
+						if _G.Seriality and (now - lastMelee) >= (tonumber(_G.AZC_AttackDelay) or 0.07) then
+							lastMelee = now
+							attackMelee(root)
+						end
+					elseif tip == "Blox Fruit" then
+						if _G.Seriality and _G.MagicFastFruit and (now - lastFruit) >= 0.12 then
+							lastFruit = now
+							attackFruit(root, tool)
+						end
+					end
+				end)
+			end
+		end)
+	end
+
 	Players = game:GetService("VirtualInputManager")
 	vim1 = Players
 	Players = game:GetService("VirtualUser")
@@ -7012,6 +7265,56 @@ else
 		SubTitle = ": Blox Fruits",
 		ScriptFolder = "RealKidHub/save2",
 	})
+
+	-- [RealKid fix] aumenta a janela da UI (a lib não expõe um parâmetro de tamanho,
+	-- então redimensiona o Frame principal direto por fora, com um "pcall" pra não
+	-- quebrar nada se a estrutura interna da lib mudar)
+	task.spawn(function()
+		pcall(function()
+			local CoreGui = game:GetService("CoreGui")
+			local uiScale = 1.2 -- ajuste aqui (1.0 = tamanho original)
+			local libGui = CoreGui:WaitForChild("     ", 10)
+
+			if not libGui then
+				return
+			end
+
+			local mainFrame
+			local biggestArea = 0
+
+			for _, descendant in ipairs(libGui:GetDescendants()) do
+				if descendant:IsA("Frame") or descendant:IsA("CanvasGroup") then
+					local size = descendant.Size
+					local area = math.abs(size.X.Offset * size.Y.Offset)
+
+					if area > biggestArea then
+						biggestArea = area
+						mainFrame = descendant
+					end
+				end
+			end
+
+			if not mainFrame then
+				return
+			end
+
+			local size = mainFrame.Size
+			local position = mainFrame.Position
+			local newSizeX = size.X.Offset * uiScale
+			local newSizeY = size.Y.Offset * uiScale
+			local deltaX = (newSizeX - size.X.Offset) / 2
+			local deltaY = (newSizeY - size.Y.Offset) / 2
+
+			mainFrame.Size = UDim2.new(size.X.Scale, newSizeX, size.Y.Scale, newSizeY)
+			mainFrame.Position = UDim2.new(
+				position.X.Scale,
+				position.X.Offset - deltaX,
+				position.Y.Scale,
+				position.Y.Offset - deltaY
+			)
+		end)
+	end)
+
 	Players = getgenv()
 	v2 = math.clamp
 	callback2 = tonumber(getgenv().Flags.TweenSpeedV4) or 160
@@ -7020,7 +7323,7 @@ else
 	v32:NewMinimizer({ KeyCode = Enum.KeyCode.LeftControl })
 	Players = v32:MakeTab({ Title = "Discord", Icon = "info" })
 	Players:AddDiscordInvite({
-		Title = "Day Hub | Community",
+		Title = "ReadKid Hub | Community",
 		Description = "Join our discord community to receive information about the next update",
 		Logo = "rbxassetid://96220014754961",
 		Invite = "https://discord.gg/s8R9b5NfsU",
@@ -7673,11 +7976,12 @@ else
 			_G.BuyDrago = buyDrago
 		end,
 	})
-	Players = v32:MakeTab({ Title = "Farm", Icon = "home" })
+	local farmTab = v32:MakeTab({ Title = "Farm", Icon = "home" })
 	v2 = v32:MakeTab({ Title = "Hop Farm" })
 	v32.SecretQuestTab = v32:MakeTab({ Title = "Auto Level 3000", Icon = "scroll" })
 	local callback3 = v32:MakeTab({ Title = "Quest And Item", Icon = "swords" })
 	local v179 = v32:MakeTab({ Title = "Combat Settings", Icon = "swords" })
+	Players = v179 -- [RealKid fix] sem isso, todo o conteúdo de "Combat Settings" caía na aba "Farm" e a aba Combat Settings ficava vazia
 	Players:AddSection("Weapon & Position")
 	Players:AddDropdown({
 		Name = "Choose Weapon",
@@ -8073,7 +8377,8 @@ else
 		end,
 	})
 
-	if Dungeons then
+	Players = farmTab -- Route all following Farm controls to the Farm tab.
+	if true then -- [RealKid fix] era "if Dungeons then": travava 12 abas (262 controles) fora do mapa de Dungeons
 		Players:AddSection("Farm")
 
 		local function v185(p)
@@ -23325,7 +23630,7 @@ else
 			getgenv().IsScriptLoading = false
 			v32:Notify({
 				Title = "Script Đã Tải Xong",
-				Content = "Chan đê cả lớp",
+				Content = "Thank For Used RealKid Hub",
 				Image = "rbxassetid://96220014754961",
 				Duration = 5,
 			})
