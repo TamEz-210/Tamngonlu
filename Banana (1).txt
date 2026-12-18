@@ -725,7 +725,7 @@ if not RunService then
 
 			if not tbl2.Scheduler._IsHopping and not tbl2.Scheduler._IsJoiningActive then
 				if tbl6 and tbl6.SendNotify then
-					tbl6:SendNotify("Quantum API", "Teleport failed: " .. tostring(arg3 or "Server full"), 2)
+					tbl6:SendNotify("Day API", "Teleport failed: " .. tostring(arg3 or "Server full"), 2)
 				end
 			end
 		end)
@@ -738,7 +738,7 @@ if not RunService then
 
 		if tbl4[arg] then
 			if tbl6 and tbl6.SendNotify then
-				tbl6:SendNotify("Quantum API", "Already searching servers for " .. tostring(arg) .. "...", 2)
+				tbl6:SendNotify("Day API", "Already searching servers for " .. tostring(arg) .. "...", 2)
 			end
 
 			return
@@ -4416,7 +4416,7 @@ Restock: %s
 		PostWebhook(dataLogWebhookUrl, {
 			embeds = {
 				{
-					title = arg2 or "Quantum Onyx - Blox Fruit Data Log",
+					title = arg2 or "Day Hub - Blox Fruit Data Log",
 					type = "rich",
 					color = 3066993,
 					fields = tbl9,
@@ -8738,9 +8738,127 @@ Restock: %s
 			tbl16:CreateToggle(v30, "Stop Hop If Chalice / Fist", "StopHopChestIfChalice", true, { global = true, save = true })
 		end)
 
+
+		-- Whole-interface translation support (English / Vietnamese / Japanese / Thai).
+		local HttpService = game:GetService("HttpService")
+		local translationLanguage = "en"
+		local translationOriginals = setmetatable({}, { __mode = "k" })
+		local translationCache = {}
+		local translationRoots = {}
+		local translationBusy = false
+
+		local function getTranslationRoots()
+			local roots = {}
+			local services = {}
+			pcall(function() table.insert(services, game:GetService("CoreGui")) end)
+			pcall(function() table.insert(services, game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")) end)
+			for _, service in ipairs(services) do
+				for _, gui in ipairs(service:GetChildren()) do
+					if gui:IsA("ScreenGui") then
+						local name = string.lower(gui.Name)
+						local match = string.find(name, "redz") or string.find(name, "hub") or string.find(name, "quantum")
+						if not match then
+							for _, d in ipairs(gui:GetDescendants()) do
+								if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text == "Day hub : Blox Fruits" then match = true break end
+							end
+						end
+						if match then roots[#roots + 1] = gui end
+					end
+				end
+			end
+			return roots
+		end
+
+		local function translateText(source, target)
+			if type(source) ~= "string" or source == "" or not string.find(source, "%a") then return source end
+			if target == "en" then return translationOriginals[source] or source end
+			local key = target .. "\0" .. source
+			if translationCache[key] then return translationCache[key] end
+			local encoded = HttpService:UrlEncode(source)
+			local url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" .. target .. "&dt=t&q=" .. encoded
+			local ok, body = pcall(function() return game:HttpGet(url) end)
+			if not ok or type(body) ~= "string" then return source end
+			local decodedOk, decoded = pcall(function() return HttpService:JSONDecode(body) end)
+			if not decodedOk or type(decoded) ~= "table" or type(decoded[1]) ~= "table" then return source end
+			local chunks = {}
+			for _, part in ipairs(decoded[1]) do
+				if type(part) == "table" and type(part[1]) == "string" then chunks[#chunks + 1] = part[1] end
+			end
+			local result = table.concat(chunks)
+			if result ~= "" then translationCache[key] = result return result end
+			return source
+		end
+
+		local function translateObject(obj, target)
+			if not obj or not obj.Parent then return end
+			if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+				local original = translationOriginals[obj]
+				if not original then
+					original = { Text = obj.Text, PlaceholderText = obj:IsA("TextBox") and obj.PlaceholderText or nil }
+					translationOriginals[obj] = original
+				end
+				local translated = translateText(original.Text, target)
+				pcall(function() obj.Text = translated end)
+				if obj:IsA("TextBox") and original.PlaceholderText then
+					pcall(function() obj.PlaceholderText = translateText(original.PlaceholderText, target) end)
+				end
+			end
+		end
+
+		local function applyWholeInterface(target)
+			if translationBusy then return end
+			translationBusy = true
+			task.spawn(function()
+				local roots = getTranslationRoots()
+				translationRoots = roots
+				local objects = {}
+				for _, root in ipairs(roots) do
+					for _, obj in ipairs(root:GetDescendants()) do
+						if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then objects[#objects + 1] = obj end
+					end
+				end
+				for _, obj in ipairs(objects) do
+					if target == "en" then
+						local original = translationOriginals[obj]
+						if original then
+							pcall(function() obj.Text = original.Text end)
+							if obj:IsA("TextBox") and original.PlaceholderText then pcall(function() obj.PlaceholderText = original.PlaceholderText end) end
+						end
+					else
+					translateObject(obj, target)
+				end
+					task.wait(0.035)
+				end
+				translationLanguage = target
+				for _, root in ipairs(roots) do
+					if not root:GetAttribute("QuantumTranslationWatcher") then
+						root:SetAttribute("QuantumTranslationWatcher", true)
+						root.DescendantAdded:Connect(function(obj)
+							if translationLanguage ~= "en" then
+							 task.delay(0.15, function() translateObject(obj, translationLanguage) end)
+						end
+						end)
+					end
+				end
+				translationBusy = false
+				if tbl6 and tbl6.SendNotify then tbl6:SendNotify("Language", "Interface translation applied.", 4) end
+			end)
+		end
+
 		fn50("Settings", function()
 			task.wait()
 			local v31 = tbl15.Settings:addSection()
+
+			local languageMenu = v31:addMenu("Language / Translation")
+			tbl16:CreateDropdown(languageMenu, "Select Language", "QuantumLanguage", "English", { "English", "Tiếng Việt", "日本語", "ไทย" }, {
+				global = true, save = true,
+				callback = function(value) tbl.QuantumLanguage = value end
+			})
+			languageMenu:addButton("Translate Entire UI", function()
+				local selected = tbl.QuantumLanguage or "English"
+				local target = ({ ["English"] = "en", ["Tiếng Việt"] = "vi", ["日本語"] = "ja", ["ไทย"] = "th" })[selected] or "en"
+				applyWholeInterface(target)
+			end, "Translate all visible Day UI text after selecting a language.")
 			local v32 = v31:addMenu("Farm Settings")
 			tbl16:CreateSlider(v32, "Tweening Speed", "TweenSpeed", 10, 250, 250, { global = true })
 			tbl16:CreateToggle(v32, "Bypass TP ", "BypassTP", false, { locked = true, save = true, global = true })
@@ -8751,7 +8869,7 @@ Restock: %s
 			tbl16:CreateDropdown(v32, "Attack Method", "FastSettings", "Fast Attack", { "Fast Attack", "Legit Attack" }, { global = true })
 			tbl16:CreateSlider(v32, "Fast Attack Delay", "FastAttackDelay", 0, 1, 0, { global = true, step = 0.01 })
 			tbl16:CreateToggle(v32, "Fast Attack", "AutoAttack", true, { global = true, save = true })
-			tbl16:CreateToggle(v32, "Quantum Attack", "QuantumAttack", false, { global = true })
+			tbl16:CreateToggle(v32, "Day Attack", "QuantumAttack", false, { global = true })
 			tbl16:CreateToggle(v32, "Auto Attack Gun", "AutoAttackGun", true, { global = true, save = true })
 
 			tbl16:CreateDropdown(v32, "Dragonstorm Mode", "DragonstormMode", "Spread Damage", { "Spread Damage", "Single Damage" }, {
@@ -9344,7 +9462,7 @@ Restock: %s
 			local v29 = tbl15.Travel:addSection()
 			local v30 = v29:addMenu("Server Travel")
 			tbl16:CreateTextbox(v30, "JobID [" .. game.PlaceId .. "]", "JobID", { save = false, callback = tbl19.TeleportJobID })
-			tbl16:CreateTextbox(v30, "Quantum Premium [" .. game.PlaceId .. "]", "QuantumPremium", { save = false, callback = tbl19.TeleportQuantumPremium })
+			tbl16:CreateTextbox(v30, "Day Premium [" .. game.PlaceId .. "]", "QuantumPremium", { save = false, callback = tbl19.TeleportQuantumPremium })
 
 			v30:addButton("Copy Current Job ID", function()
 				setclipboard(tostring(game.JobId))
@@ -9358,7 +9476,7 @@ Restock: %s
 			v31:addButton("Server Hop, Random Server", tbl19.ServerHop or function()
 			end)
 
-			local v32 = v29:addMenu("Quantum Joiner")
+			local v32 = v29:addMenu("Day Joiner")
 
 			v32:addButton("Join Full Moon Server", function()
 				tbl19.JoinAPI("FullMoon")
@@ -9411,7 +9529,7 @@ Restock: %s
 			v32:addButton("Join Raid Boss Server", tbl19.JoinRaidBossServer or function()
 			end)
 
-			local v33 = v29:addMenu("AFK Quantum Joiner")
+			local v33 = v29:addMenu("AFK Day Joiner")
 			tbl16:CreateSlider(v33, "Hop Delay (s)", "HopDelay", 1, 60, 10, { global = true, save = true })
 			tbl16:CreateToggle(v33, "Auto Afk Join Castle Raid", "AutoAfkJoinCastleRaid", false, { locked = true, save = true, global = true })
 			tbl16:CreateToggle(v33, "Auto Afk Join Factory Raid", "AutoAfkJoinFactoryRaid", false, { locked = true, global = true, save = true })
@@ -9422,215 +9540,7 @@ Restock: %s
 		end)
 
 
-		fn50("Server Hop", function()
-			local v25 = tbl15.ServerHop:addSection()
-			local v26 = v25:addMenu("Server Hop Controls")
-
-			tbl16:CreateTextbox(v26, "Job ID", "ServerHopJobID", { save = false, callback = function(jobId)
-				tbl.ServerHopJobID = tostring(jobId or "")
-			end })
-
-			v26:addButton("Copy Current Job ID", function()
-				setclipboard(tostring(game.JobId))
-			end)
-
-			v26:addButton("Teleport [Job ID]", function()
-				local jobId = tostring(tbl.ServerHopJobID or ""):gsub("%s+", "")
-				if jobId ~= "" then
-					pcall(function()
-						v4.__ServerBrowser:InvokeServer("teleport", jobId)
-					end)
-				end
-			end)
-
-			v26:addButton("Rejoin Server", function()
-				tbl19.RejoinServer()
-			end)
-
-			local function FetchPublicServers()
-				local serverBrowser = v4:WaitForChild("__ServerBrowser")
-				local result = {}
-				local completed = 0
-
-				for page = 1, 100 do
-					local pageIndex = page
-					task.delay(pageIndex / 50, function()
-						local success, pageResult
-						local attempts = 0
-						repeat
-							attempts += 1
-							success, pageResult = pcall(function()
-								return serverBrowser:InvokeServer(pageIndex)
-							end)
-							if not success then task.wait(0.5) end
-						until success or attempts >= 4
-
-						if success and type(pageResult) == "table" then
-							for jobId, info in pairs(pageResult) do
-								result[tostring(jobId)] = info
-							end
-						end
-						completed += 1
-					end)
-				end
-
-				repeat task.wait() until completed >= 100
-				return serverBrowser, result
-			end
-
-			local function HopLowestPlayer()
-				local serverBrowser, servers = FetchPublicServers()
-				local maxPlayers = game.Players.MaxPlayers
-				_G.QuantumHoppedServers = _G.QuantumHoppedServers or {}
-				local selectedJobId
-				local lowestCount = math.huge
-
-				for jobId, info in pairs(servers) do
-					local count = tonumber(info.Count) or 999
-					if jobId ~= tostring(game.JobId) and count < maxPlayers and count < lowestCount and not _G.QuantumHoppedServers[jobId] then
-						selectedJobId, lowestCount = jobId, count
-					end
-				end
-
-				if selectedJobId then
-					_G.QuantumHoppedServers[selectedJobId] = true
-					pcall(function() serverBrowser:InvokeServer("teleport", selectedJobId) end)
-				else
-					_G.QuantumHoppedServers = {}
-					if tbl6 and tbl6.SendNotify then
-						tbl6:SendNotify("Server Hop", "No eligible public server found.", 4)
-					end
-				end
-			end
-
-			v26:addButton("Random Server Hop", function()
-				utilities:ServerHop()
-			end)
-
-			v26:addButton("Lowest Player Server", function()
-				task.spawn(function()
-					local ok, err = pcall(HopLowestPlayer)
-					if not ok and tbl6 and tbl6.SendNotify then
-						tbl6:SendNotify("Server Hop", "Could not fetch servers: " .. tostring(err), 4)
-					end
-				end)
-			end)
-
-			v26:addButton("Lowest Ping Server (Same Region)", function()
-				task.spawn(function()
-					local ok, err = pcall(function()
-						local serverBrowser, servers = FetchPublicServers()
-						local maxPlayers = game.Players.MaxPlayers
-						local currentRegion
-						for jobId, info in pairs(servers) do
-							if jobId == tostring(game.JobId) then
-								currentRegion = info.Region
-								break
-							end
-						end
-
-						local selectedJobId
-					local lowestCount = math.huge
-					for jobId, info in pairs(servers) do
-							local count = tonumber(info.Count) or 999
-							local sameRegion = currentRegion == nil or info.Region == currentRegion
-							if jobId ~= tostring(game.JobId) and sameRegion and count < maxPlayers and count < lowestCount then
-								selectedJobId, lowestCount = jobId, count
-							end
-						end
-
-						if selectedJobId then
-							pcall(function() serverBrowser:InvokeServer("teleport", selectedJobId) end)
-						else
-							HopLowestPlayer()
-						end
-					end)
-					if not ok and tbl6 and tbl6.SendNotify then
-						tbl6:SendNotify("Server Hop", "Could not find a same-region server: " .. tostring(err), 4)
-					end
-				end)
-			end)
-
-			-- RealKid-style server hop controls integrated with Quantum APIs.
-			tbl16:CreateToggle(v26, "Anti-Ban Server Hop (30 min)", "QuantumAntiBanHop", false, {
-				global = true, save = true, stop = false,
-				callback = function(enabled)
-					if enabled then
-						local token = (tbl.QuantumAntiBanToken or 0) + 1
-						tbl.QuantumAntiBanToken = token
-						task.spawn(function()
-							while tbl.QuantumAntiBanHop and tbl.QuantumAntiBanToken == token do
-								task.wait(1800)
-								if tbl.QuantumAntiBanHop and tbl.QuantumAntiBanToken == token then
-									pcall(function() utilities:ServerHop() end)
-								end
-							end
-						end)
-					else
-						tbl.QuantumAntiBanToken = (tbl.QuantumAntiBanToken or 0) + 1
-					end
-				end
-			})
-
-			local quantumHopEvents = {
-				"Full Moon", "Near Full Moon", "Mirage Island", "Elite Hunter",
-				"Kitsune Island", "Prehistoric Island", "Factory Raid",
-				"Server 4 Hours", "Pirate Raid", "Legendary Swords",
-				"Fruits", "Berries", "Dough King", "Rip Indra",
-				"God's Chalice", "Fist of Darkness"
-			}
-			local quantumHopApi = {
-				["Full Moon"] = "FullMoon", ["Near Full Moon"] = "NearFullMoon",
-				["Mirage Island"] = "mirage", ["Elite Hunter"] = "elites",
-				["Kitsune Island"] = "kitsune", ["Prehistoric Island"] = "prehistoric",
-				["Factory Raid"] = "factory", ["Server 4 Hours"] = "fourhours",
-				["Pirate Raid"] = "pirate", ["Legendary Swords"] = "legendarysword",
-				["Fruits"] = "fruit", ["Berries"] = "berries", ["Dough King"] = "DoughKing", ["Rip Indra"] = "Ripindra",
-				["God's Chalice"] = "GodsChalice", ["Fist of Darkness"] = "FistOfDarkness"
-			}
-			tbl16:CreateDropdown(v26, "Select Auto Hop Event", "QuantumHopEvent", "Full Moon", quantumHopEvents, { global = true, save = true })
-			tbl16:CreateToggle(v26, "Auto Hop Selected Event", "QuantumAutoHopEvent", false, {
-				global = true, save = true, stop = false,
-				callback = function(enabled)
-					local token = (tbl.QuantumAutoHopToken or 0) + 1
-					tbl.QuantumAutoHopToken = token
-					if not enabled then return end
-					task.spawn(function()
-						while tbl.QuantumAutoHopEvent and tbl.QuantumAutoHopToken == token do
-							local eventName = tbl.QuantumHopEvent or "Full Moon"
-							local apiName = quantumHopApi[eventName]
-							if apiName and tbl19.JoinAPI then
-								pcall(function() tbl19.JoinAPI(apiName) end)
-							end
-							for _ = 1, 20 do
-								if not tbl.QuantumAutoHopEvent or tbl.QuantumAutoHopToken ~= token then break end
-								task.wait(1)
-							end
-						end
-					end)
-				end
-			})
-
-			v26:addButton("Hop Dough King", function()
-				tbl19.JoinAPI("DoughKing")
-			end)
-
-			v26:addButton("Hop Rip Indra", function()
-				tbl19.JoinAPI("Ripindra")
-			end)
-
-			v26:addButton("Hop Server 4 Hours", function()
-				tbl19.JoinAPI("fourhours")
-			end)
-
-			v26:addButton("Hop God's Chalice Server", function()
-				tbl19.JoinAPI("GodsChalice")
-			end)
-
-			v26:addButton("Hop Fist of Darkness Server", function()
-				tbl19.JoinAPI("FistOfDarkness")
-			end)
-		end)
+		-- Extra Server Hop block removed as requested; original Travel tab is preserved.
 
 		fn50("Shop", function()
 			task.wait()
@@ -9800,7 +9710,7 @@ Restock: %s
 		end)
 
 		pcall(function()
-			tbl15.Misc:addSection():addMenu("Credits"):addLabel("Quantum Onyx", "Vin : ServerOwner\nFlazhy : MainDeveloper\nKiel : WebDesigner\nCudalPH : Tester\nPierce : Support\nUI : redz hub library")
+			tbl15.Misc:addSection():addMenu("Credits"):addLabel("Day Hub", "Vin : ServerOwner\nFlazhy : MainDeveloper\nKiel : WebDesigner\nCudalPH : Tester\nPierce : Support\nUI : redz hub library")
 		end)
 
 		v22:SelectTab(1)
@@ -15115,9 +15025,9 @@ Restock: %s
 
 	task.spawn(function()
 		task.wait(1.5)
-		tbl6:SendNotify("Quantum Fully Loaded", "All Functions, Modules, Dependencies, Successfully loaded.", 8)
+		tbl6:SendNotify("Day Fully Loaded", "All Functions, Modules, Dependencies, Successfully loaded.", 8)
 		task.wait(1)
-		tbl6:SendNotify("Quantum (INFO)", "Quantum Onyx Script is 100% Free and Keyless", 8)
+		tbl6:SendNotify("Day (INFO)", "Day Hub Script is 100% Free and Keyless", 8)
 
 		pcall(function()
 			loadstring(game:HttpGet("https://raw.githubusercontent.com/flazhy/QuantumOnyx/refs/heads/main/Util/BloxFruitModule/Preload/Weebo.lua"))()
