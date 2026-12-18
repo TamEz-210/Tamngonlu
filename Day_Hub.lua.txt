@@ -2198,7 +2198,7 @@ gg.__namecall = newcclosure(function(...)
     return old(...)
 end)
 local Library =
-loadstring(game:HttpGet("https://pastefy.app/7FZyOFl0/raw"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/LongHip12/LonelyLib/refs/heads/main/RedzLib-1.lua%20(1).txtw"))()
 local Window = Library:MakeWindow({
   Title = "Day Hub: Blox Fruits",
   SubTitle = "By Tam",
