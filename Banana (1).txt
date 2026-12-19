@@ -6,274 +6,7 @@ repeat
 	wait()
 until game:IsLoaded() and game.Players.LocalPlayer
 
--- [BananaFix] Loading UI theo mau Chuoi Hub.
-local __BF_LoadingDone = false
-local __BF_LoadingGui
-local __BF_LoadingFill
-local __BF_LoadingPercent
-local __BF_LoadingStatus
-local __BF_LoadingLog
-
-pcall(function()
-	local CoreGui = game:GetService("CoreGui")
-	local TweenService = game:GetService("TweenService")
-
-	local old = CoreGui:FindFirstChild("BananaFixLoadingUI")
-	if old then old:Destroy() end
-
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "BananaFixLoadingUI"
-	gui.IgnoreGuiInset = true
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 999999
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.Parent = CoreGui
-	__BF_LoadingGui = gui
-
-	local shade = Instance.new("Frame")
-	shade.Name = "Shade"
-	shade.Size = UDim2.fromScale(1, 1)
-	shade.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	shade.BackgroundTransparency = 0.38
-	shade.BorderSizePixel = 0
-	shade.Parent = gui
-
-	local panel = Instance.new("Frame")
-	panel.Name = "LoadingPanel"
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.new(0.88, 0, 0, 276)
-	panel.BackgroundColor3 = Color3.fromRGB(5, 6, 11)
-	panel.BorderSizePixel = 0
-	panel.Parent = shade
-	Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 18)
-
-	local panelStroke = Instance.new("UIStroke")
-	panelStroke.Color = Color3.fromRGB(42, 45, 57)
-	panelStroke.Transparency = 0.2
-	panelStroke.Thickness = 1
-	panelStroke.Parent = panel
-
-	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(430, 276)
-	sizeLimit.MinSize = Vector2.new(280, 276)
-	sizeLimit.Parent = panel
-
-	local header = Instance.new("Frame")
-	header.BackgroundTransparency = 1
-	header.Position = UDim2.new(0, 18, 0, 16)
-	header.Size = UDim2.new(1, -36, 0, 44)
-	header.Parent = panel
-
-	local logo = Instance.new("Frame")
-	logo.Size = UDim2.new(0, 34, 0, 34)
-	logo.Position = UDim2.new(0, 0, 0, 2)
-	logo.BackgroundColor3 = Color3.fromRGB(245, 245, 248)
-	logo.BorderSizePixel = 0
-	logo.Parent = header
-	Instance.new("UICorner", logo).CornerRadius = UDim.new(0, 11)
-
-	local logoText = Instance.new("TextLabel")
-	logoText.BackgroundTransparency = 1
-	logoText.Size = UDim2.fromScale(1, 1)
-	logoText.Font = Enum.Font.GothamBlack
-	logoText.Text = "C"
-	logoText.TextColor3 = Color3.fromRGB(12, 13, 18)
-	logoText.TextSize = 17
-	logoText.Parent = logo
-
-	local title = Instance.new("TextLabel")
-	title.BackgroundTransparency = 1
-	title.Position = UDim2.new(0, 45, 0, 0)
-	title.Size = UDim2.new(1, -150, 0, 21)
-	title.Font = Enum.Font.GothamBold
-	title.Text = "Tam"
-	title.TextColor3 = Color3.fromRGB(245, 245, 249)
-	title.TextSize = 14
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Parent = header
-
-	local subtitle = Instance.new("TextLabel")
-	subtitle.BackgroundTransparency = 1
-	subtitle.Position = UDim2.new(0, 45, 0, 21)
-	subtitle.Size = UDim2.new(1, -150, 0, 15)
-	subtitle.Font = Enum.Font.Gotham
-	subtitle.Text = "FAST WHITELIST / V5.0"
-	subtitle.TextColor3 = Color3.fromRGB(112, 116, 130)
-	subtitle.TextSize = 8
-	subtitle.TextXAlignment = Enum.TextXAlignment.Left
-	subtitle.Parent = header
-
-	local protected = Instance.new("TextLabel")
-	protected.AnchorPoint = Vector2.new(1, 0)
-	protected.Position = UDim2.new(1, -28, 0, 7)
-	protected.Size = UDim2.new(0, 66, 0, 22)
-	protected.BackgroundColor3 = Color3.fromRGB(9, 31, 27)
-	protected.BorderSizePixel = 0
-	protected.Font = Enum.Font.GothamBold
-	protected.Text = "PROTECTED"
-	protected.TextColor3 = Color3.fromRGB(108, 218, 183)
-	protected.TextSize = 7
-	protected.Parent = header
-	Instance.new("UICorner", protected).CornerRadius = UDim.new(1, 0)
-
-	local close = Instance.new("TextButton")
-	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, 0, 0, 7)
-	close.Size = UDim2.new(0, 20, 0, 22)
-	close.BackgroundColor3 = Color3.fromRGB(20, 22, 30)
-	close.BorderSizePixel = 0
-	close.Font = Enum.Font.Gotham
-	close.Text = "×"
-	close.TextColor3 = Color3.fromRGB(160, 164, 176)
-	close.TextSize = 14
-	close.Parent = header
-	Instance.new("UICorner", close).CornerRadius = UDim.new(1, 0)
-	close.MouseButton1Click:Connect(function()
-		if gui then gui:Destroy() end
-	end)
-
-	local divider = Instance.new("Frame")
-	divider.Position = UDim2.new(0, 18, 0, 69)
-	divider.Size = UDim2.new(1, -36, 0, 1)
-	divider.BackgroundColor3 = Color3.fromRGB(32, 34, 43)
-	divider.BorderSizePixel = 0
-	divider.Parent = panel
-
-	local status = Instance.new("TextLabel")
-	status.BackgroundTransparency = 1
-	status.Position = UDim2.new(0, 20, 0, 82)
-	status.Size = UDim2.new(1, -82, 0, 18)
-	status.Font = Enum.Font.GothamMedium
-	status.Text = "Verifying credentials"
-	status.TextColor3 = Color3.fromRGB(226, 226, 233)
-	status.TextSize = 10
-	status.TextXAlignment = Enum.TextXAlignment.Left
-	status.Parent = panel
-	__BF_LoadingStatus = status
-
-	local percent = Instance.new("TextLabel")
-	percent.BackgroundTransparency = 1
-	percent.AnchorPoint = Vector2.new(1, 0)
-	percent.Position = UDim2.new(1, -20, 0, 82)
-	percent.Size = UDim2.new(0, 42, 0, 18)
-	percent.Font = Enum.Font.GothamBold
-	percent.Text = "1%"
-	percent.TextColor3 = Color3.fromRGB(245, 245, 248)
-	percent.TextSize = 10
-	percent.TextXAlignment = Enum.TextXAlignment.Right
-	percent.Parent = panel
-	__BF_LoadingPercent = percent
-
-	local track = Instance.new("Frame")
-	track.Position = UDim2.new(0, 20, 0, 104)
-	track.Size = UDim2.new(1, -40, 0, 5)
-	track.BackgroundColor3 = Color3.fromRGB(38, 39, 48)
-	track.BorderSizePixel = 0
-	track.Parent = panel
-	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
-
-	local fill = Instance.new("Frame")
-	fill.Size = UDim2.new(0.01, 0, 1, 0)
-	fill.BackgroundColor3 = Color3.fromRGB(235, 237, 242)
-	fill.BorderSizePixel = 0
-	fill.Parent = track
-	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
-	__BF_LoadingFill = fill
-
-	local activity = Instance.new("Frame")
-	activity.Position = UDim2.new(0, 18, 0, 124)
-	activity.Size = UDim2.new(1, -36, 0, 112)
-	activity.BackgroundColor3 = Color3.fromRGB(8, 9, 16)
-	activity.BorderSizePixel = 0
-	activity.Parent = panel
-	Instance.new("UICorner", activity).CornerRadius = UDim.new(0, 12)
-
-	local activityStroke = Instance.new("UIStroke")
-	activityStroke.Color = Color3.fromRGB(29, 31, 42)
-	activityStroke.Transparency = 0.15
-	activityStroke.Thickness = 1
-	activityStroke.Parent = activity
-
-	local activityTitle = Instance.new("TextLabel")
-	activityTitle.BackgroundTransparency = 1
-	activityTitle.Position = UDim2.new(0, 13, 0, 10)
-	activityTitle.Size = UDim2.new(1, -26, 0, 14)
-	activityTitle.Font = Enum.Font.GothamMedium
-	activityTitle.Text = "LIVE ACTIVITY"
-	activityTitle.TextColor3 = Color3.fromRGB(117, 122, 139)
-	activityTitle.TextSize = 7
-	activityTitle.TextXAlignment = Enum.TextXAlignment.Left
-	activityTitle.Parent = activity
-
-	local log = Instance.new("TextLabel")
-	log.BackgroundTransparency = 1
-	log.Position = UDim2.new(0, 13, 0, 31)
-	log.Size = UDim2.new(1, -26, 1, -39)
-	log.Font = Enum.Font.Code
-	log.Text = "●  Initializing hub...\\n\\n●  Preparing interface..."
-	log.TextColor3 = Color3.fromRGB(168, 174, 190)
-	log.TextSize = 8
-	log.TextXAlignment = Enum.TextXAlignment.Left
-	log.TextYAlignment = Enum.TextYAlignment.Bottom
-	log.Parent = activity
-	__BF_LoadingLog = log
-
-	local footerDot = Instance.new("Frame")
-	footerDot.Position = UDim2.new(0, 20, 1, -13)
-	footerDot.Size = UDim2.new(0, 6, 0, 6)
-	footerDot.BackgroundColor3 = Color3.fromRGB(89, 220, 176)
-	footerDot.BorderSizePixel = 0
-	footerDot.Parent = panel
-	Instance.new("UICorner", footerDot).CornerRadius = UDim.new(1, 0)
-
-	local footer = Instance.new("TextLabel")
-	footer.BackgroundTransparency = 1
-	footer.Position = UDim2.new(0, 32, 1, -19)
-	footer.Size = UDim2.new(1, -52, 0, 13)
-	footer.Font = Enum.Font.Gotham
-	footer.Text = "Encrypted connection active"
-	footer.TextColor3 = Color3.fromRGB(94, 100, 117)
-	footer.TextSize = 7
-	footer.TextXAlignment = Enum.TextXAlignment.Left
-	footer.Parent = panel
-end)
-
--- Chay loading truoc; chi tiep tuc script chinh sau khi dat 100%.
-do
-	for progress = 1, 100 do
-		task.wait(0.035)
-		pcall(function()
-			if __BF_LoadingFill then
-				__BF_LoadingFill:TweenSize(UDim2.new(progress / 100, 0, 1, 0), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.035, true)
-			end
-			if __BF_LoadingPercent then __BF_LoadingPercent.Text = tostring(progress) .. "%" end
-			if __BF_LoadingStatus then
-				__BF_LoadingStatus.Text = progress < 30 and "Verifying credentials" or (progress < 65 and "Loading hub modules" or "Finalizing interface")
-			end
-			if __BF_LoadingLog then
-				if progress < 30 then
-					__BF_LoadingLog.Text = "●  Initializing hub...\\n\\n●  Verifying whitelist..."
-				elseif progress < 65 then
-					__BF_LoadingLog.Text = "●  Whitelist verified\\n\\n●  Loading hub modules..."
-				elseif progress < 100 then
-					__BF_LoadingLog.Text = "●  Hub modules prepared\\n\\n●  Finalizing startup..."
-				else
-					__BF_LoadingLog.Text = "●  Loading screen complete\\n\\n●  Starting script..."
-				end
-			end
-		end)
-	end
-	pcall(function()
-		if __BF_LoadingStatus then __BF_LoadingStatus.Text = "Loading complete — starting script" end
-		task.wait(0.55)
-		if __BF_LoadingGui then __BF_LoadingGui:Destroy() end
-	end)
-end
-
-local function __BF_FinishLoading()
-	__BF_LoadingDone = true
-end
+-- [BananaFix] Startup loading overlay removed as requested.
 LPH_ATTRIBUTES = LPH_ATTRIBUTES or function(...)
 	return ...
 end
@@ -1216,7 +949,7 @@ local uiOk, uiErr = pcall(function()
 		ImageLabel.ImageColor3 = t1.UIColor["Border Color"]
 		ImageLabel.ImageTransparency = 1
 		ImageLabel.ImageColor3 = t1.UIColor["Title Text Color"]
-		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">" .. (p5.Title or "Day Hub") .. " </font> " .. (p5.Desc or "- Blox Fruits [Premium]")
+		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">" .. (p5.Title or "Day Hub") .. " </font> " .. (p5.Desc or "- Blox Fruits ")
 	
 		local ImageLabel3 = Instance.new("ImageLabel")
 	
@@ -1296,7 +1029,7 @@ local uiOk, uiErr = pcall(function()
 		TextLabel.TextWrapped = true
 		TextLabel.TextXAlignment = Enum.TextXAlignment.Center
 		TextLabel.TextColor3 = t1.UIColor["GUI Text Color"]
-		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">Day Hub </font> - Blox Fruits [Premium]"
+		TextLabel.Text = "<font color=\"rgb(" .. (tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[1]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[2]) .. "," .. tostring(t4.Getcolor(t1.UIColor["Title Text Color"])[3])) .. ")\">Day Hub </font> - Blox Fruits "
 		Frame4.Name = "Background1"
 		Frame4.Parent = Frame7
 		Frame4.Position = UDim2.new(0, 5, 0, 0)
@@ -7395,7 +7128,7 @@ getgenv().TopiTranslator = (function()
 
 	T.Langs = { Vietnamese = "vi", Japanese = "jp", Thai = "th", Chinese = "cn" }
 	T.LangList = { "Vietnamese", "Japanese", "Thai", "Chinese" }
-	T.LangName, T.Code = nil, nil
+	T.LangName, T.Code = "Vietnamese", "vi"
 
 	local function cachePath(code)
 		return CACHE_DIR .. "/" .. code .. ".json"
@@ -10082,6 +9815,18 @@ SectionLocalPlayerMain.CreateToggle(
 		TopiTranslator.SetEnabled(K)
 	end
 )
+SectionLocalPlayerMain.CreateDropdown({
+	Title = "Translation Language",
+	Desc = "Choose the language used by Auto Translate.",
+	List = { "Vietnamese", "Japanese", "Thai", "Chinese" },
+	Search = false,
+	Selected = false,
+	Default = "Vietnamese",
+}, function(language)
+	if type(language) == "string" then
+		TopiTranslator.SelectLang(language)
+	end
+end)
 SectionLocalPlayerMain.CreateButton({ Title = "Stop Tween" }, function()
 	getgenv().noclip = false
 	TweenManager.CancelCurrent()
@@ -14900,6 +14645,57 @@ do
 		running = false
 	end
 end
+-- [FarmCompatibility] Dependencies used by the imported TeddyHub Farming page.
+local localPlayer = game:GetService("Players").LocalPlayer
+local v_2
+
+do
+    local nativeRequire = require
+    local executorRequire = type(getrenv) == "function" and getrenv().require or nil
+    local setIdentity = setthreadidentity or setidentity or set_thread_identity or set_thread_context
+    local getIdentity = getthreadidentity or getidentity or get_thread_identity or get_thread_context
+    local fallback = setmetatable({}, {
+        __index = function(self) return self end,
+        __call = function() return nil end,
+        __tostring = function() return "" end,
+    })
+
+    v_2 = function(module)
+        if not module then
+            return fallback
+        end
+
+        if executorRequire and executorRequire ~= nativeRequire then
+            local ok, result = pcall(executorRequire, module)
+            if ok and result ~= nil then
+                return result
+            end
+        end
+
+        if setIdentity and getIdentity then
+            local oldIdentity
+            pcall(function() oldIdentity = getIdentity() end)
+            pcall(function() setIdentity(2) end)
+            local ok, result = pcall(nativeRequire, module)
+            if not ok and executorRequire then
+                ok, result = pcall(executorRequire, module)
+            end
+            if oldIdentity ~= nil then
+                pcall(function() setIdentity(oldIdentity) end)
+            end
+            if ok and result ~= nil then
+                return result
+            end
+        end
+
+        local ok, result = pcall(nativeRequire, module)
+        if ok and result ~= nil then
+            return result
+        end
+        return fallback
+    end
+end
+
 FarmMain = Main.CreatePage({ Page_Name = "Farming", Page_Title = "Farming" })
 SettingAutoFarmSection = FarmMain.CreateSection("Setting Farm")
 
@@ -37447,5 +37243,4 @@ if not getgenv().BananaCatMainLoop then
 		end
 	end)
 end
-__BF_FinishLoading()
 getgenv().__BF_LOADED = game.JobId
