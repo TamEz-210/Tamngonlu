@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<title>DAY HUB — Key System</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#141923;--line:#293243;--muted:#9ba8ba;--text:#f3f6fb;--accent:#79a9ff;--green:#75dfae}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#243451 0,transparent 55%),var(--bg);font:15px/1.5 Inter,Segoe UI,system-ui,sans-serif;color:var(--text);display:grid;place-items:center;padding:24px}
+.wrap{width:min(100%,480px)}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.12em}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#8db7ff,#546ee8);display:grid;place-items:center;color:#09101e;font-weight:900;font-size:19px}.status{font-size:11px;color:var(--green);border:1px solid #285640;background:#10261d;padding:5px 9px;border-radius:99px;letter-spacing:.08em}
+.card{background:linear-gradient(160deg,#171e2a,#111620);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 24px 80px #0008}.eyebrow{color:var(--accent);font-size:11px;font-weight:750;letter-spacing:.18em}.title{font-size:30px;line-height:1.15;margin:9px 0}.sub{color:var(--muted);margin:0 0 23px}.duration{border:1px solid #2b3a52;background:#101a2a;border-radius:15px;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.duration strong{font-size:23px;letter-spacing:.03em}.duration small{display:block;color:var(--muted);font-size:11px}.duration .tag{font-size:11px;color:#b8d0ff;background:#223554;padding:6px 9px;border-radius:8px}
+button{border:0;border-radius:12px;padding:14px 18px;font:700 14px inherit;cursor:pointer;transition:.18s}button:focus-visible{outline:3px solid #a9c6ff;outline-offset:3px}.primary{width:100%;background:linear-gradient(100deg,#8db7ff,#7192f7);color:#09111f}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait}
+.keybox{display:none;margin-top:18px}.keybox.show{display:block}.keylabel{font-size:11px;color:var(--muted);letter-spacing:.1em;margin-bottom:7px}.keyrow{display:flex;gap:8px}.keyvalue{min-width:0;flex:1;background:#0b1018;border:1px solid var(--line);border-radius:11px;padding:12px;font:600 13px ui-monospace,monospace;overflow-wrap:anywhere}.copy{background:#26364f;color:#dce8ff;padding-inline:15px}.timer{margin-top:12px;color:var(--green);font-size:12px}.notice{margin-top:20px;padding:12px 13px;border-radius:11px;background:#211d13;border:1px solid #4a3b1d;color:#d9c79c;font-size:12px}.footer{text-align:center;color:#667386;font-size:11px;margin-top:17px}.toast{min-height:18px;color:var(--green);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div class="brand"><div class="logo">D</div>DAY HUB</div><span class="status">● KEY SYSTEM</span></header>
+  <section class="card">
+    <div class="eyebrow">ROBLOX SCRIPT ACCESS</div>
+    <h1 class="title">Get your key</h1>
+    <p class="sub">Tạo key truy cập dùng thử cho DAY HUB.</p>
+    <div class="duration"><div><small>KEY DURATION</small><strong>36 HOURS</strong><small>1 ngày 12 tiếng</small></div><span class="tag">36H</span></div>
+    <button class="primary" id="getKey">GET KEY&nbsp; ↗</button>
+    <div class="keybox" id="keybox">
+      <div class="keylabel">YOUR DEMO KEY</div>
+      <div class="keyrow"><div class="keyvalue" id="keyvalue"></div><button class="copy" id="copy">COPY</button></div>
+      <div class="timer" id="timer">Demo expiry: 36:00:00</div>
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </div>
+    <div class="notice">Bản giao diện thử nghiệm: key được tạo ngay trên trình duyệt, chưa phải key Roblox có thể xác thực. Cần backend + database + API để cấp và kiểm tra key thật.</div>
+  </section>
+  <div class="footer">DAY HUB · KEY SYSTEM UI PREVIEW</div>
+</main>
+<script>
+const getBtn=document.getElementById('getKey'), box=document.getElementById('keybox'), value=document.getElementById('keyvalue'), timer=document.getElementById('timer'), toast=document.getElementById('toast');
+let expiresAt=0, interval=null;
+function makeKey(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='DAY-';for(let i=0;i<3;i++){if(i)s+='-';for(let j=0;j<4;j++)s+=chars[Math.floor(Math.random()*chars.length)];}return s;}
+getBtn.addEventListener('click',()=>{value.textContent=makeKey();expiresAt=Date.now()+36*60*60*1000;box.classList.add('show');toast.textContent='Demo key created.';getBtn.textContent='GENERATE ANOTHER DEMO KEY';if(interval)clearInterval(interval);function tick(){let ms=Math.max(0,expiresAt-Date.now());let sec=Math.floor(ms/1000),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;timer.textContent=ms?'Demo expiry: '+[h,m,s].map(x=>String(x).padStart(2,'0')).join(':'):'Demo key expired';}tick();interval=setInterval(tick,1000);});
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(value.textContent);toast.textContent='Copied!';}catch(e){toast.textContent='Select and copy the key manually.';}});
+</script>
+</body>
+</html>
