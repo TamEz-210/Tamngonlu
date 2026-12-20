@@ -6499,7 +6499,7 @@ FastGun = {
 	v27["Tự Động Đổi"] = "Automatically trade"
 	v27["Đổi vật phẩm"] = "Exchange items"
 	v27["Nói chuyện"] = "Talk"
-	v27["Copy config. Dán vào executor trước khi chạy Day Hub."] = "Copy your config. Paste it into the executor before running Day Hub."
+	v27["Copy config. Dán vào executor trước khi chạy RealKid."] = "Copy your config. Paste it into the executor before running RealKid."
 	v27["Xóa toàn bộ cài đặt đã lưu trước đó"] = "Delete all previously saved settings"
 	v27["Tự động xóa lava"] = "Automatically remove lava"
 	v27["Dùng Cổng Dịch Chuyển"] = "Use portals for travel"
@@ -10378,7 +10378,7 @@ FastGun = {
 							end
 
 							v32:Notify({
-								Title = "Day Hub",
+								Title = "RealKid Hub",
 								Content = "Đang hop server tìm berry",
 								Image = "rbxassetid://96220014754961",
 								Duration = 5,
@@ -12206,7 +12206,7 @@ FastGun = {
 						if GetIn("Terror Jaw") then
 							rfCraft:InvokeServer("Craft", "SharkAnchor", 1, {})
 							v32:Notify({
-								Title = "Day Hub Craft",
+								Title = "RealKid Hub Craft",
 								Content = "Đang chế: Monster Magnet!",
 								Image = "rbxassetid://96220014754961",
 								Duration = 5,
@@ -12219,7 +12219,7 @@ FastGun = {
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "Day Hub Craft",
+									Title = "RealKid Hub Craft",
 									Content = "Đang chế: Terror Jaw...",
 									Image = "rbxassetid://96220014754961",
 									Duration = 4,
@@ -12229,7 +12229,7 @@ FastGun = {
 								notify = v32.Notify
 								v50 = v32
 								v51 = {
-									Title = "Day Hub Craft",
+									Title = "RealKid Hub Craft",
 									Content = "Đang chế: Shark Tooth Necklace...",
 									Image = "rbxassetid://96220014754961",
 									Duration = 4,
@@ -22526,7 +22526,7 @@ FastGun = {
 			})
 			v3:AddButton({
 				Name = "Copy Config",
-				Description = "Copy config. Dán vào executor trước khi chạy Day Hub.",
+				Description = "Copy config. Dán vào executor trước khi chạy RealKid.",
 				Callback = function()
 					local formatted = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().RealKidConfig=h:JSONDecode(j)"):format(
 						"HttpService",
@@ -22542,7 +22542,7 @@ FastGun = {
 					setclipboard(formatted)
 					v32:Notify({
 						Title = "Thành Công",
-						Desc = "Đã copy config. Dán vào executor trước khi chạy Day Hub.",
+						Desc = "Đã copy config. Dán vào executor trước khi chạy RealKid.",
 						Duration = 5,
 					})
 				end,
@@ -22735,7 +22735,7 @@ FastGun = {
 						return
 					end
 
-					queue_on_teleport("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua\"))()")
+					queue_on_teleport("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/v%C4%83n%20b%E1%BA%A3n%20(3).txt\"))()")
 				end,
 			})
 			local v373 = {
@@ -23179,10 +23179,10 @@ FastGun = {
 
 				if request and discordWebhookURL and discordWebhookURL ~= "" then
 					local v86 = {}
-					v86.username = "Day Hub"
+					v86.username = "RealKid Hub"
 					v86.avatar_url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter"
 					local v88 = {}
-					v88.title = value or "Day Hub Notification"
+					v88.title = value or "RealKid Hub Notification"
 					v88.color = 39423
 					v88.thumbnail = {
 						url = "https://tr.rbxcdn.com/180DAY-d5470ba3b1b29648c7ac8e16fb89ce36/150/150/Image/Png/noFilter",
@@ -23210,7 +23210,7 @@ FastGun = {
 					end
 
 					v88.fields = fields
-					v88.footer = { text = "Day Hub" }
+					v88.footer = { text = "RealKid Hub" }
 					v88.timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
 					v86.embeds = { v88 }
 
