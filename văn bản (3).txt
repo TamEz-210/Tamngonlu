@@ -1,169 +1,292 @@
--- RealKid -> Day Hub: single-file UI replacement (UI-only)
--- Giao dien den/trang, doc lap; khong chua automation/exploit/gameplay commands.
--- Dung tep nay thay cho phan giao dien cu. Cac tinh nang gameplay cua RealKid khong duoc ghep vao.
+--[[
+	Day Hub  |  Purple Edition
+	------------------------------------------------------------
+	Vào game rồi chạy script này:
+	- Toàn bộ UI đổi sang màu tím
+	- Tên hub đổi thành "Day hub"
+	------------------------------------------------------------
+]]
 
-local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local CONFIG = {
+	Name       = "Day hub",
+	Hue        = 0.755,   -- tím
+	Span       = 0.10,    -- độ trải màu quanh tím
+	GreySat    = 0.32,    -- độ tím cho nền xám
+	ForceTitle = true,    -- nếu không tìm thấy chữ nào chứa "hub" thì đoán tiêu đề
+	KeepBlack  = true,
+}
 
-local old = playerGui:FindFirstChild("DayHubUI")
-if old then old:Destroy() end
+local MARK = "DayHub_Skin_v1"
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "DayHubUI"
-gui.ResetOnSpawn = false
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.Parent = playerGui
+local Players     = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
 
-local black = Color3.fromRGB(18,18,18)
-local panel = Color3.fromRGB(29,29,29)
-local white = Color3.fromRGB(245,245,245)
-local muted = Color3.fromRGB(165,165,165)
+local CoreGui = nil
+pcall(function() CoreGui = game:GetService("CoreGui") end)
 
-local toggle = Instance.new("TextButton")
-toggle.Name = "OpenDayHub"
-toggle.Size = UDim2.fromOffset(44,44)
-toggle.Position = UDim2.new(0,18,0.18,0)
-toggle.BackgroundColor3 = black
-toggle.Text = "D"
-toggle.TextColor3 = white
-toggle.TextSize = 22
-toggle.Font = Enum.Font.GothamBold
-toggle.Parent = gui
-Instance.new("UICorner", toggle).CornerRadius = UDim.new(1,0)
-local toggleStroke = Instance.new("UIStroke", toggle)
-toggleStroke.Color = white
-toggleStroke.Thickness = 1.2
-
-local window = Instance.new("Frame")
-window.Name = "MainWindow"
-window.Size = UDim2.fromOffset(560,360)
-window.Position = UDim2.new(0.5,-280,0.5,-180)
-window.BackgroundColor3 = black
-window.BorderSizePixel = 0
-window.Visible = true
-window.Parent = gui
-Instance.new("UICorner", window).CornerRadius = UDim.new(0,12)
-local outline = Instance.new("UIStroke", window)
-outline.Color = Color3.fromRGB(95,95,95)
-outline.Thickness = 1
-
-local header = Instance.new("Frame")
-header.Size = UDim2.new(1,0,0,48)
-header.BackgroundColor3 = panel
-header.BorderSizePixel = 0
-header.Parent = window
-Instance.new("UICorner", header).CornerRadius = UDim.new(0,12)
-
-local title = Instance.new("TextLabel")
-title.BackgroundTransparency = 1
-title.Position = UDim2.fromOffset(16,0)
-title.Size = UDim2.new(1,-70,1,0)
-title.Font = Enum.Font.GothamBold
-title.Text = "DAY HUB"
-title.TextColor3 = white
-title.TextSize = 18
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = header
-
-local close = Instance.new("TextButton")
-close.Size = UDim2.fromOffset(36,30)
-close.Position = UDim2.new(1,-44,0,9)
-close.BackgroundColor3 = Color3.fromRGB(48,48,48)
-close.Text = "×"
-close.TextColor3 = white
-close.TextSize = 22
-close.Font = Enum.Font.GothamBold
-close.Parent = header
-Instance.new("UICorner", close).CornerRadius = UDim.new(0,7)
-
-local sidebar = Instance.new("Frame")
-sidebar.Position = UDim2.fromOffset(12,60)
-sidebar.Size = UDim2.new(0,135,1,-72)
-sidebar.BackgroundColor3 = panel
-sidebar.BorderSizePixel = 0
-sidebar.Parent = window
-Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0,9)
-
-local content = Instance.new("Frame")
-content.Position = UDim2.fromOffset(158,60)
-content.Size = UDim2.new(1,-170,1,-72)
-content.BackgroundColor3 = panel
-content.BorderSizePixel = 0
-content.Parent = window
-Instance.new("UICorner", content).CornerRadius = UDim.new(0,9)
-
-local pageTitle = Instance.new("TextLabel")
-pageTitle.BackgroundTransparency = 1
-pageTitle.Position = UDim2.fromOffset(16,12)
-pageTitle.Size = UDim2.new(1,-32,0,30)
-pageTitle.Font = Enum.Font.GothamBold
-pageTitle.Text = "Trang chủ"
-pageTitle.TextColor3 = white
-pageTitle.TextSize = 17
-pageTitle.TextXAlignment = Enum.TextXAlignment.Left
-pageTitle.Parent = content
-
-local info = Instance.new("TextLabel")
-info.BackgroundTransparency = 1
-info.Position = UDim2.fromOffset(16,52)
-info.Size = UDim2.new(1,-32,0,70)
-info.Font = Enum.Font.Gotham
-info.Text = "Day Hub - giao diện mới\nĐã thay phần UI cũ bằng giao diện đen trắng.\nBản này chỉ có chức năng giao diện."
-info.TextColor3 = muted
-info.TextSize = 13
-info.TextWrapped = true
-info.TextXAlignment = Enum.TextXAlignment.Left
-info.TextYAlignment = Enum.TextYAlignment.Top
-info.Parent = content
-
-local pages = {"Trang chủ", "Cài đặt", "Thông tin"}
-for index, pageName in ipairs(pages) do
-    local tab = Instance.new("TextButton")
-    tab.Size = UDim2.new(1,-16,0,36)
-    tab.Position = UDim2.fromOffset(8,10 + (index-1)*44)
-    tab.BackgroundColor3 = index == 1 and Color3.fromRGB(65,65,65) or Color3.fromRGB(39,39,39)
-    tab.Text = pageName
-    tab.TextColor3 = white
-    tab.TextSize = 13
-    tab.Font = Enum.Font.GothamMedium
-    tab.Parent = sidebar
-    Instance.new("UICorner", tab).CornerRadius = UDim.new(0,7)
-    tab.MouseButton1Click:Connect(function()
-        pageTitle.Text = pageName
-        if pageName == "Trang chủ" then
-            info.Text = "Day Hub - giao diện mới\nĐã thay phần UI cũ bằng giao diện đen trắng.\nBản này chỉ có chức năng giao diện."
-        elseif pageName == "Cài đặt" then
-            info.Text = "Khu vực cài đặt giao diện.\nChưa gắn chức năng gameplay."
-        else
-            info.Text = "Day Hub UI-only\nPhiên bản giao diện mẫu."
-        end
-        for _, child in ipairs(sidebar:GetChildren()) do
-            if child:IsA("TextButton") then child.BackgroundColor3 = Color3.fromRGB(39,39,39) end
-        end
-        tab.BackgroundColor3 = Color3.fromRGB(65,65,65)
-    end)
+-- lấy các root có thể chứa UI của hub
+local function getRoots()
+	local roots = {}
+	if CoreGui then roots[#roots + 1] = CoreGui end
+	if LocalPlayer then
+		local ok, pg = pcall(function() return LocalPlayer:FindFirstChildOfClass("PlayerGui") end)
+		if ok and pg then roots[#roots + 1] = pg end
+	end
+	local ok, hui = pcall(function() return typeof(gethui) == "function" and gethui() or nil end)
+	if ok and hui then roots[#roots + 1] = hui end
+	return roots
 end
 
-local dragging, dragStart, startPos
-header.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPos = window.Position
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then dragging = false end
-        end)
-    end
-end)
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-        local delta = input.Position - dragStart
-        window.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    end
+------------------------------------------------------------------
+-- đổi màu
+------------------------------------------------------------------
+local function recolor(c, kind)
+	if typeof(c) ~= "Color3" then return c end
+	local h, s, v = Color3.toHSV(c)
+
+	if kind == "text" then
+		if s < 0.12 then return c end            -- chữ đen / trắng giữ nguyên cho dễ đọc
+	elseif kind == "stroke" then
+		if s < 0.06 then return c end
+	end
+
+	if s < 0.08 then
+		-- màu xám / trắng / đen -> nhuộm tím nhưng giữ độ sáng
+		if v <= 0.03 then
+			return Color3.fromHSV(CONFIG.Hue, 0.55, 0.09)   -- nền đen -> tím than
+		end
+		local sat = math.clamp(CONFIG.GreySat + (1 - v) * 0.15, 0, 1)
+		return Color3.fromHSV(CONFIG.Hue, sat, math.clamp(v * 0.94, 0, 1))
+	end
+
+	-- màu có sắc -> kéo hết về dải tím, giữ độ sáng & độ rực
+	local nh = (CONFIG.Hue - CONFIG.Span * 0.5) + h * CONFIG.Span
+	return Color3.fromHSV(nh % 1, math.clamp(s * 1.06, 0, 1), v)
+end
+
+local function paint(inst, prop, kind)
+	local ok, col = pcall(function() return inst[prop] end)
+	if not ok or typeof(col) ~= "Color3" then return end
+	pcall(function() inst[prop] = recolor(col, kind) end)
+end
+
+local function paintGradient(g)
+	local ok, seq = pcall(function() return g.Color end)
+	if not ok or typeof(seq) ~= "ColorSequence" then return end
+	local pts = {}
+	for _, kp in ipairs(seq.Keypoints) do
+		pts[#pts + 1] = ColorSequenceKeypoint.new(kp.Time, recolor(kp.Value, "bg"))
+	end
+	pcall(function() g.Color = ColorSequence.new(pts) end)
+end
+
+------------------------------------------------------------------
+-- đổi tên
+------------------------------------------------------------------
+local function looksLikeName(t)
+	if type(t) ~= "string" or #t == 0 or #t > 60 then return false end
+	local l = string.lower(t)
+	return l:find("hub", 1, true) ~= nil
+		or l:find("realkid", 1, true) ~= nil
+		or l:find("real kid", 1, true) ~= nil
+		or l:find("real_kid", 1, true) ~= nil
+end
+
+local function setTitle(root)
+	if root:IsA("ScreenGui") and CONFIG.ForceTitle then
+		pcall(function() root.Name = "Day Hub" end)
+	end
+
+	local texts, hit = {}, false
+	for _, d in ipairs(root:GetDescendants()) do
+		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+			texts[#texts + 1] = d
+			if looksLikeName(d.Text) then
+				pcall(function() d.Text = CONFIG.Name end)
+				hit = true
+			end
+		end
+	end
+
+	if hit or not CONFIG.ForceTitle then return end
+
+	-- dự phòng: chọn chữ to nhất nằm trên cùng của cửa sổ làm tiêu đề
+	local best, bestScore = nil, -math.huge
+	for _, t in ipairs(texts) do
+		local ok, size, pos = pcall(function()
+			return t.TextSize, t.AbsolutePosition.Y
+		end)
+		if ok and type(t.Text) == "string" and #t.Text <= 40 then
+			local score = size - pos * 0.35
+			if score > bestScore then best, bestScore = t, score end
+		end
+	end
+	if best then pcall(function() best.Text = CONFIG.Name end) end
+end
+
+------------------------------------------------------------------
+-- quét
+------------------------------------------------------------------
+local baseline = {}
+
+local function snapshot()
+	baseline = {}
+	for _, root in ipairs(getRoots()) do
+		local ok, kids = pcall(function() return root:GetChildren() end)
+		if ok then
+			for _, k in ipairs(kids) do baseline[k] = true end
+		end
+	end
+end
+
+local lastTitle = {}
+
+local function skinScreen(sg)
+	if baseline[sg] then
+		local n = string.lower(tostring(sg.Name))
+		if not (n:find("hub", 1, true) or n:find("kid", 1, true)) then return end
+	end
+
+	local now = os.clock()
+	if sg:GetAttribute(MARK .. "_done") then
+		if (lastTitle[sg] or 0) + 2 <= now then
+			lastTitle[sg] = now
+			setTitle(sg)
+		end
+		return
+	end
+	lastTitle[sg] = now
+	pcall(function() sg:SetAttribute(MARK .. "_done", true) end)
+
+	for _, d in ipairs(sg:GetDescendants()) do
+		if d:IsA("GuiObject") then
+			if not d:GetAttribute(MARK) then
+				pcall(function() d:SetAttribute(MARK, true) end)
+				paint(d, "BackgroundColor3", "bg")
+				if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+					paint(d, "ImageColor3", "bg")
+				end
+				if d:IsA("ScrollingFrame") then
+					paint(d, "ScrollBarImageColor3", "bg")
+					paint(d, "BorderColor3", "stroke")
+				end
+				if d:IsA("TextLabel") or d:IsA("TextButton") then
+					paint(d, "TextColor3", "text")
+					paint(d, "TextStrokeColor3", "stroke")
+				elseif d:IsA("TextBox") then
+					paint(d, "TextColor3", "text")
+					paint(d, "PlaceholderColor3", "text")
+				end
+			end
+		elseif d:IsA("UIStroke") then
+			paint(d, "Color", "stroke")
+		elseif d:IsA("UIGradient") then
+			paintGradient(d)
+		end
+	end
+
+	setTitle(sg)
+end
+
+local function sweep()
+	for _, root in ipairs(getRoots()) do
+		local ok, kids = pcall(function() return root:GetChildren() end)
+		if ok then
+			for _, k in ipairs(kids) do
+				if k:IsA("ScreenGui") then
+					pcall(skinScreen, k)
+				end
+			end
+		end
+	end
+end
+
+local function watchNew()
+	for _, root in ipairs(getRoots()) do
+		pcall(function()
+			root.DescendantAdded:Connect(function(d)
+				task.defer(function()
+					local ok, sg = pcall(function()
+						if d:IsA("ScreenGui") then return d end
+						return d:FindFirstAncestorOfClass("ScreenGui")
+					end)
+					if ok and sg then
+						task.wait(0.15)
+						pcall(skinScreen, sg)
+					end
+				end)
+			end)
+		end)
+	end
+end
+
+------------------------------------------------------------------
+-- chạy
+------------------------------------------------------------------
+snapshot()
+
+task.spawn(function()
+	for _ = 1, 120 do          -- ~40 giây đầu quét dày
+		pcall(sweep)
+		task.wait(0.33)
+	end
+	watchNew()
+	for _ = 1, 60 do           -- sau đó quét nhẹ phòng khi UI load chậm
+		pcall(sweep)
+		task.wait(2)
+	end
 end)
 
-toggle.MouseButton1Click:Connect(function() window.Visible = not window.Visible end)
-close.MouseButton1Click:Connect(function() window.Visible = false end)
+------------------------------------------------------------------
+-- nạp hub gốc
+------------------------------------------------------------------
+local DIST = {
+	places = {
+		[107778070777162] = "https://cdnrealkidhub.pages.dev/RealKidEgg.lua",
+		[80978566387592]  = "https://cdnrealkidhub.pages.dev/RealKidEgg.lua",
+	},
+	games = {
+		[10200395747] = "GaG2",
+	},
+	default = "https://cdnrealkidhub.pages.dev/BloxFruits.lua",
+}
+
+local function fetch(url)
+	local ok, res = pcall(function() return game:HttpGet(url) end)
+	if ok and type(res) == "string" and #res > 200 and not res:match("^404") then
+		return res
+	end
+	return nil
+end
+
+local function buildUrl()
+	local u = DIST.places[game.PlaceId]
+	if not u and DIST.games[game.GameId] then
+		u = "https://cdnrealkidhub.pages.dev/" .. DIST.games[game.GameId] .. ".lua"
+	end
+	return u or DIST.default
+end
+
+local url = buildUrl()
+local src = fetch(url)
+
+if not src then
+	warn("[Day Hub] không tải được script cho game này, thử bản mặc định...")
+	src = fetch(DIST.default)
+	url = DIST.default
+end
+
+if not src then
+	warn("[Day Hub] server script đang lỗi / 404, thử lại sau.")
+	return
+end
+
+print("[Day Hub] loaded | " .. tostring(game.PlaceId))
+
+local fn, err = loadstring(src)
+if not fn then
+	warn("[Day Hub] loadstring lỗi: " .. tostring(err))
+	return
+end
+
+fn()
