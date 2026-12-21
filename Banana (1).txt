@@ -1,3 +1,4 @@
+do
 	local g = getgenv()
 	if type(g.__BF_Shutdown) == "function" then
 		pcall(g.__BF_Shutdown)
@@ -15,14 +16,14 @@
 	g.__BF_Track = rt.track
 	local STALE = {
 		"BananaCatMainLoop", "__DSAuraRunning", "__SeaEventDSAuraRunning", "__KillAuraRaidRunning",
-		"LoadScript", "LoadScriptJob", "LoadScriptAt", "__BF_LOADED", "__BF_RESULT", "ToshiroXzkHub", "QuestTrainer",
+		"LoadScript", "LoadScriptJob", "LoadScriptAt", "__BF_LOADED", "__BF_RESULT", "TopiHub", "QuestTrainer",
 		"QuestHunterDragon", "QuestDraco", "KilledTerroshark", "DesIdk", "DesIdk2", "DaBringMob", "KillMobRaid",
 		"GoCollectChest", "PathSeaBeast", "PathTerrorshark", "PathSpinBoat", "AimPos", "noclip",
 		"BuddhaRemoteHold", "Sky3Climbing", "FarmingTabActive", "DodgeSkillMobActive", "DodgeCakePrinceMob",
 		"RepairShipHoldUntil", "ReadyToDodge", "Doding", "__BF_TELEPORTING",
 	}
 	local function destroyGuis()
-		local names = { RedzFarmSwitch = true, ToshiroXzkHubStatusUI = true, BananaCatStatusUI = true, ToshiroXzkDiscordCard = true, SB_UI = true, ScreenGuiFly = true, SCGUI = true }
+		local names = { TopiHubStatusUI = true, BananaCatStatusUI = true, TopiDiscordCard = true, SB_UI = true, ScreenGuiFly = true, SCGUI = true }
 		local parents = {}
 		pcall(function() parents[#parents + 1] = game:GetService("CoreGui") end)
 		pcall(function() parents[#parents + 1] = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui") end)
@@ -59,9 +60,6 @@
 		end
 		pcall(function() g.BoatTween.Reset() end)
 		pcall(function() g.TweenManager.CancelTweenOnly() end)
-		pcall(function()
-			if getgenv().__BaconBringRelease then getgenv().__BaconBringRelease() end
-		end)
 		for _, c in ipairs(rt.conns) do
 			pcall(function() c:Disconnect() end)
 		end
@@ -531,10 +529,6 @@ end
 -- Vi tri dung farm theo toa do the gioi: X/Z = X/Z cua mob, Y = Y that cua mob + yOffset
 function FarmCF(root, yOffset)
 	local p = root.Position
-	if Settings and Settings["Jitter Farm"] ~= false then
-		local s = tonumber(Settings["Jitter Strength"]) or 2
-		p = p + Vector3.new((math.random() - 0.5) * 2 * s, (math.random() - 0.5) * s, (math.random() - 0.5) * 2 * s)
-	end
 	return CFrame.new(p.X, p.Y + yOffset, p.Z)
 end
 function BuddhaOffBeforeRemote(keepAlive)
@@ -655,6 +649,121 @@ getgenv().ExploitReq = (syn and syn.request)
 	or request
 	or requests
 getgenv().request = getgenv().request or getgenv().ExploitReq
+task.spawn(function()
+	pcall(function()
+		local DISCORD_LINK = "https://discord.gg/XTBcrRA5ae"
+		local AUTO_REMOVE_AFTER = 15
+		local TweenService = game:GetService("TweenService")
+		local parent = (gethui and gethui()) or game:GetService("CoreGui")
+		local old = parent:FindFirstChild("TopiDiscordCard")
+		if old then
+			old:Destroy()
+		end
+		local gui = Instance.new("ScreenGui")
+		gui.Name = "TopiDiscordCard"
+		gui.ResetOnSpawn = false
+		gui.IgnoreGuiInset = true
+		gui.DisplayOrder = 999
+		gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		pcall(function()
+			if syn and syn.protect_gui then
+				syn.protect_gui(gui)
+			end
+		end)
+		gui.Parent = parent
+		local card = Instance.new("Frame")
+		card.Name = "Card"
+		card.AnchorPoint = Vector2.new(0.5, 0)
+		card.Position = UDim2.new(0.5, 0, 0, -240)
+		card.Size = UDim2.new(0.9, 0, 0, 0)
+		card.AutomaticSize = Enum.AutomaticSize.Y
+		card.BackgroundColor3 = Color3.fromRGB(24, 26, 33)
+		card.BorderSizePixel = 0
+		card.Parent = gui
+		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
+		local stroke = Instance.new("UIStroke", card)
+		stroke.Color = Color3.fromRGB(88, 101, 242)
+		stroke.Thickness = 1.5
+		local limit = Instance.new("UISizeConstraint", card)
+		limit.MaxSize = Vector2.new(340, math.huge)
+		local pad = Instance.new("UIPadding", card)
+		pad.PaddingTop = UDim.new(0, 12)
+		pad.PaddingBottom = UDim.new(0, 12)
+		pad.PaddingLeft = UDim.new(0, 14)
+		pad.PaddingRight = UDim.new(0, 14)
+		local list = Instance.new("UIListLayout", card)
+		list.Padding = UDim.new(0, 8)
+		list.SortOrder = Enum.SortOrder.LayoutOrder
+		local title = Instance.new("TextLabel")
+		title.LayoutOrder = 1
+		title.BackgroundTransparency = 1
+		title.Size = UDim2.new(1, -28, 0, 20)
+		title.Font = Enum.Font.SourceSansBold
+		title.TextSize = 19
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.TextColor3 = Color3.fromRGB(255, 255, 255)
+		title.Text = "Hỗ trợ & Cập nhật"
+		title.Parent = card
+		local msg = Instance.new("TextLabel")
+		msg.LayoutOrder = 2
+		msg.BackgroundTransparency = 1
+		msg.Size = UDim2.new(1, 0, 0, 0)
+		msg.AutomaticSize = Enum.AutomaticSize.Y
+		msg.Font = Enum.Font.SourceSans
+		msg.TextSize = 16
+		msg.TextWrapped = true
+		msg.TextXAlignment = Enum.TextXAlignment.Left
+		msg.TextYAlignment = Enum.TextYAlignment.Top
+		msg.TextColor3 = Color3.fromRGB(200, 204, 214)
+		msg.Text = "Script lỗi hoặc cần cập nhật? Vào server Discord.\n"
+			.. "Đây là Server của TopiHub."
+		msg.Parent = card
+		local btn = Instance.new("TextButton")
+		btn.LayoutOrder = 3
+		btn.Size = UDim2.new(1, 0, 0, 38)
+		btn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+		btn.AutoButtonColor = true
+		btn.Font = Enum.Font.SourceSansBold
+		btn.TextSize = 17
+		btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		btn.Text = "Join server"
+		btn.Parent = card
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+		local close = Instance.new("TextButton")
+		close.Name = "Close"
+		close.AnchorPoint = Vector2.new(1, 0)
+		close.Position = UDim2.new(1, -8, 0, 8)
+		close.Size = UDim2.new(0, 28, 0, 28)
+		close.BackgroundTransparency = 1
+		close.Font = Enum.Font.GothamBold
+		close.TextSize = 16
+		close.TextColor3 = Color3.fromRGB(160, 164, 176)
+		close.Text = "X"
+		close.ZIndex = 5
+		close.Parent = card
+		local function removeUI()
+			if gui and gui.Parent then
+				gui:Destroy()
+			end
+		end
+		btn.MouseButton1Click:Connect(function()
+			local copy = setclipboard or toclipboard or (Clipboard and Clipboard.set)
+			local ok = copy and pcall(copy, DISCORD_LINK)
+			if ok then
+				removeUI()
+			else
+				btn.Text = DISCORD_LINK
+			end
+		end)
+		close.MouseButton1Click:Connect(removeUI)
+		task.delay(AUTO_REMOVE_AFTER, removeUI)
+		TweenService:Create(
+			card,
+			TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Position = UDim2.new(0.5, 0, 0, 60) }
+		):Play()
+	end)
+end)
 getgenv().CheckPlaceId = game.PlaceId == 100117331123089 and 100117331123089 or 7449423635
 getgenv().CheckPlaceId2 = game.PlaceId == 4442272183 and 4442272183 or 79091703265657
 getgenv().CheckPlaceId3 = game.PlaceId == 2753915549 and 2753915549 or 85211729168715
@@ -674,7 +783,7 @@ getgenv().__BF_Track(game:GetService("Players").LocalPlayer.Idled:Connect(functi
 end))
 function BF_LoadUILibrary()
 	local URL = "https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/v%C4%83n%20b%E1%BA%A3n%20(3).txt"
-	local CACHE = "Banana Cat Hub/redz_lib_cache.lua"
+	local CACHE = "Banana Cat Hub/topiui_lib_cache.lua"
 	local lastErr = "unknown"
 	local function build(src)
 		if type(src) ~= "string" or #src < 200 then
@@ -716,26 +825,26 @@ function BF_LoadUILibrary()
 		else
 			lastErr = tostring(body)
 		end
-		warn(("[RedzFix] tai UI that bai (lan %d/6): %s"):format(attempt, lastErr))
+		warn(("[TopiFix] tai UI that bai (lan %d/6): %s"):format(attempt, lastErr))
 		task.wait(math.min(attempt, 3))
 	end
 	local okc, cached = pcall(readfile, CACHE)
 	if okc then
 		local lib = build(cached)
 		if lib then
-			warn("[RedzFix] dung UI library tu cache")
+			warn("[TopiFix] dung UI library tu cache")
 			return lib
 		end
 	end
 	getgenv().LoadScript = nil
 	pcall(function()
 		game:GetService("StarterGui"):SetCore("SendNotification", {
-			Title = "ToshiroXzk Hub",
+			Title = "Topi Hub",
 			Text = "Khong tai duoc UI (" .. tostring(lastErr):sub(1, 60) .. "). Hay execute lai.",
 			Duration = 10,
 		})
 	end)
-	error("[RedzFix] Khong tai duoc UI library: " .. tostring(lastErr), 0)
+	error("[TopiFix] Khong tai duoc UI library: " .. tostring(lastErr), 0)
 end
 local A = (function()
 	local Library = BF_LoadUILibrary()
@@ -743,14 +852,14 @@ local A = (function()
 	local UIS = game:GetService("UserInputService")
 	local API = { Options = {} }
 	local Options = API.Options
-	local LOGO = "rbxassetid://448231106833500"
-	local NOTI_ICON = "rbxassetid://448231106833500"
-	local BRAND = "ToshiroXzk Hub"
-	pcall(function()
-		if makefolder and isfolder and not isfolder("Banana Cat Hub") then
-			makefolder("Banana Cat Hub")
-		end
-	end)
+	Library.AutoSave = false
+	Library.Settings = {}
+	local LOGO = "rbxassetid://77671524243147"
+	local uid = 0
+	local function nextIdx(title)
+		uid = uid + 1
+		return title .. "#" .. uid
+	end
 	local function pick(a, b)
 		if b ~= nil then
 			return b
@@ -765,7 +874,7 @@ local A = (function()
 		task.defer(function()
 			local ok, err = pcall(cb, table.unpack(args, 1, args.n))
 			if not ok then
-				warn("[RedzUI] initial callback error:", err)
+				warn("[TopiUI] initial callback error:", err)
 			end
 		end)
 	end
@@ -815,23 +924,8 @@ local A = (function()
 		end
 		return a < b
 	end
-	local function alive()
-		local rt = getgenv().__BF_RT
-		return not rt or rt.alive
-	end
-	local function makeSection(tab, pageName, secName, base)
+	local function makeSection(box, pageName, secName)
 		local sec = {}
-		local counter = 0
-		local function nextOrder()
-			counter = counter + 1
-			return base + counter
-		end
-		local function put(obj, order)
-			pcall(function()
-				obj.DESTROY_ELEMENT.LayoutOrder = order
-			end)
-			return obj
-		end
 		local function reg(title, kind, extra)
 			local o = extra or {}
 			o.type = kind
@@ -845,9 +939,8 @@ local A = (function()
 			local default = (s.Default == true)
 			local opt = reg(title, "toggle", { value = default })
 			local ready = false
-			local order = nextOrder()
-			local ret = tab:AddToggle({
-				Name = title,
+			local ret = box:AddToggle(nextIdx(title), {
+				Title = title,
 				Description = s.Desc or s.Description,
 				Default = default,
 				Callback = function(v)
@@ -857,7 +950,6 @@ local A = (function()
 					end
 				end,
 			})
-			put(ret, order)
 			ready = true
 			local obj = {}
 			function obj.SetStage(a, b)
@@ -872,33 +964,26 @@ local A = (function()
 		function sec.CreateButton(s, cb)
 			local title = tostring(s.Title or s.Text or "")
 			reg(title, "button", {})
-			local order = nextOrder()
-			put(tab:AddButton({
-				Name = title,
+			box:AddButton({
+				Title = title,
 				Description = s.Desc or s.Description,
 				Callback = function()
 					if cb then
 						cb()
 					end
 				end,
-			}), order)
+			})
 			return {}
 		end
 		function sec.CreateLabel(s)
 			local title = tostring(s.Title or s.Text or "")
 			local opt = reg(title, "textlabel", { text = title })
-			local order = nextOrder()
-			local ret = put(tab:AddParagraph(title), order)
+			local ret = box:AddParagraph({ Title = title })
 			local obj = {}
 			function obj.SetText(a, b)
 				local t = tostring(pick(a, b))
-				if t == opt.text then
-					return
-				end
 				opt.text = t
-				pcall(function()
-					ret:SetTitle(t)
-				end)
+				ret:SetTitle(t)
 			end
 			function obj.GetText()
 				return opt.text
@@ -916,14 +1001,12 @@ local A = (function()
 			local step = rounding > 0 and (10 ^ -rounding) or 1
 			local opt = reg(title, "slider", { min = minV, max = maxV, step = step, value = default })
 			local ready = false
-			local order = nextOrder()
-			local ret = tab:AddSlider({
-				Name = title,
-				Description = s.Desc or s.Description,
+			local ret = box:AddSlider(nextIdx(title), {
+				Title = title,
 				Min = minV,
 				Max = maxV,
-				Increment = step,
 				Default = default,
+				Rounding = rounding,
 				Callback = function(v)
 					opt.value = v
 					if ready and cb then
@@ -931,16 +1014,10 @@ local A = (function()
 					end
 				end,
 			})
-			put(ret, order)
-			task.defer(function()
-				ready = true
-			end)
+			ready = true
 			local obj = {}
 			function obj.SetValue(a, b)
-				local n = tonumber(pick(a, b))
-				if n then
-					ret:SetValue(math.clamp(n, minV, maxV))
-				end
+				ret:SetValue(pick(a, b), false, true)
 			end
 			opt.FunctionCreate = obj
 			fire(cb, default)
@@ -953,13 +1030,12 @@ local A = (function()
 				default = tostring(default)
 			end
 			local opt = reg(title, "box", { value = default or "" })
-			local order = nextOrder()
-			local ret = tab:AddTextBox({
-				Name = title,
-				Description = s.Desc or s.Description,
+			local ret = box:AddInput(nextIdx(title), {
+				Title = title,
 				Placeholder = s.Placeholder or "",
-				ClearOnFocus = false,
+				Numeric = (s.Number == true),
 				Default = default,
+				Finished = true,
 				Callback = function(v)
 					opt.value = v
 					if cb then
@@ -967,21 +1043,10 @@ local A = (function()
 					end
 				end,
 			})
-			put(ret, order)
-			if s.Number == true then
-				pcall(function()
-					ret:SetTextFilter(function(t)
-						local r = tostring(t):gsub("[^%d%.%-]", "")
-						return r
-					end)
-				end)
-			end
 			local obj = {}
 			function obj.SetValue(a, b)
 				local v = tostring(pick(a, b))
-				pcall(function()
-					ret:SetText(v)
-				end)
+				ret:SetValue(v)
 				opt.value = v
 				if cb then
 					task.spawn(cb, v)
@@ -1004,42 +1069,25 @@ local A = (function()
 			end
 			local guiToggle = (title == "Toggle GUI")
 			local current = keyName
-			local order = nextOrder()
-			local ret
-			ret = put(tab:AddTextBox({
-				Name = title,
-				Description = "Nhập tên phím (vd: LeftControl, RightControl, K, F1)",
-				Placeholder = "KeyCode",
-				ClearOnFocus = false,
+			local ret = box:AddKeybind(nextIdx(title), {
+				Title = title,
 				Default = keyName,
-				Callback = function(v)
-					v = tostring(v or ""):gsub("^%s+", ""):gsub("%s+$", "")
-					local okk, code = pcall(function()
-						return Enum.KeyCode[v]
-					end)
-					if okk and code then
-						current = v
-						if guiToggle and API.Minimizer then
-							pcall(function()
-								API.Minimizer:SetKeyCode(code)
-							end)
-						end
-					else
-						pcall(function()
-							ret:SetText(current)
-						end)
+				Callback = function(name)
+					current = name
+					if guiToggle and API.Window then
+						API.Window.MinimizeKey = name
 					end
 				end,
-			}), order)
+			})
 			if not guiToggle and cb then
 				UIS.InputBegan:Connect(function(input)
-					if not alive() then
+					if Library.Unloaded then
 						return
 					end
 					if input.UserInputType ~= Enum.UserInputType.Keyboard then
 						return
 					end
-					if UIS:GetFocusedTextBox() then
+					if UIS:GetFocusedTextBox() or (Library.BindCount or 0) > 0 then
 						return
 					end
 					if input.KeyCode.Name == current then
@@ -1093,11 +1141,9 @@ local A = (function()
 				list = names,
 				value = prio and table.clone(init) or table.clone(states),
 			})
-			local order = nextOrder()
-			local gen = 0
-			local ret
+			local r
+			local silent = true
 			local prev = {}
-			local orderList = table.clone(init)
 			local function setPrev(list)
 				prev = {}
 				for _, n in ipairs(list) do
@@ -1105,80 +1151,50 @@ local A = (function()
 				end
 			end
 			setPrev(init)
-			local function emit(changes)
-				if prio then
-					local ord = {}
-					for _, n in ipairs(orderList) do
-						if prev[n] then
-							ord[#ord + 1] = n
+			r = box:AddDropdown(nextIdx(title), {
+				Title = title,
+				Values = names,
+				Multi = true,
+				ClickOrder = prio,
+				Default = init,
+				Callback = function(val)
+					if silent then
+						return
+					end
+					local changes = {}
+					for n in pairs(val) do
+						if not prev[n] then
+							changes[#changes + 1] = { n, true }
 						end
 					end
-					orderList = ord
-					opt.value = table.clone(ord)
-					if cb and #changes > 0 then
-						cb(table.clone(ord))
+					for n in pairs(prev) do
+						if not val[n] then
+							changes[#changes + 1] = { n, false }
+						end
 					end
-				else
-					for _, c in ipairs(changes) do
-						opt.value[c[1]] = c[2]
+					prev = table.clone(val)
+					if prio then
+						local ord = {}
+						for _, n in ipairs(r.Order or {}) do
+							if val[n] then
+								ord[#ord + 1] = n
+							end
+						end
+						opt.value = table.clone(ord)
 						if cb then
-							cb(c[1], c[2])
+							cb(table.clone(ord))
+						end
+					else
+						for _, c in ipairs(changes) do
+							opt.value[c[1]] = c[2]
+							if cb then
+								cb(c[1], c[2])
+							end
 						end
 					end
-				end
-			end
-			local function onChange(val)
-				local cur = {}
-				for n, v in pairs(val) do
-					if v == true then
-						cur[n] = true
-					end
-				end
-				local changes = {}
-				for n in pairs(cur) do
-					if not prev[n] then
-						changes[#changes + 1] = { n, true }
-						if prio then
-							orderList[#orderList + 1] = n
-						end
-					end
-				end
-				for n in pairs(prev) do
-					if not cur[n] then
-						changes[#changes + 1] = { n, false }
-					end
-				end
-				if #changes == 0 then
-					return
-				end
-				prev = cur
-				emit(changes)
-			end
-			local function build(values, defaults)
-				gen = gen + 1
-				local myGen = gen
-				local old = ret
-				ret = tab:AddDropdown({
-					Name = title,
-					Description = s.Desc or s.Description,
-					Options = values,
-					Default = defaults,
-					MultiSelect = true,
-					Callback = function(val)
-						if myGen ~= gen then
-							return
-						end
-						onChange(val)
-					end,
-				})
-				put(ret, order)
-				if old then
-					pcall(function()
-						old:Destroy()
-					end)
-				end
-			end
-			build(names, init)
+				end,
+			})
+			silent = false
 			local obj = {}
 			function obj.GetNewList(a, b)
 				local ns, st = normList(pick(a, b))
@@ -1188,12 +1204,13 @@ local A = (function()
 						initial[#initial + 1] = n
 					end
 				end
-				names = ns
+				silent = true
+				r.Values = ns
+				r:SetValue(initial)
+				silent = false
 				setPrev(initial)
-				orderList = table.clone(initial)
 				opt.list = ns
 				opt.value = prio and table.clone(initial) or table.clone(st)
-				build(ns, initial)
 			end
 			function obj.SetValue(a, b)
 				local v = pick(a, b)
@@ -1204,15 +1221,15 @@ local A = (function()
 							list[#list + 1] = tostring(n)
 						end
 					else
-						for _, n in ipairs(names) do
+						for _, n in ipairs(r.Values) do
 							if v[n] == true then
 								list[#list + 1] = n
 							end
 						end
 					end
 				elseif v ~= nil then
-					for _, n in ipairs(names) do
-						if prev[n] then
+					for _, n in ipairs(r.Values) do
+						if r.Value[n] then
 							list[#list + 1] = n
 						end
 					end
@@ -1221,30 +1238,13 @@ local A = (function()
 						list[#list + 1] = add
 					end
 				end
-				local valid, set = {}, {}
+				local valid = {}
 				for _, n in ipairs(list) do
-					if table.find(names, n) and not set[n] then
+					if table.find(r.Values, n) then
 						valid[#valid + 1] = n
-						set[n] = true
 					end
 				end
-				local changes = {}
-				for n in pairs(set) do
-					if not prev[n] then
-						changes[#changes + 1] = { n, true }
-					end
-				end
-				for n in pairs(prev) do
-					if not set[n] then
-						changes[#changes + 1] = { n, false }
-					end
-				end
-				prev = set
-				if prio then
-					orderList = table.clone(valid)
-				end
-				build(names, valid)
-				emit(changes)
+				r:SetValue(valid)
 			end
 			opt.FunctionCreate = obj
 			return obj
@@ -1259,59 +1259,59 @@ local A = (function()
 			table.sort(keys, function(x, y)
 				return keyLess(tostring(x), tostring(y))
 			end)
-			local opt = reg(title, "slider_dropdown", { list = list, value = {} })
-			local sliders, nameByKey = {}, {}
+			local items, byName, nameByKey = {}, {}, {}
 			for _, k in ipairs(keys) do
 				local it = list[k]
-				local minV = tonumber(it.Min) or 0
-				local maxV = tonumber(it.Max) or 100
+				local minV = it.Min or 0
+				local maxV = it.Max or 100
 				local nm = tostring(it.Title or it.KeyName or k)
-				local def = math.clamp(tonumber(it.Default) or minV, minV, maxV)
-				local rounding = roundingFor(it.Precise, minV, maxV)
-				local step = rounding > 0 and (10 ^ -rounding) or 1
-				opt.value[k] = def
-				local ready = false
-				local order = nextOrder()
-				local sl = tab:AddSlider({
-					Name = title .. " [" .. nm .. "]",
-					Description = s.Desc or s.Description,
+				items[#items + 1] = {
+					Name = nm,
 					Min = minV,
 					Max = maxV,
-					Increment = step,
-					Default = def,
-					Callback = function(v)
-						opt.value[k] = v
-						if ready then
-							it.Default = v
-							if cb then
-								cb(k, it)
-							end
-						end
-					end,
-				})
-				put(sl, order)
-				task.defer(function()
-					ready = true
-				end)
-				sliders[k] = { slider = sl, min = minV, max = maxV }
-				nameByKey[tostring(k)] = k
-				nameByKey[nm] = k
+					Default = it.Default,
+					Rounding = roundingFor(it.Precise, minV, maxV),
+					Suffix = it.Suffix,
+				}
+				byName[nm] = { key = k, item = it }
+				nameByKey[tostring(k)] = nm
+				nameByKey[nm] = nm
 			end
+			local opt = reg(title, "slider_dropdown", { list = list })
+			local ready = false
+			local ret = box:AddSliderDropdown(nextIdx(title), {
+				Title = title,
+				Description = s.Desc or s.Description,
+				Items = items,
+				Callback = function(_, name, value)
+					if not ready then
+						return
+					end
+					local e = byName[name]
+					if not e then
+						return
+					end
+					e.item.Default = value
+					if cb then
+						cb(e.key, e.item)
+					end
+				end,
+			})
+			ready = true
+			opt.value = ret.Value
 			local obj = {}
 			function obj.SetSubValue(a, b, c)
 				local k, v = a, b
 				if a == obj then
 					k, v = b, c
 				end
-				local realKey = nameByKey[tostring(k)]
-				local e = realKey ~= nil and sliders[realKey]
-				local n = tonumber(v)
-				if e and n then
-					e.slider:SetValue(math.clamp(n, e.min, e.max))
+				local nm = nameByKey[tostring(k)]
+				if nm then
+					ret:SetItem(nm, v)
 				end
 			end
 			function obj.GetNewList()
-				warn("[RedzUI] slider dropdown khong ho tro GetNewList")
+				warn("[TopiUI] slider dropdown khong ho tro GetNewList")
 			end
 			opt.FunctionCreate = obj
 			return obj
@@ -1335,60 +1335,36 @@ local A = (function()
 				def = nil
 			end
 			local opt = reg(title, "dropdown", { list = names, value = def })
-			local order = nextOrder()
-			local gen = 0
-			local ret
-			local function build(values, defaultValue)
-				gen = gen + 1
-				local myGen = gen
-				local old = ret
-				ret = tab:AddDropdown({
-					Name = title,
-					Description = s.Desc or s.Description,
-					Options = values,
-					Default = defaultValue,
-					Callback = function(v)
-						if myGen ~= gen then
-							return
-						end
-						if v == nil or v == "" or v == opt.value then
-							return
-						end
-						opt.value = v
-						if cb then
-							cb(v)
-						end
-					end,
-				})
-				put(ret, order)
-				if old then
-					pcall(function()
-						old:Destroy()
-					end)
-				end
-			end
-			build(names, def)
+			local silent = true
+			local ret = box:AddDropdown(nextIdx(title), {
+				Title = title,
+				Values = names,
+				Default = def,
+				Callback = function(v)
+					if silent then
+						return
+					end
+					opt.value = v
+					if cb then
+						cb(v)
+					end
+				end,
+			})
+			silent = false
 			local obj = {}
 			function obj.GetNewList(a, b)
 				local ns = normList(pick(a, b))
-				names = ns
 				opt.list = ns
 				opt.value = nil
-				build(ns, nil)
+				silent = true
+				ret.Values = ns
+				ret:SetValue(nil)
+				silent = false
 			end
 			function obj.SetValue(a, b)
 				local v = pick(a, b)
-				if v == nil then
-					return
-				end
-				v = tostring(v)
-				if not table.find(names, v) then
-					return
-				end
-				opt.value = v
-				build(names, v)
-				if cb then
-					task.spawn(cb, v)
+				if v ~= nil then
+					ret:SetValue(tostring(v))
 				end
 			end
 			function obj.GetValue()
@@ -1400,103 +1376,21 @@ local A = (function()
 			end
 			return obj
 		end
-		function sec.__header(label)
-			local el = tab:AddSection(label)
-			put(el, base)
-			return el
-		end
 		return sec
 	end
-	local function iconFor(name)
-		local n = tostring(name):lower()
-		local map = {
-			{ "status", "Activity" }, { "server", "Server" }, { "local", "User" }, { "player", "User" },
-			{ "stack", "Layers" }, { "farm", "Sword" }, { "sea", "Waves" }, { "volcano", "Flame" },
-			{ "raid", "Skull" }, { "dungeon", "Skull" }, { "race", "Dna" }, { "fruit", "Apple" },
-			{ "item", "Package" }, { "shop", "ShoppingCart" }, { "setting", "Settings" },
-			{ "teleport", "Navigation" }, { "skill", "Zap" }, { "quest", "Scroll" },
-			{ "combat", "Swords" }, { "visual", "Eye" }, { "esp", "Eye" }, { "misc", "Wrench" },
-			{ "event", "Calendar" }, { "main", "Home" },
-		}
-		for _, p in ipairs(map) do
-			if n:find(p[1], 1, true) then
-				return p[2]
-			end
-		end
-		return "Home"
-	end
-	local function noti(title, content, duration, image)
-		if not API.Window then
-			return
-		end
-		pcall(function()
-			API.Window:Notify({
-				Title = tostring(title or BRAND),
-				Content = tostring(content or ""),
-				Image = image or NOTI_ICON,
-				Duration = tonumber(duration) or 5,
-			})
-		end)
-	end
 	function API.CreateMain(_)
-		local Window = Library:MakeWindow({
-			Title = "ToshiroXzk hub : Blox Fruits",
-			SubTitle = "Realskira",
-			ScriptFolder = "Banana Cat Hub",
+		local Window = Library:CreateWindow({
+			Title = "Day Hub",
+			SubTitle = "Blox Fruit by Tam",
+			Size = UDim2.fromOffset(500, 400),
+			TabWidth = 180,
+			MinimizeKey = Enum.KeyCode.LeftControl,
+			ToggleImage = LOGO,
 		})
+		API.Library = Library
 		API.Window = Window
-		local Minimizer = Window:NewMinimizer({ KeyCode = Enum.KeyCode.LeftControl })
-		API.Minimizer = Minimizer
 		pcall(function()
-			Minimizer:CreateMobileMinimizer({
-				Image = LOGO,
-				Size = UDim2.new(0, 35, 0, 35),
-				Corner = { CornerRadius = UDim.new(0, 6) },
-			})
-		end)
-		API.Library = setmetatable({
-			NotifyYesNo = function(_, o)
-				o = o or {}
-				local cbk = o.Callback
-				local answered = false
-				local function answer(v)
-					if answered then
-						return
-					end
-					answered = true
-					if cbk then
-						task.spawn(cbk, v)
-					end
-				end
-				local ok, err = pcall(function()
-					Window:Dialog({
-						Title = tostring(o.Title or BRAND),
-						Content = tostring(o.Content or ""),
-						Options = {
-							{ tostring(o.YesText or "Yes"), function() answer(true) end },
-							{ tostring(o.NoText or "No"), function() answer(false) end },
-						},
-					})
-				end)
-				if not ok then
-					warn("[RedzUI] Dialog loi:", err)
-				end
-			end,
-		}, { __index = Library })
-		pcall(function()
-			local uid = Library.SCREENGUI_UID
-			local roots = {}
-			if gethui then
-				pcall(function() roots[#roots + 1] = gethui() end)
-			end
-			pcall(function() roots[#roots + 1] = game:GetService("CoreGui") end)
-			for _, r in ipairs(roots) do
-				for _, c in ipairs(r:GetChildren()) do
-					if c:IsA("ScreenGui") and c:GetAttribute("UID") == uid then
-						API.Gui = c
-					end
-				end
-			end
+			API.Gui = Window.Main:FindFirstAncestorWhichIsA("ScreenGui")
 		end)
 		pcall(function()
 			local rt = getgenv().__BF_RT
@@ -1511,7 +1405,9 @@ local A = (function()
 				while rt.alive do
 					task.wait(0.5)
 					local gone = false
-					if API.Gui and not API.Gui.Parent then
+					if Library.Unloaded == true then
+						gone = true
+					elseif API.Gui and not API.Gui.Parent then
 						gone = true
 					end
 					if gone then
@@ -1522,46 +1418,29 @@ local A = (function()
 			end)
 		end)
 		task.delay(1, function()
-			noti(BRAND, 'Bấm logo hoặc phím "LeftControl" để ẩn / hiện GUI.', 5)
-			noti(
-				"Update",
-				"Add Toggle buddha farming (Tab Farming).\nAdd label Ken Level [FarmObservation] (Tab Farming Other).\nAdd shoot all Gun aura (only Mastery Farm)\nAdd Toggle kill aura raid [only 4-5].",
-				10
-			)
+			pcall(function()
+				Library:Notify({
+					Title = "Topi Hub",
+					Content = "Bam logo hoac phim LeftControl de an / hien GUI.",
+					Duration = 5,
+				})
+			end)
+			pcall(function()
+				Library:Notify({
+					Title = "Update",
+					Content = "Add Toggle buddha farming (Tab Farming).\nAdd label Ken Level [FarmObservation] (Tab Farming Other).\nAdd shoot all Gun aura (only Mastery Farm)\nAdd Toggle kill aura raid [only 4-5].",
+					Duration = 10,
+				})
+			end)
 		end)
 		local main = {}
-		local firstTab = true
 		function main.CreatePage(s)
 			local name = tostring(s.Page_Name or s.Page_Title or "Page")
-			local tab
-			local okTab = pcall(function()
-				tab = Window:MakeTab({ Title = name, Icon = iconFor(name) })
-			end)
-			if not okTab or not tab then
-				tab = Window:MakeTab({ Title = name })
-			end
-			if firstTab then
-				firstTab = false
-				task.spawn(function()
-					pcall(function()
-						tab:AddDiscordInvite({
-							Title = "ToshiroXzk hub : Community",
-							Description = "A community for ToshiroXzk Hub Users -- official scripts, updates, and suport in one place.",
-							Banner = "",
-							Logo = "",
-							Invite = "https://discord.gg/HBVNe9WmDa",
-						})
-					end)
-				end)
-			end
+			local tab = Window:AddTab({ Title = name })
 			local page = {}
-			local secIndex = 0
 			function page.CreateSection(secName)
-				secIndex = secIndex + 1
-				local base = secIndex * 100000
-				local sec = makeSection(tab, name, tostring(secName), base)
-				sec.__header(tostring(secName))
-				return sec
+				local box = tab:AddSection(tostring(secName))
+				return makeSection(box, name, tostring(secName))
 			end
 			return page
 		end
@@ -1570,14 +1449,20 @@ local A = (function()
 	function API.CreateNoti(s)
 		s = s or {}
 		local title = s.Title
-		if title == nil or title == "" or title == "Banana Cat Hub" or title == "ToshiroXzk Hub" then
-			title = BRAND
+		if title == nil or title == "" or title == "Banana Cat Hub" then
+			title = "Topi Hub"
 		end
-		noti(title, s.Description or s.Desc or s.Content or "", s.Duration or s.ShowTime or 5)
+		pcall(function()
+			Library:Notify({
+				Title = title,
+				Content = s.Description or s.Desc or s.Content or "",
+				Duration = s.Duration or s.ShowTime or 5,
+			})
+		end)
 	end
 	return API
 end)()
-getgenv().ToshiroXzkTranslator = (function()
+getgenv().TopiTranslator = (function()
 	local HttpService = game:GetService("HttpService")
 	local CoreGui = game:GetService("CoreGui")
 	local BASE = "https://raw.githubusercontent.com/46ggihut-beep/topi-lang/main/lang/"
@@ -2278,11 +2163,11 @@ do
 	local Players = game:GetService("Players")
 	local lp = Players.LocalPlayer
 	local env = getgenv()
-	local UI_KEY = "Show ToshiroXzkHub Status UI"
+	local UI_KEY = "Show TopiHub Status UI"
 	local PURPLE = Color3.fromRGB(150, 90, 255)
 	local BG = Color3.fromRGB(18, 12, 30)
 	local function tr(s)
-		local T = getgenv().ToshiroXzkTranslator
+		local T = getgenv().TopiTranslator
 		if T and T.Translate then
 			local ok, r = pcall(T.Translate, s)
 			if ok and type(r) == "string" then
@@ -2592,14 +2477,14 @@ do
 		return lp:WaitForChild("PlayerGui")
 	end
 	local parent = getParent()
-	for _, n in ipairs({ "BananaCatStatusUI", "ToshiroXzkHubStatusUI" }) do
+	for _, n in ipairs({ "BananaCatStatusUI", "TopiHubStatusUI" }) do
 		local old = parent:FindFirstChild(n)
 		if old then
 			old:Destroy()
 		end
 	end
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "ToshiroXzkHubStatusUI"
+	gui.Name = "TopiHubStatusUI"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 999
@@ -2652,14 +2537,14 @@ do
 		l.Parent = frame
 		return l
 	end
-	local titleLabel = makeLabel(tr("ToshiroXzkHub Status"), PURPLE, 20, 1)
+	local titleLabel = makeLabel(tr("TopiHub Status"), PURPLE, 20, 1)
 	local statusLabel = makeLabel("Status : ...", Color3.fromRGB(255, 255, 255), 18, 2)
 	local lastStatus
 	local function refresh()
 		local active = computeActive()
 		local text = (override and tick() < overrideUntil) and tr(override) or autoStatus(active)
 		local st = tr("Status") .. " : " .. text
-		local title = tr("ToshiroXzkHub Status")
+		local title = tr("TopiHub Status")
 		if titleLabel.Text ~= title then
 			titleLabel.Text = title
 		end
@@ -2675,6 +2560,15 @@ do
 			pcall(refresh)
 			task.wait(0.3)
 		end
+	end)
+	local SectionStatusUI = PageStatusAndServer.CreateSection("TopiHub Status UI")
+	SectionStatusUI.CreateToggle({
+		Title = "Show TopiHub Status UI",
+		Desc = "Show what the script is doing at the top of the screen",
+		Default = Settings[UI_KEY] == true,
+	}, function(v)
+		SaveSettings(UI_KEY, v)
+		gui.Enabled = v
 	end)
 end
 SectionStatus = PageStatusAndServer.CreateSection("Status")
@@ -3715,7 +3609,7 @@ function HopServer(R, stop)
 		m()
 	end
 end
-ToshiroXzkHub = ToshiroXzkHub or {
+TopiHub = TopiHub or {
 	API = "https://topihub.onrender.com",
 	Key = "topi_8f3k29xz",
 	Reported = {},
@@ -3724,15 +3618,15 @@ ToshiroXzkHub = ToshiroXzkHub or {
 	Busy = false,
 	Delay = 1,
 }
-function ToshiroXzkHub.Request(method, path, body)
+function TopiHub.Request(method, path, body)
 	local fn = getgenv().ExploitReq or request or http_request
 	if not fn then
 		return nil
 	end
 	local ok, res = pcall(fn, {
-		Url = ToshiroXzkHub.API .. path,
+		Url = TopiHub.API .. path,
 		Method = method,
-		Headers = { ["Content-Type"] = "application/json", ["x-key"] = ToshiroXzkHub.Key },
+		Headers = { ["Content-Type"] = "application/json", ["x-key"] = TopiHub.Key },
 		Body = body and game:GetService("HttpService"):JSONEncode(body) or nil,
 	})
 	if ok and type(res) == "table" and res.StatusCode == 200 then
@@ -3740,8 +3634,8 @@ function ToshiroXzkHub.Request(method, path, body)
 	end
 	return nil
 end
-function ToshiroXzkHub.Report(name)
-	ToshiroXzkHub.Request("POST", "/report", {
+function TopiHub.Report(name)
+	TopiHub.Request("POST", "/report", {
 		placeId = game.PlaceId,
 		jobId = game.JobId,
 		name = name,
@@ -3749,15 +3643,15 @@ function ToshiroXzkHub.Report(name)
 		maxPlayers = game.Players.MaxPlayers,
 	})
 end
-function ToshiroXzkHub.Remove(name)
-	ToshiroXzkHub.Request("POST", "/remove", { jobId = game.JobId, name = name })
+function TopiHub.Remove(name)
+	TopiHub.Request("POST", "/remove", { jobId = game.JobId, name = name })
 end
-function ToshiroXzkHub.Fetch(name)
-	local c = ToshiroXzkHub.Cache[name]
+function TopiHub.Fetch(name)
+	local c = TopiHub.Cache[name]
 	if c and tick() - c.t < 3 then
 		return c.list
 	end
-	local body = ToshiroXzkHub.Request("GET", "/api/" .. game:GetService("HttpService"):UrlEncode(name))
+	local body = TopiHub.Request("GET", "/api/" .. game:GetService("HttpService"):UrlEncode(name))
 	if not body then
 		return nil
 	end
@@ -3767,10 +3661,10 @@ function ToshiroXzkHub.Fetch(name)
 	if not ok or type(list) ~= "table" then
 		return nil
 	end
-	ToshiroXzkHub.Cache[name] = { t = tick(), list = list }
+	TopiHub.Cache[name] = { t = tick(), list = list }
 	return list
 end
-function ToshiroXzkHub.Pick(list)
+function TopiHub.Pick(list)
 	for _, s in ipairs(list) do
 		local id = tostring(s.jobId or "")
 		if
@@ -3786,8 +3680,8 @@ function ToshiroXzkHub.Pick(list)
 		end
 	end
 end
-function ToshiroXzkHub.Hop(name, stop)
-	if ToshiroXzkHub.Busy or tick() - ToshiroXzkHub.LastHop < 10 or tick() < (ToshiroXzkHub.EmptyUntil or 0) then
+function TopiHub.Hop(name, stop)
+	if TopiHub.Busy or tick() - TopiHub.LastHop < 10 or tick() < (TopiHub.EmptyUntil or 0) then
 		return true
 	end
 	local function stopped()
@@ -3797,15 +3691,15 @@ function ToshiroXzkHub.Hop(name, stop)
 		local ok, r = pcall(stop)
 		return ok and r and true or false
 	end
-	ToshiroXzkHub.Busy = true
+	TopiHub.Busy = true
 	local ok, done = pcall(function()
 		pcall(function()
 			require(game:GetService("ReplicatedStorage").Notification)
-				.new("<Color=Red>ToshiroXzkHub : Hop sau " .. ToshiroXzkHub.Delay .. "s, tat toggle de huy<Color=/>")
+				.new("<Color=Red>TopiHub : Hop sau " .. TopiHub.Delay .. "s, tat toggle de huy<Color=/>")
 				:Display()
 		end)
 		local t0 = tick()
-		while tick() - t0 < ToshiroXzkHub.Delay do
+		while tick() - t0 < TopiHub.Delay do
 			if stopped() then
 				return true
 			end
@@ -3814,22 +3708,22 @@ function ToshiroXzkHub.Hop(name, stop)
 		if stopped() then
 			return true
 		end
-		ToshiroXzkHub.Cache[name] = nil
-		local list = ToshiroXzkHub.Fetch(name)
-		local id = list and ToshiroXzkHub.Pick(list)
+		TopiHub.Cache[name] = nil
+		local list = TopiHub.Fetch(name)
+		local id = list and TopiHub.Pick(list)
 		if not id then
-			ToshiroXzkHub.EmptyUntil = tick() + 15
+			TopiHub.EmptyUntil = tick() + 15
 			return false
 		end
 		BF_HopTried[id] = tick()
-		ToshiroXzkHub.LastHop = tick()
+		TopiHub.LastHop = tick()
 		game:GetService("ReplicatedStorage").__ServerBrowser:InvokeServer("teleport", id)
 		pcall(function()
 			getgenv().limit_type("clearAll")
 		end)
 		return true
 	end)
-	ToshiroXzkHub.Busy = false
+	TopiHub.Busy = false
 	return ok and done or false
 end
 task.spawn(function()
@@ -3845,15 +3739,15 @@ task.spawn(function()
 			local okc, has = pcall(c[2])
 			if okc then
 				if has then
-					if not ToshiroXzkHub.Reported[name] or tick() - (lastSent[name] or 0) >= 45 then
-						ToshiroXzkHub.Reported[name] = true
+					if not TopiHub.Reported[name] or tick() - (lastSent[name] or 0) >= 45 then
+						TopiHub.Reported[name] = true
 						lastSent[name] = tick()
-						task.spawn(ToshiroXzkHub.Report, name)
+						task.spawn(TopiHub.Report, name)
 					end
-				elseif ToshiroXzkHub.Reported[name] then
-					ToshiroXzkHub.Reported[name] = nil
+				elseif TopiHub.Reported[name] then
+					TopiHub.Reported[name] = nil
 					lastSent[name] = nil
-					task.spawn(ToshiroXzkHub.Remove, name)
+					task.spawn(TopiHub.Remove, name)
 				end
 			end
 		end
@@ -3864,7 +3758,7 @@ function KataHopStep()
 	if not Settings["Hop Find Katakuri"] or CheckNameBoss("Cake Prince") then
 		return
 	end
-	ToshiroXzkHub.Hop("Cake Prince", function()
+	TopiHub.Hop("Cake Prince", function()
 		return not Settings["Hop Find Katakuri"] or (CheckNameBoss("Cake Prince") and true or false)
 	end)
 end
@@ -3895,7 +3789,7 @@ function EliteHopStep()
 	local function stop()
 		return not Settings["Hop Server Elite Hunter"] or (BF_EliteBlocked())
 	end
-	if ToshiroXzkHub.Hop("Elite", stop) then
+	if TopiHub.Hop("Elite", stop) then
 		return
 	end
 	HopServer(nil, stop)
@@ -4255,17 +4149,17 @@ end)
 LocalPlayerMain = Main.CreatePage({ Page_Name = "LocalPlayer", Page_Title = "LocalPlayer" })
 SectionLocalPlayerMain = LocalPlayerMain.CreateSection("Local Player")
 local savedLang = Settings["Translate Language"]
-if not ToshiroXzkTranslator.Langs[savedLang] then
+if not TopiTranslator.Langs[savedLang] then
 	savedLang = "Vietnamese"
 end
-ToshiroXzkTranslator.SelectLang(savedLang)
+TopiTranslator.SelectLang(savedLang)
 SectionLocalPlayerMain.CreateDropdown({
 	Title = "Translate Language",
-	List = ToshiroXzkTranslator.LangList,
+	List = TopiTranslator.LangList,
 	Default = savedLang,
 }, function(v)
 	SaveSettings("Translate Language", v)
-	ToshiroXzkTranslator.SelectLang(v)
+	TopiTranslator.SelectLang(v)
 end)
 SectionLocalPlayerMain.CreateToggle(
 	{
@@ -4275,7 +4169,7 @@ SectionLocalPlayerMain.CreateToggle(
 	},
 	function(K)
 		SaveSettings("Auto Translate", K)
-		ToshiroXzkTranslator.SetEnabled(K)
+		TopiTranslator.SetEnabled(K)
 	end
 )
 SectionLocalPlayerMain.CreateButton({ Title = "Stop Tween" }, function()
@@ -8415,32 +8309,8 @@ getgenv().__BF_BringConn = (getgenv().__BF_Track or function(c) return c end)(
 		pcall(__BringPullStep, dt)
 	end)
 )
-__BaconBringState = __BaconBringState or setmetatable({}, { __mode = "k" })
-__BaconLastBring = __BaconLastBring or 0
-function __BaconReleaseState(model, state)
-	__BaconBringState[model] = nil
-	pcall(function()
-		if state.hum and state.hum.Parent then
-			state.hum.WalkSpeed = state.walkSpeed or state.hum.WalkSpeed
-		end
-		if state.collision then
-			for part, saved in pairs(state.collision) do
-				pcall(function()
-					if part.Parent then part.CanCollide = saved end
-				end)
-			end
-		end
-	end)
-end
-function BringMobRelease()
-	for model, state in pairs(__BaconBringState) do
-		__BaconReleaseState(model, state)
-	end
-end
-getgenv().__BaconBringRelease = BringMobRelease
 function BringMob(Q)
 	if not Settings["Bring Mob"] or not Q or not Q.Parent then
-		BringMobRelease()
 		return
 	end
 	local root = Q:FindFirstChild("HumanoidRootPart")
@@ -8465,79 +8335,54 @@ function BringMob(Q)
 		if cyborgTransformed then
 			pcall(function() l = getcenter(Q.Name) end)
 		end
-		if Settings["Jitter Farm"] ~= false then
-			pcall(function()
-				local pr = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
-				if pr then
-					local look = pr.CFrame.LookVector * Vector3.new(1, 0, 1)
-					if look.Magnitude > 0.01 then
-						l = CFrame.new(l.Position + look.Unit * 5) * (l - l.Position)
-					end
-				end
-			end)
-		end
 		DeleteIgnoredMob()
 	end
 	local playerRoot = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
 	if not playerRoot or (playerRoot.Position - root.Position).Magnitude > 300 then
-		BringMobRelease()
 		return
 	end
-	if tick() - __BaconLastBring < 0.1 then
-		return
+	local buddhaFarm = BuddhaFarmOn() or TRexAuraOn()
+	local maxCount = buddhaFarm and math.huge or math.max(2, tonumber(Settings["Bring Mob Count"]) or 6)
+	local targets = {}
+	if not Q:FindFirstChild("Ignored") and not __BringBlock[Q] then
+		table.insert(targets, Q)
 	end
-	__BaconLastBring = tick()
-	local targetRoot = root
-	local limit = math.max(2, tonumber(Settings["Bring Mob Count"]) or 6)
-	local range = 200
-	local spacing = 2.5
-	local ownershipCheck = Settings["Ownership Check"] ~= false
-	local brought, seen = 0, {}
+	local cands = {}
 	for _, mob in ipairs(workspace.Enemies:GetChildren()) do
-		if brought >= limit then
-			break
-		end
-		if mob.Name == Q.Name and mob ~= Q and not mob:GetAttribute("Boss") and not mob:GetAttribute("IsBoss")
-			and not mob:FindFirstChild("Ignored") and not __BringBlock[mob] and IsMobAlive(mob) then
-			local mobRoot = mob:FindFirstChild("HumanoidRootPart") or mob.PrimaryPart
-			local mobHum = mob:FindFirstChildOfClass("Humanoid")
-			if mobRoot and mobHum and mobHum.Health > 0
-				and (mobRoot.Position - targetRoot.Position).Magnitude <= range
-				and (not ownershipCheck or not isnetworkowner or isnetworkowner(mobRoot)) then
-				seen[mob] = true
-				brought += 1
-				local state = __BaconBringState[mob]
-				if not state then
-					state = { hum = mobHum, walkSpeed = mobHum.WalkSpeed, collision = {} }
-					__BaconBringState[mob] = state
-					pcall(function()
-						if mobHum:FindFirstChild("Animator") then
-							mobHum.Animator:Destroy()
-						end
-					end)
-				end
-				pcall(function()
-					for _, part in ipairs(mob:GetDescendants()) do
-						if (part:IsA("BasePart") or part:IsA("MeshPart")) and part.CanCollide and not part.Name:find("Leg") then
-							if state.collision[part] == nil then
-								state.collision[part] = part.CanCollide
-							end
-							part.CanCollide = false
-						end
-					end
-					mobHum.WalkSpeed = 0
-					local angle = math.random() * math.pi * 2
-					local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * spacing
-					mobRoot.CFrame = CFrame.new(targetRoot.Position + offset) * mobRoot.CFrame.Rotation
-					mobRoot.AssemblyLinearVelocity = Vector3.zero
-					mobRoot.AssemblyAngularVelocity = Vector3.zero
-				end)
+		if mob ~= Q and mob.Name == Q.Name and mob.Name ~= "PropHitboxPlaceholder" and mob.Name ~= "Blank Buddy"
+			and not __BringBlock[mob] and not mob:FindFirstChild("Ignored") and IsMobAlive(mob) then
+			local mobRoot = mob:FindFirstChild("HumanoidRootPart")
+			if mobRoot then
+				local dist = (mobRoot.Position - l.Position).Magnitude
+				cands[#cands + 1] = { mob = mob, dist = dist }
 			end
 		end
 	end
-	for model, state in pairs(__BaconBringState) do
-		if not seen[model] then
-			__BaconReleaseState(model, state)
+	table.sort(cands, function(a, b) return a.dist < b.dist end)
+	for _, c in ipairs(cands) do
+		if #targets >= maxCount then break end
+		table.insert(targets, c.mob)
+	end
+	if #targets == 0 or (playerRoot.Position - root.Position).Magnitude > 300 then
+		return
+	end
+	for _, mob in ipairs(targets) do
+		if mob.Parent and not __BringBlock[mob] and IsMobAlive(mob) then
+			local mobRoot = mob:FindFirstChild("HumanoidRootPart")
+			if mobRoot then
+				sizepart(mob)
+				local canControl = true
+				pcall(function() canControl = isnetworkowner2(mobRoot) end)
+				if canControl then
+					local entry = __BringPull[mob]
+					if entry then
+						entry.pos, entry.t = l.Position, tick()
+					else
+						__BringPull[mob] = { pos = l.Position, t = tick() }
+					end
+					__FreezeMobLocally(mob)
+				end
+			end
 		end
 	end
 end
@@ -9076,24 +8921,6 @@ SettingFarmMainSection.CreateToggle(
 	end
 )
 SettingFarmMainSection.CreateSlider(
-	{
-		Title = "Distance Farm Aura",
-		Min = 0,
-		Max = 1000,
-		Default = Settings["Distance Farm Aura"] or 300,
-		Precise = true,
-	},
-	function(o)
-		SaveSettings("Distance Farm Aura", o)
-	end
-)
-SettingFarmMainSection.CreateToggle(
-	{ Title = "Ignore Attack Katakuri", Desc = nil, Default = Settings["Ignore Attack Katakuri"] or false },
-	function(o)
-		SaveSettings("Ignore Attack Katakuri", o)
-	end
-)
-SettingFarmMainSection.CreateSlider(
 	{ Title = "Bring Mob Count", Min = 2, Max = 10, Default = Settings["Bring Mob Count"] or 6, Precise = true },
 	function(I)
 		SaveSettings("Bring Mob Count", I)
@@ -9103,18 +8930,6 @@ SettingFarmMainSection.CreateToggle(
 	{ Title = "Bring Mob", Desc = nil, Default = Settings["Bring Mob"] or true },
 	function(I)
 		SaveSettings("Bring Mob", I)
-	end
-)
-SettingFarmMainSection.CreateToggle(
-	{ Title = "Jitter Farm", Desc = "Giật giật trên đầu quái và kéo quái về phía trước liên tục", Default = Settings["Jitter Farm"] ~= false },
-	function(I)
-		SaveSettings("Jitter Farm", I)
-	end
-)
-SettingFarmMainSection.CreateSlider(
-	{ Title = "Jitter Strength", Min = 1, Max = 6, Default = Settings["Jitter Strength"] or 2, Precise = true },
-	function(I)
-		SaveSettings("Jitter Strength", I)
 	end
 )
 SettingFarmMainSection.CreateToggle(
@@ -9505,6 +9320,30 @@ SettingAutoFarmSection.CreateDropdown(
 		getgenv().__LvlQuestLast = nil
 	end
 )
+SettingAutoFarmSection.CreateSlider(
+	{
+		Title = "Distance Farm Aura",
+		Min = 0,
+		Max = 1000,
+		Default = Settings["Distance Farm Aura"] or 300,
+		Precise = true,
+	},
+	function(o)
+		SaveSettings("Distance Farm Aura", o)
+	end
+)
+SettingAutoFarmSection.CreateToggle(
+	{ Title = "Ignore Attack Katakuri", Desc = nil, Default = Settings["Ignore Attack Katakuri"] or false },
+	function(o)
+		SaveSettings("Ignore Attack Katakuri", o)
+	end
+)
+SettingAutoFarmSection.CreateToggle(
+	{ Title = "Hop Find Katakuri", Desc = nil, Default = Settings["Hop Find Katakuri"] or false },
+	function(o)
+		SaveSettings("Hop Find Katakuri", o)
+	end
+)
 SettingAutoFarmSection.CreateToggle(
 	{
 		Title = "Auto Quest [Katakuri/Bone/Tyrant]",
@@ -9522,82 +9361,36 @@ local o = SettingAutoFarmSection.CreateToggle(
 		getgenv().__LvlQuestLast = nil
 	end
 )
-do
-	local StartFarmObj = o
-	pcall(function()
-		local UIS = game:GetService("UserInputService")
-		local parent = (gethui and gethui()) or game:GetService("CoreGui")
-		local old = parent:FindFirstChild("RedzFarmSwitch")
-		if old then
-			old:Destroy()
+getgenv().BuddhaFarmToggle = SettingAutoFarmSection.CreateToggle(
+	{ Title = "Use Buddha with farming", Desc = nil, Default = Settings["Use Buddha with farming"] or false },
+	function(V)
+		SaveSettings("Use Buddha with farming", V)
+		if not V then
+			return
 		end
-		local gui = Instance.new("ScreenGui")
-		gui.Name = "RedzFarmSwitch"
-		gui.ResetOnSpawn = false
-		gui.IgnoreGuiInset = true
-		gui.DisplayOrder = 998
-		gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-		pcall(function()
-			if syn and syn.protect_gui then
-				syn.protect_gui(gui)
-			end
-		end)
-		gui.Parent = parent
-		local btn = Instance.new("TextButton")
-		btn.Name = "Switch"
-		btn.Size = UDim2.fromOffset(64, 46)
-		btn.Position = UDim2.new(0, 16, 0.62, 0)
-		btn.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
-		btn.BackgroundTransparency = 0.1
-		btn.AutoButtonColor = false
-		btn.Font = Enum.Font.GothamBold
-		btn.TextSize = 16
-		btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		btn.Text = "OFF"
-		btn.Parent = gui
-		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
-		local stroke = Instance.new("UIStroke", btn)
-		stroke.Thickness = 1.5
-		stroke.Color = Color3.fromRGB(90, 90, 96)
-		local dragging, dragStart, startPos, moved = false, nil, nil, false
-		btn.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging, moved = true, false
-				dragStart, startPos = input.Position, btn.Position
-			end
-		end)
-		UIS.InputChanged:Connect(function(input)
-			if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-				local d = input.Position - dragStart
-				if d.Magnitude > 6 then
-					moved = true
-				end
-				if moved then
-					btn.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-				end
-			end
-		end)
-		UIS.InputEnded:Connect(function(input)
-			if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-				dragging = false
-				if not moved then
-					local on = Settings["Start Farm"] == true
-					pcall(function()
-						StartFarmObj.SetStage(not on)
-					end)
-				end
-			end
-		end)
 		task.spawn(function()
-			while gui.Parent do
-				local on = Settings["Start Farm"] == true
-				btn.Text = on and "ON" or "OFF"
-				stroke.Color = on and Color3.fromRGB(60, 220, 110) or Color3.fromRGB(90, 90, 96)
-				task.wait(0.25)
+			local p = game:GetService("Players").LocalPlayer
+			local t0 = tick()
+			while tick() - t0 < 10 and not (p.Character and p:FindFirstChild("Backpack")) do
+				task.wait(0.2)
+			end
+			task.wait(1)
+			local fruit = getgenv().BuddhaCurrentFruit()
+			if fruit ~= "Buddha-Buddha" then
+				A.CreateNoti({
+					Title = "Banana Cat Hub",
+					Desc = fruit and ("Player is using fruit " .. fruit .. ", not Buddha")
+						or "Player has no fruit equipped, not Buddha",
+					ShowTime = 5,
+				})
+				SaveSettings("Use Buddha with farming", false)
+				pcall(function()
+					getgenv().BuddhaFarmToggle.SetStage(false)
+				end)
 			end
 		end)
-	end)
-end
+	end
+)
 MasteryFarmSection = FarmMain.CreateSection("Mastery Farm")
 MasteryFarmSection.CreateDropdown(
 	{
@@ -9622,7 +9415,7 @@ MasteryFarmSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Mastery", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -9644,7 +9437,7 @@ FarmingMaterialSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Material", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -10527,7 +10320,7 @@ function FarmMethod()
 					wait(0.4)
 				end
 			else
-				-- [ToshiroXzk] Het mob: bay toi spawn point (dung Y cua spawn) -> doi 0.4s -> teleport len Y+30
+				-- [Topi] Het mob: bay toi spawn point (dung Y cua spawn) -> doi 0.4s -> teleport len Y+30
 				-- -> bay toi spawn point ke tiep -> lap lai toi khi co mob.
 				local root = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
 				if not root then
@@ -10787,7 +10580,7 @@ BossSoulReaperSection.CreateToggle(
 	{ Title = "Summon Soul Reaper", Desc = nil, Default = Settings["Summon Soul Reaper"] or false },
 	function(f)
 		if f and not Settings["Attack Soul Reaper"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Soul Reaper", f)
 	end
@@ -10803,7 +10596,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Summon Dough King", Desc = nil, Default = Settings["Summon Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		if f then
 			spawn(function()
@@ -10821,7 +10614,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Hop Find Dough King", Desc = nil, Default = Settings["Hop Find Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Dough King", f)
 	end
@@ -10837,7 +10630,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Summon Darkbeard", Desc = nil, Default = Settings["Summon Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Darkbeard", f)
 	end
@@ -10846,7 +10639,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Hop Find Darkbeard", Desc = nil, Default = Settings["Hop Find Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Darkbeard", f)
 	end
@@ -18393,7 +18186,7 @@ BerrySection.CreateToggle(
 								end
 							end
 						else
-							A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Waiting Berry spawn", ShowTime = 5 })
+							A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Waiting Berry spawn", ShowTime = 5 })
 							if Settings["Hop Find Berry"] then
 								HopServer()
 							end
@@ -18725,7 +18518,7 @@ function ObservationV2()
 					equiptool(NameWeapon(Settings["Select Weapon"]))
 				until not IsMobAlive(y) or not Settings["Auto UP Observation V2"]
 			else
-				A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
+				A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
 				wait(5)
 			end
 		elseif t:DistanceFromCharacter(Vector3.new(-12441.5908203125, 331.4884948730469, -7676.197265625)) < 10 then
@@ -18760,7 +18553,7 @@ function ObservationV2()
 								0
 							)
 						else
-							A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Wating Fruit", ShowTime = 5 })
+							A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Wating Fruit", ShowTime = 5 })
 							wait(3)
 						end
 					end
@@ -18832,7 +18625,7 @@ FarmObservationSection.CreateToggle(
 	},
 	function(y)
 		if y and not Settings["Farm Observation"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
 		end
 		SaveSettings("Farm Observation [ Hop Server ]", y)
 	end
@@ -19062,7 +18855,7 @@ AutoKillBossSection.CreateToggle(
 	{ Title = "Kill All Boss", Desc = nil, Default = Settings["Kill All Boss"] or false },
 	function(y)
 		if y and not Settings["Kill Boss"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
 		end
 		SaveSettings("Kill All Boss", y)
 	end
@@ -19451,7 +19244,7 @@ RaidsSection.CreateToggle(
 	{ Title = "Kill Aura Raid", Desc = "Island 4-5: kill any mob within 300 studs while farming (needs Auto Raid / Auto Multi Raid)", Default = Settings["Kill Aura Raid"] or false },
 	function(b)
 		if b and not (Settings["Auto Raid"] or Settings["Auto Multi Raid"]) then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
 		end
 		SaveSettings("Kill Aura Raid", b)
 		if b and not getgenv().__KillAuraRaidRunning then
@@ -19480,7 +19273,7 @@ RaidsSection.CreateToggle(
 	{ Title = "Hop Sever Raid", Desc = nil, Default = Settings["Hop Sever Raid"] or false },
 	function(b)
 		if b and not Settings["Auto Raid"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Sever Raid", b)
 	end
@@ -21059,7 +20852,7 @@ function WarnOnce(b, l)
 	end
 	getgenv().__BFWarned[b] = tick()
 	pcall(function()
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = l, ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = l, ShowTime = 5 })
 	end)
 end
 SeaBeastStates = SeaBeastStates or setmetatable({}, { __mode = "k" })
@@ -21654,7 +21447,7 @@ ToggleFindMirage = FarmingSeaEventSection.CreateToggle(
 							getgenv().TweenBoat:Pause()
 							getgenv().TweenBoat:Cancel()
 						end
-						A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Mirage Island Spawned", ShowTime = 5 })
+						A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Mirage Island Spawned", ShowTime = 5 })
 						ToggleFindMirage:SetStage(false)
 						wait(5)
 					end
@@ -22129,7 +21922,7 @@ function AutoFindLeviathan()
 			getgenv().TweenBoatBack:Pause()
 			getgenv().TweenBoatBack:Cancel()
 		end
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
 		if getgenv().RespawnLeviathan and Settings["Webhook Find Leviathan"] then
 			getgenv().RespawnLeviathan = false
 			WebhookFindLeviathan()
@@ -22383,7 +22176,7 @@ LeviathanEventSection.CreateToggle(
 	},
 	function(s)
 		if s and not Settings["Auto Attack Leviathan"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
 		end
 		SaveSettings("Attack Multi Segments Leviathan", s)
 	end
@@ -22763,7 +22556,7 @@ function ShootHeartLeviathan()
 				toTarget(b.Harpoon.Seat.CFrame)
 			end
 		else
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -23335,11 +23128,11 @@ end
 local b = { "V2InProgress", "V3InProgress", "V2TurnInReady", "V3TurnInReady" }
 function AutoUpgradeRaceDraco()
 	if game.Players.LocalPlayer.Data.Race.Value ~= "Draco" then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Change Race Draco plz", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Change Race Draco plz", ShowTime = 5 })
 		wait(5)
 		return
 	elseif DetectItemPlr("Primordial Reign") then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Done V3 Draco", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done V3 Draco", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -23599,7 +23392,7 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle(
 							end
 						else
 							if getgenv().DoneTrialDraco then
-								A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Done Trial", ShowTime = 5 })
+								A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Trial", ShowTime = 5 })
 								getgenv().DoneTrialDraco = false
 								ToggleAutoTrialDraco:SetStage(false)
 								return
@@ -24625,7 +24418,7 @@ end
 function UpgradeRaceV2AndV3()
 	local m = CheckRace()
 	if m == " V3" then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Done V3", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done V3", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -24635,7 +24428,7 @@ function UpgradeRaceV2AndV3()
 	end
 	if m == " V1" then
 		if t.Data.Beli.Value < 500000 then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Beli >= 500k", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Beli >= 500k", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -24717,7 +24510,7 @@ function UpgradeRaceV2AndV3()
 			game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Wenlocktoad", "3")
 			return
 		elseif l == -1 then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Beli >= 2m", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Beli >= 2m", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -24745,7 +24538,7 @@ function UpgradeRaceV2AndV3()
 					end
 				end
 			else
-				A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+				A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 				wait(5)
 			end
 		elseif l == "Mink V2" then
@@ -24886,7 +24679,7 @@ ToggleAutoGetFullyCyborg = RaceNormalSection.CreateToggle(
 	function(l)
 		SaveSettings("Auto Get Fully Cyborg", l)
 		if l and not Settings["Auto Get Cyborg"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
 		end
 	end
 )
@@ -24902,7 +24695,7 @@ RaceNormalSection.CreateToggle(
 )
 function GetCyborg()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("CyborgTrainer", "Check") == 2 then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -25058,7 +24851,7 @@ function GetRaceGhoul()
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "BuyCheck", 4, true) == 2
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "Change", 4, true) == 1
 	then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -25168,7 +24961,7 @@ function GetRaceGhoul()
 			if Settings["Hop Server Get Ghoul"] then
 				SpecialHop("Cursed Captain")
 			end
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Wating Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Wating Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -25335,7 +25128,7 @@ function CollectBlueGear()
 end
 function PullLeverV4()
 	if not CheckItemInventory("Valkyrie Helm") or not CheckItemInventory("Mirror Fractal") then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -25403,7 +25196,7 @@ function PullLeverV4()
 				fireproximityprompt(l.Lever.Prompt.ProximityPrompt, 1)
 			end
 		else
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Done Pull Lever", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Pull Lever", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -26253,7 +26046,7 @@ function DetectQuestRainBowHaki(R)
 end
 function GetRainBowHaki()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("HornedMan") == 1 then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -26282,7 +26075,7 @@ function GetRainBowHaki()
 				UsedualFlock()
 			until not IsMobAlive(g) or not Settings["Auto Get Rainbow Haki"]
 		else
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -26352,7 +26145,7 @@ function GuitarPuzzleProgress()
 			CommF:InvokeServer("gravestoneEvent", 2, true)
 			task.wait(1)
 		else
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Hop Full Moon", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Hop Full Moon", ShowTime = 5 })
 			SpecialHop("FullMoon")
 		end
 	else
@@ -26468,12 +26261,12 @@ function AutoSoulGuitar()
 		game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("soulGuitarBuy", true)
 		== "[You already own this item.]"
 	then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "[You already own this item.]", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "[You already own this item.]", ShowTime = 5 })
 		task.wait(5)
 		return
 	end
 	if t.Data.Fragments.Value < 5000 then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Frag >= 5k", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Frag >= 5k", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -26717,7 +26510,7 @@ function QuestGood4()
 					SpecialHop("Raid Castle")
 				end
 			else
-				A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Waint Raid Castle", ShowTime = 5 })
+				A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Waint Raid Castle", ShowTime = 5 })
 			end
 			wait(5)
 		end
@@ -26815,10 +26608,10 @@ function Questgood5()
 		TweenManager.CancelCurrent()
 	else
 		if Settings["Select Method Hop CDK1"] and Settings["Select Method Hop CDK1"]["Find Cake Queen"] then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
 			HopServer()
 		else
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = 'Wating Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = 'Wating Cake Queen"', ShowTime = 5 })
 		end
 		wait(5)
 	end
@@ -27026,13 +26819,13 @@ function CheckMasterSword(g, R)
 end
 function GetCDK()
 	if not CheckItemInventory("Tushita") or not CheckItemInventory("Yama") then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Get Tushita and Yama", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Get Tushita and Yama", ShowTime = 5 })
 		wait(5)
 		return
 	end
 	if CheckItemInventory("Tushita") and (CheckItemInventory("Yama")) then
 		if not CheckMasterSword("Yama", 350) or not CheckMasterSword("Tushita", 350) then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Mastery >= 350", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Mastery >= 350", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -27279,7 +27072,7 @@ function GetTushita()
 				end
 			end
 		else
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -27675,7 +27468,7 @@ GetItemsSection.CreateToggle(
 )
 function autoCraftSharkAnchor()
 	if CheckItemInventory("Shark Anchor") then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Done Shark Anchor", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Shark Anchor", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -27729,7 +27522,7 @@ GetItemsSection.CreateToggle(
 )
 function AutoYorumini()
 	if CheckItemInventory("Dark Dagger") then
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "u haved Yoru Mini", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "u haved Yoru Mini", ShowTime = 5 })
 		return
 	end
 	local g = CheckNameBoss("rip_indra True Form")
@@ -28124,7 +27917,7 @@ function AutoUpgradeWeapon(R)
 	if m then
 		R = NameMaterials[m]
 		if not R then
-			A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
+			A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -28447,7 +28240,7 @@ function AutoCraftinMagnetVol()
 			wait(2)
 		end
 	else
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
 		ToggleAutoCraftingVolcanicMagnet:SetStage(false)
 	end
 end
@@ -28536,7 +28329,7 @@ function AutoFindPrehistoric()
 			getgenv().TweenBoat:Pause()
 			getgenv().TweenBoat:Cancel()
 		end
-		A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
 		ToggleAutoFindPrehistoricIsland:SetStage(false)
 		wait(5)
 	end
@@ -29793,7 +29586,7 @@ SectionWebhook.CreateToggle(
 	end
 )
 local b = {
-	Username = "ToshiroXzk Hub",
+	Username = "Topi Hub",
 	AvatarURL = "https://images-ext-1.discordapp.net/external/9LSZu__Uvs7I0N8MWag-JmwF2iT-pHCHSe2UdixGEXQ/%3Fsize%3D4096/https/cdn.discordapp.com/avatars/1262364141968949308/a_0c5fb64e2cbb35d029d73b44576c6a60.gif",
 	BannerURL = "https://cdn.discordapp.com/attachments/1017024488665264218/1262729537578471504/banner_server.jpg",
 	Title = "Banana Hub Notification",
@@ -30389,7 +30182,7 @@ spawn(function()
 end)
 a.CreateButton({ Title = "Copy Config" }, function()
 	setclipboard(b((HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName)))))
-	A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Successfully Copy Config", ShowTime = 5 })
+	A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Successfully Copy Config", ShowTime = 5 })
 end)
 a.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
 	if A.Window then
@@ -30637,7 +30430,7 @@ if not getgenv().BananaCatMainLoop then
 						if b then
 							SpecialHop(b)
 						else
-							A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Full Sword Legendary", ShowTime = 5 })
+							A.CreateNoti({ Title = "Banana Cat Hub", Desc = "Full Sword Legendary", ShowTime = 5 })
 						end
 					end
 				end
@@ -30659,7 +30452,7 @@ task.spawn(function()
 	pcall(function()
 		local Lib = A.Library
 		if not Lib or type(Lib.NotifyYesNo) ~= "function" then
-			warn("[RedzFix] UI lib chưa có NotifyYesNo, bỏ qua notify dừng farm")
+			warn("[TopiFix] UI lib chưa có NotifyYesNo, bỏ qua notify dừng farm")
 			return
 		end
 		local FARM_PAGES = {
@@ -30709,7 +30502,7 @@ task.spawn(function()
 			return
 		end
 		Lib:NotifyYesNo({
-			Title = "ToshiroXzk hub",
+			Title = "Topi Hub",
 			Content = "Dừng all farm",
 			YesText = "Có",
 			NoText = "Không",
@@ -30723,7 +30516,7 @@ task.spawn(function()
 					n = n + 1
 					task.spawn(pcall, o.FunctionCreate.SetStage, false)
 				end
-				A.CreateNoti({ Title = "ToshiroXzk Hub", Desc = "Đã tắt " .. n .. " toggle farm", ShowTime = 5 })
+				A.CreateNoti({ Title = "Topi Hub", Desc = "Đã tắt " .. n .. " toggle farm", ShowTime = 5 })
 			end,
 		})
 	end)
