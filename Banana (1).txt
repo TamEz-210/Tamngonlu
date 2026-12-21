@@ -22735,7 +22735,7 @@ FastGun = {
 						return
 					end
 
-					queue_on_teleport("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/v%C4%83n%20b%E1%BA%A3n%20(3).txt\"))()")
+					queue_on_teleport("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua\"))()")
 				end,
 			})
 			local v373 = {
