@@ -1055,13 +1055,14 @@ TutorialButton.MouseLeave:Connect(function()
 end)
 
 GetKeyButton.MouseButton1Click:Connect(function()
-    local GetKeyLink = "https://link4m.org/QJwJI"
+    local GetKeyValue = "thichloanhhao"
+    KeyInput.Text = GetKeyValue
 
     if setclipboard then
-        pcall(setclipboard, GetKeyLink)
+        pcall(setclipboard, GetKeyValue)
     end
 
-    Notify("Day Hub", "Get Key link copied!", 3)
+    Notify("Day Hub", "Key copied and filled in!", 3)
 end)
 
 createSLCloseEffect = function()
