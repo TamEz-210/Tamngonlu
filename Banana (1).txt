@@ -649,121 +649,7 @@ getgenv().ExploitReq = (syn and syn.request)
 	or request
 	or requests
 getgenv().request = getgenv().request or getgenv().ExploitReq
-task.spawn(function()
-	pcall(function()
-		local DISCORD_LINK = "https://discord.gg/XTBcrRA5ae"
-		local AUTO_REMOVE_AFTER = 15
-		local TweenService = game:GetService("TweenService")
-		local parent = (gethui and gethui()) or game:GetService("CoreGui")
-		local old = parent:FindFirstChild("TopiDiscordCard")
-		if old then
-			old:Destroy()
-		end
-		local gui = Instance.new("ScreenGui")
-		gui.Name = "TopiDiscordCard"
-		gui.ResetOnSpawn = false
-		gui.IgnoreGuiInset = true
-		gui.DisplayOrder = 999
-		gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-		pcall(function()
-			if syn and syn.protect_gui then
-				syn.protect_gui(gui)
-			end
-		end)
-		gui.Parent = parent
-		local card = Instance.new("Frame")
-		card.Name = "Card"
-		card.AnchorPoint = Vector2.new(0.5, 0)
-		card.Position = UDim2.new(0.5, 0, 0, -240)
-		card.Size = UDim2.new(0.9, 0, 0, 0)
-		card.AutomaticSize = Enum.AutomaticSize.Y
-		card.BackgroundColor3 = Color3.fromRGB(24, 26, 33)
-		card.BorderSizePixel = 0
-		card.Parent = gui
-		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
-		local stroke = Instance.new("UIStroke", card)
-		stroke.Color = Color3.fromRGB(88, 101, 242)
-		stroke.Thickness = 1.5
-		local limit = Instance.new("UISizeConstraint", card)
-		limit.MaxSize = Vector2.new(340, math.huge)
-		local pad = Instance.new("UIPadding", card)
-		pad.PaddingTop = UDim.new(0, 12)
-		pad.PaddingBottom = UDim.new(0, 12)
-		pad.PaddingLeft = UDim.new(0, 14)
-		pad.PaddingRight = UDim.new(0, 14)
-		local list = Instance.new("UIListLayout", card)
-		list.Padding = UDim.new(0, 8)
-		list.SortOrder = Enum.SortOrder.LayoutOrder
-		local title = Instance.new("TextLabel")
-		title.LayoutOrder = 1
-		title.BackgroundTransparency = 1
-		title.Size = UDim2.new(1, -28, 0, 20)
-		title.Font = Enum.Font.SourceSansBold
-		title.TextSize = 19
-		title.TextXAlignment = Enum.TextXAlignment.Left
-		title.TextColor3 = Color3.fromRGB(255, 255, 255)
-		title.Text = "Hỗ trợ & Cập nhật"
-		title.Parent = card
-		local msg = Instance.new("TextLabel")
-		msg.LayoutOrder = 2
-		msg.BackgroundTransparency = 1
-		msg.Size = UDim2.new(1, 0, 0, 0)
-		msg.AutomaticSize = Enum.AutomaticSize.Y
-		msg.Font = Enum.Font.SourceSans
-		msg.TextSize = 16
-		msg.TextWrapped = true
-		msg.TextXAlignment = Enum.TextXAlignment.Left
-		msg.TextYAlignment = Enum.TextYAlignment.Top
-		msg.TextColor3 = Color3.fromRGB(200, 204, 214)
-		msg.Text = "Script lỗi hoặc cần cập nhật? Vào server Discord.\n"
-			.. "Đây là Server của TopiHub."
-		msg.Parent = card
-		local btn = Instance.new("TextButton")
-		btn.LayoutOrder = 3
-		btn.Size = UDim2.new(1, 0, 0, 38)
-		btn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
-		btn.AutoButtonColor = true
-		btn.Font = Enum.Font.SourceSansBold
-		btn.TextSize = 17
-		btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		btn.Text = "Join server"
-		btn.Parent = card
-		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
-		local close = Instance.new("TextButton")
-		close.Name = "Close"
-		close.AnchorPoint = Vector2.new(1, 0)
-		close.Position = UDim2.new(1, -8, 0, 8)
-		close.Size = UDim2.new(0, 28, 0, 28)
-		close.BackgroundTransparency = 1
-		close.Font = Enum.Font.GothamBold
-		close.TextSize = 16
-		close.TextColor3 = Color3.fromRGB(160, 164, 176)
-		close.Text = "X"
-		close.ZIndex = 5
-		close.Parent = card
-		local function removeUI()
-			if gui and gui.Parent then
-				gui:Destroy()
-			end
-		end
-		btn.MouseButton1Click:Connect(function()
-			local copy = setclipboard or toclipboard or (Clipboard and Clipboard.set)
-			local ok = copy and pcall(copy, DISCORD_LINK)
-			if ok then
-				removeUI()
-			else
-				btn.Text = DISCORD_LINK
-			end
-		end)
-		close.MouseButton1Click:Connect(removeUI)
-		task.delay(AUTO_REMOVE_AFTER, removeUI)
-		TweenService:Create(
-			card,
-			TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{ Position = UDim2.new(0.5, 0, 0, 60) }
-		):Play()
-	end)
-end)
+-- Discord popup removed by request.
 getgenv().CheckPlaceId = game.PlaceId == 100117331123089 and 100117331123089 or 7449423635
 getgenv().CheckPlaceId2 = game.PlaceId == 4442272183 and 4442272183 or 79091703265657
 getgenv().CheckPlaceId3 = game.PlaceId == 2753915549 and 2753915549 or 85211729168715
@@ -837,13 +723,7 @@ function BF_LoadUILibrary()
 		end
 	end
 	getgenv().LoadScript = nil
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", {
-			Title = "Topi Hub",
-			Text = "Khong tai duoc UI (" .. tostring(lastErr):sub(1, 60) .. "). Hay execute lai.",
-			Duration = 10,
-		})
-	end)
+-- UI load-failure popup removed by request.
 	error("[TopiFix] Khong tai duoc UI library: " .. tostring(lastErr), 0)
 end
 local A = (function()
