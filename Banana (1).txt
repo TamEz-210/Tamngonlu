@@ -18,13 +18,22 @@
       - Hook key tự gỡ sau khi script chạy xong (hook namecall làm chậm
         mọi lệnh gọi phương thức trong game)
 
+    v1.1 -> v1.2:
+      - Đổi màu UI: theme cyan/purple/red/green/gold/pink, tự nhận diện
+        đúng GUI của hub rồi mới sơn (không đụng UI khác trong game)
+      - Key riêng: chạy lên hỏi key, nhập đúng CONFIG.KEY mới load hub
+        (đặt CONFIG.KEY = "" là bỏ hỏi key)
+
     CÁCH DÙNG: executor -> New Script -> dán file này -> Execute
     ------------------------------------------------------------
 ]]
 
 local CONFIG = {
     NAME          = "Day hub",  -- tên hiển thị (đổi ở đây)
-    BYPASS_KEY    = true,       -- chặn key-check
+    KEY           = "thichloanhhao", -- key phải nhập mới chạy ("" = không hỏi key)
+    THEME         = "purple",   -- màu UI: purple / cyan / red / green / gold / pink
+    RECOLOR_UI    = true,       -- đổi màu giao diện hub
+    BYPASS_KEY    = true,       -- chặn key-check của hub gốc
     RENAME_UI     = true,       -- đổi tên trên giao diện
     HOT_PERIOD    = 15,         -- giây đầu quét dày (lúc UI đang dựng)
     FALLBACK_SCAN = 3,          -- giây/lần sau khi UI đã ổn định
@@ -41,7 +50,11 @@ end
 -- 1) KEY BYPASS
 --==================================================================
 
-local KEY_OK = '{"success":true,"message":"Valid key","info":{"username":"Day","subscription":"Lifetime","plan":"lifetime","expiry":9999999999,"createdate":0,"ip":"127.0.0.1","hwid":"day"},"data":{"expires":"never","plan":"lifetime","expiry":9999999999},"token":"day"}'
+local KEY_NAME = (type(CONFIG.KEY) == "string" and CONFIG.KEY ~= "" and CONFIG.KEY) or "day"
+
+local KEY_OK = '{"success":true,"message":"Valid key","info":{"username":"' .. KEY_NAME ..
+    '","subscription":"Lifetime","plan":"lifetime","expiry":9999999999,"createdate":0,"ip":"127.0.0.1","hwid":"' .. KEY_NAME ..
+    '"},"data":{"expires":"never","plan":"lifetime","expiry":9999999999},"token":"' .. KEY_NAME .. '"}'
 
 local KEY_HINTS = {
     "keyauth", "pandadevelopment", "luarmor", "keysystem", "key-system",
@@ -221,7 +234,159 @@ local function runScript()
 end
 
 --==================================================================
--- 3) ĐỔI TÊN HIỂN THỊ
+-- 3) MÀU UI (theme)
+--==================================================================
+
+local THEMES = {
+    cyan   = { Accent = Color3.fromRGB( 34, 211, 238), Bg = Color3.fromRGB( 10, 14, 20), Bg2 = Color3.fromRGB( 26, 35, 48), Text = Color3.fromRGB(236, 246, 252) },
+    purple = { Accent = Color3.fromRGB(168,  85, 247), Bg = Color3.fromRGB( 14, 10, 22), Bg2 = Color3.fromRGB( 34, 24, 50), Text = Color3.fromRGB(245, 238, 255) },
+    red    = { Accent = Color3.fromRGB(239,  68,  68), Bg = Color3.fromRGB( 18,  8, 10), Bg2 = Color3.fromRGB( 44, 18, 22), Text = Color3.fromRGB(255, 240, 240) },
+    green  = { Accent = Color3.fromRGB( 34, 197,  94), Bg = Color3.fromRGB(  8, 16, 12), Bg2 = Color3.fromRGB( 20, 40, 30), Text = Color3.fromRGB(235, 255, 242) },
+    gold   = { Accent = Color3.fromRGB(245, 190,  40), Bg = Color3.fromRGB( 18, 14,  6), Bg2 = Color3.fromRGB( 44, 34, 12), Text = Color3.fromRGB(255, 250, 235) },
+    pink   = { Accent = Color3.fromRGB(236,  72, 153), Bg = Color3.fromRGB( 18,  8, 16), Bg2 = Color3.fromRGB( 46, 20, 38), Text = Color3.fromRGB(255, 238, 248) },
+}
+
+local THEME = (type(CONFIG.THEME) == "table" and CONFIG.THEME) or THEMES[CONFIG.THEME] or THEMES.cyan
+local ACC_H, ACC_S = Color3.toHSV(THEME.Accent)
+
+local function nearColor(a, b)
+    return math.abs(a.R - b.R) < 0.004 and math.abs(a.G - b.G) < 0.004 and math.abs(a.B - b.B) < 0.004
+end
+
+-- giữ độ sáng gốc, chỉ đổi hue + độ bão hoà theo theme
+local function accentAt(v)
+    return Color3.fromHSV(ACC_H, ACC_S, math.clamp(v, 0.4, 1))
+end
+
+local function mapBg(c)
+    local _, s, v = Color3.toHSV(c)
+    if v <= 0.36 then
+        return THEME.Bg:Lerp(THEME.Bg2, math.clamp(v / 0.36, 0, 1))
+    end
+    if s >= 0.35 then
+        return accentAt(v)
+    end
+    return nil
+end
+
+local function mapText(c)
+    local _, s, v = Color3.toHSV(c)
+    if s >= 0.3 then return accentAt(v) end
+    if v >= 0.65 then return THEME.Text:Lerp(Color3.new(1, 1, 1), (v - 0.65) * 0.6) end
+    return nil
+end
+
+local function applyColor(obj, prop, value)
+    if value == nil then return false end
+    local ok, cur = pcall(function() return obj[prop] end)
+    if not ok or typeof(cur) ~= "Color3" then return false end
+    if nearColor(cur, value) then return false end
+    ok = pcall(function() obj[prop] = value end)
+    return ok
+end
+
+local colorDone = setmetatable({}, { __mode = "k" })
+
+local function recolorOne(inst)
+    if colorDone[inst] then return false end
+    local cls = inst.ClassName
+    local changed = false
+
+    if cls == "TextLabel" or cls == "TextButton" or cls == "TextBox" then
+        changed = applyColor(inst, "TextColor3", mapText(inst.TextColor3)) or changed
+        changed = applyColor(inst, "TextStrokeColor3", mapText(inst.TextStrokeColor3)) or changed
+        if cls == "TextBox" then
+            changed = applyColor(inst, "PlaceholderColor3", mapText(inst.PlaceholderColor3)) or changed
+        end
+        changed = applyColor(inst, "BackgroundColor3", mapBg(inst.BackgroundColor3)) or changed
+    elseif cls == "Frame" or cls == "ScrollingFrame" or cls == "ImageLabel" or cls == "ImageButton" or cls == "ViewportFrame" then
+        changed = applyColor(inst, "BackgroundColor3", mapBg(inst.BackgroundColor3)) or changed
+    elseif cls == "UIStroke" then
+        changed = applyColor(inst, "Color", mapText(inst.Color)) or changed
+    end
+
+    colorDone[inst] = true
+    return changed
+end
+
+local hubRoots = setmetatable({}, { __mode = "k" })
+local GUI_NAME_HINTS = { "hub", "maru", "kaitun", "realkid" }
+
+local function isHubName(inst)
+    local name = inst.Name
+    if type(name) ~= "string" then return false end
+    local low = string.lower(name)
+    for i = 1, #GUI_NAME_HINTS do
+        if string.find(low, GUI_NAME_HINTS[i], 1, true) then return true end
+    end
+    return false
+end
+
+-- leo lên tới gốc GUI: ưu tiên ScreenGui ngoài cùng (chỉ sơn đúng GUI của hub)
+local function rootOf(inst)
+    local node = inst
+    local lastGui
+
+    while node do
+        local cls = node.ClassName
+        if cls == "ScreenGui" or cls == "BillboardGui" or cls == "SurfaceGui" then
+            lastGui = node
+        end
+
+        local parent = node.Parent
+        if not parent then break end
+        local pc = parent.ClassName
+        if pc == "CoreGui" or pc == "PlayerGui" or pc == "Players" or pc == "Workspace" then
+            break
+        end
+        node = parent
+    end
+
+    if lastGui then return lastGui end
+    return node
+end
+
+local recolorTree
+
+local function registerHubRoot(root)
+    if not root or hubRoots[root] then return false end
+    hubRoots[root] = true
+    log("theme: nhận diện UI hub ->", root:GetFullName())
+    task.spawn(function() recolorTree(root) end)
+    return true
+end
+
+function recolorTree(root)
+    if not root then return end
+    local stack = { root }
+    local size = 1
+    local steps = 0
+
+    while size > 0 do
+        local node = stack[size]
+        stack[size] = nil
+        size = size - 1
+
+        if node then
+            recolorOne(node)
+            local kids = node:GetChildren()
+            local klen = #kids
+            for i = 1, klen do
+                size = size + 1
+                stack[size] = kids[i]
+            end
+        end
+
+        steps = steps + 1
+        if steps >= 400 then
+            steps = 0
+            task.wait()
+        end
+    end
+end
+
+--==================================================================
+-- 4) ĐỔI TÊN HIỂN THỊ
 --==================================================================
 
 local OLD_LABELS = {
@@ -274,7 +439,7 @@ local TEXT_CLASSES = {
     TextBox = true,
 }
 
-local function fixInstance(inst)
+local function fixInstance(inst, root)
     local class = inst.ClassName
     if not TEXT_CLASSES[class] then return 0 end
 
@@ -295,6 +460,9 @@ local function fixInstance(inst)
         end
     end
 
+    -- chữ của hub đã đổi được => gốc GUI chứa nó chính là UI của hub
+    if n > 0 then registerHubRoot(rootOf(inst)) end
+
     return n
 end
 
@@ -313,7 +481,7 @@ local function scan(root, budget)
         size = size - 1
 
         if node then
-            changed = changed + fixInstance(node)
+            changed = changed + fixInstance(node, root)
 
             local kids = node:GetChildren()
             local klen = #kids
@@ -352,7 +520,15 @@ local function drain()
             -- chỉ xử lý chính nó: mỗi con của nó cũng có sự kiện riêng,
             -- quét cả cây con ở đây là lặp lại O(n^2) khi hub dựng UI hàng loạt
             if inst and inst.Parent ~= nil then
-                fixInstance(inst)
+                local root = rootOf(inst)
+                fixInstance(inst, root)
+                if CONFIG.RECOLOR_UI then
+                    if root and hubRoots[root] then
+                        recolorOne(inst)
+                    elseif inst.ClassName == "ScreenGui" and isHubName(inst) then
+                        registerHubRoot(inst)
+                    end
+                end
             end
 
             count = count + 1
@@ -383,6 +559,10 @@ local connections = {}
 local function watch(root, budget)
     if not root or watched[root] then return end
     watched[root] = true
+
+    if CONFIG.RECOLOR_UI and root.ClassName == "ScreenGui" and isHubName(root) then
+        registerHubRoot(root)
+    end
 
     scan(root, budget)
 
@@ -464,23 +644,161 @@ if CONFIG.RENAME_UI then
 end
 
 --==================================================================
--- 4) CHẠY
+-- 5) KEY + CHẠY
 --==================================================================
 
-getgenv().DayHub = {
-    Name = CONFIG.NAME,
-    Config = CONFIG,
-    Reload = function()
-        return runScript()
-    end,
-    Unhook = uninstallKeyBypass,
-}
+local function boot()
+    getgenv().DayHub = {
+        Name = CONFIG.NAME,
+        Config = CONFIG,
+        Reload = function()
+            return runScript()
+        end,
+        Unhook = uninstallKeyBypass,
+    }
 
-task.wait()
+    task.wait()
 
-local loaded = runScript()
+    local loaded = runScript()
 
--- script đã chạy xong thì key đã qua, gỡ hook để trả lại fps
-if loaded and CONFIG.UNHOOK_AFTER and CONFIG.UNHOOK_AFTER > 0 then
-    task.delay(CONFIG.UNHOOK_AFTER, uninstallKeyBypass)
+    -- script đã chạy xong thì key đã qua, gỡ hook để trả lại fps
+    if loaded and CONFIG.UNHOOK_AFTER and CONFIG.UNHOOK_AFTER > 0 then
+        task.delay(CONFIG.UNHOOK_AFTER, uninstallKeyBypass)
+    end
+end
+
+-- bảng nhập key (dùng luôn màu của theme)
+local function askKey()
+    local container = game:GetService("CoreGui")
+    pcall(function()
+        if type(gethui) == "function" then container = gethui() end
+    end)
+
+    local old = container:FindFirstChild("GateUI")
+    if old then old:Destroy() end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "GateUI"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 5000
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.Parent = container
+
+    local box = Instance.new("Frame")
+    box.AnchorPoint = Vector2.new(0.5, 0.5)
+    box.Position = UDim2.new(0.5, 0, 0.5, 0)
+    box.Size = UDim2.fromOffset(300, 152)
+    box.BackgroundColor3 = THEME.Bg
+    box.BorderSizePixel = 0
+    box.Active = true
+    box.Parent = gui
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = box
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = THEME.Accent
+    stroke.Thickness = 1.5
+    stroke.Transparency = 0.25
+    stroke.Parent = box
+
+    local title = Instance.new("TextLabel")
+    title.BackgroundTransparency = 1
+    title.Position = UDim2.new(0, 14, 0, 12)
+    title.Size = UDim2.new(1, -28, 0, 24)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 18
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.TextColor3 = THEME.Accent
+    title.Text = CONFIG.NAME
+    title.Parent = box
+
+    local input = Instance.new("TextBox")
+    input.Position = UDim2.new(0, 14, 0, 44)
+    input.Size = UDim2.new(1, -28, 0, 34)
+    input.BackgroundColor3 = THEME.Bg2
+    input.BorderSizePixel = 0
+    input.Font = Enum.Font.Gotham
+    input.TextSize = 14
+    input.TextColor3 = THEME.Text
+    input.PlaceholderColor3 = Color3.fromRGB(120, 130, 145)
+    input.PlaceholderText = "Nhập key..."
+    input.Text = ""
+    input.ClearTextOnFocus = false
+    input.Parent = box
+
+    local c2 = Instance.new("UICorner")
+    c2.CornerRadius = UDim.new(0, 8)
+    c2.Parent = input
+
+    local btn = Instance.new("TextButton")
+    btn.Position = UDim2.new(0, 14, 0, 88)
+    btn.Size = UDim2.new(1, -28, 0, 30)
+    btn.BackgroundColor3 = THEME.Accent
+    btn.BorderSizePixel = 0
+    btn.AutoButtonColor = true
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    btn.TextColor3 = THEME.Bg
+    btn.Text = "Kích hoạt"
+    btn.Parent = box
+
+    local c3 = Instance.new("UICorner")
+    c3.CornerRadius = UDim.new(0, 8)
+    c3.Parent = btn
+
+    local status = Instance.new("TextLabel")
+    status.BackgroundTransparency = 1
+    status.Position = UDim2.new(0, 14, 0, 124)
+    status.Size = UDim2.new(1, -28, 0, 18)
+    status.Font = Enum.Font.Gotham
+    status.TextSize = 12
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    status.TextColor3 = Color3.fromRGB(150, 160, 175)
+    status.Text = ""
+    status.Parent = box
+
+    local function activate()
+        local typed = input.Text or ""
+        typed = string.gsub(typed, "^%s+", "")
+        typed = string.gsub(typed, "%s+$", "")
+
+        if typed == "" then
+            status.TextColor3 = Color3.fromRGB(245, 190, 40)
+            status.Text = "Nhập key trước đã."
+            return
+        end
+
+        if typed == CONFIG.KEY then
+            pcall(function() getgenv().DayHubKey = typed end)
+            gui:Destroy()
+            boot()
+        else
+            status.TextColor3 = Color3.fromRGB(239, 68, 68)
+            status.Text = "Sai key."
+        end
+    end
+
+    btn.MouseButton1Click:Connect(activate)
+    input.FocusLost:Connect(function(enterPressed)
+        if enterPressed then activate() end
+    end)
+end
+
+if CONFIG.RENAME_UI then
+    startRename()
+end
+
+local function unlocked()
+    if type(CONFIG.KEY) ~= "string" or CONFIG.KEY == "" then return true end
+    local ok, saved = pcall(function() return getgenv().DayHubKey end)
+    return ok and saved == CONFIG.KEY
+end
+
+if unlocked() then
+    boot()
+else
+    askKey()
 end
