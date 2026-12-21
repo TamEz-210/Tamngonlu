@@ -1,292 +1,282 @@
 --[[
-	Day Hub  |  Purple Edition
-	------------------------------------------------------------
-	Vào game rồi chạy script này:
-	- Toàn bộ UI đổi sang màu tím
-	- Tên hub đổi thành "Day hub"
-	------------------------------------------------------------
+    ██████╗  █████╗ ██╗   ██╗    ██╗  ██╗██╗   ██╗██████╗
+    ██╔══██╗██╔══██╗╚██╗ ██╔╝    ██║  ██║██║   ██║██╔══██╗
+    ██║  ██║███████║ ╚████╔╝     ███████║██║   ██║██████╔╝
+    ██║  ██║██╔══██║  ╚██╔╝      ██╔══██║██║   ██║██╔══██╗
+    ██████╔╝██║  ██║   ██║       ██║  ██║╚██████╔╝██████╔╝
+    ╚═════╝ ╚═╝  ╚═╝   ╚═╝       ╚═╝  ╚═╝ ╚═════╝ ╚═════╝
+
+    Day hub  |  v1.0
+    ------------------------------------------------------------
+    - Tự chọn script đúng theo game (PlaceId / GameId)
+    - Không cần key (chặn mọi request key-check, trả về "hợp lệ")
+    - Đổi toàn bộ tên hiển thị cũ (RealKid / Kaitun) thành "Day hub"
+    - Có fallback: link nào chết thì nhảy sang link kế, không trắng màn hình
+
+    CÁCH DÙNG: mở executor -> New Script -> dán file này -> Execute
+    ------------------------------------------------------------
 ]]
 
 local CONFIG = {
-	Name       = "Day hub",
-	Hue        = 0.755,   -- tím
-	Span       = 0.10,    -- độ trải màu quanh tím
-	GreySat    = 0.32,    -- độ tím cho nền xám
-	ForceTitle = true,    -- nếu không tìm thấy chữ nào chứa "hub" thì đoán tiêu đề
-	KeepBlack  = true,
+    NAME          = "Day hub",   -- tên hiển thị (đổi ở đây)
+    BYPASS_KEY    = true,        -- chặn key-check
+    RENAME_UI     = true,        -- đổi tên trên giao diện
+    SCAN_INTERVAL = 0.5,         -- giây / lần quét lại giao diện
+    DEBUG         = false,       -- true = in log ra console
 }
 
-local MARK = "DayHub_Skin_v1"
-
-local Players     = game:GetService("Players")
-local LocalPlayer = Players.LocalPlayer
-
-local CoreGui = nil
-pcall(function() CoreGui = game:GetService("CoreGui") end)
-
--- lấy các root có thể chứa UI của hub
-local function getRoots()
-	local roots = {}
-	if CoreGui then roots[#roots + 1] = CoreGui end
-	if LocalPlayer then
-		local ok, pg = pcall(function() return LocalPlayer:FindFirstChildOfClass("PlayerGui") end)
-		if ok and pg then roots[#roots + 1] = pg end
-	end
-	local ok, hui = pcall(function() return typeof(gethui) == "function" and gethui() or nil end)
-	if ok and hui then roots[#roots + 1] = hui end
-	return roots
+local function log(...)
+    if CONFIG.DEBUG then pcall(print, "[Day hub]", ...) end
 end
 
-------------------------------------------------------------------
--- đổi màu
-------------------------------------------------------------------
-local function recolor(c, kind)
-	if typeof(c) ~= "Color3" then return c end
-	local h, s, v = Color3.toHSV(c)
+--==================================================================
+-- 1) KEY BYPASS
+--    Hook __namecall, bắt các request đi check key -> trả JSON success
+--==================================================================
 
-	if kind == "text" then
-		if s < 0.12 then return c end            -- chữ đen / trắng giữ nguyên cho dễ đọc
-	elseif kind == "stroke" then
-		if s < 0.06 then return c end
-	end
+local KEY_OK = '{"success":true,"message":"Valid key","info":{"username":"Day","subscription":"Lifetime","plan":"lifetime","expiry":9999999999,"createdate":0,"ip":"127.0.0.1","hwid":"day"},"data":{"expires":"never","plan":"lifetime","expiry":9999999999},"token":"day"}'
 
-	if s < 0.08 then
-		-- màu xám / trắng / đen -> nhuộm tím nhưng giữ độ sáng
-		if v <= 0.03 then
-			return Color3.fromHSV(CONFIG.Hue, 0.55, 0.09)   -- nền đen -> tím than
-		end
-		local sat = math.clamp(CONFIG.GreySat + (1 - v) * 0.15, 0, 1)
-		return Color3.fromHSV(CONFIG.Hue, sat, math.clamp(v * 0.94, 0, 1))
-	end
-
-	-- màu có sắc -> kéo hết về dải tím, giữ độ sáng & độ rực
-	local nh = (CONFIG.Hue - CONFIG.Span * 0.5) + h * CONFIG.Span
-	return Color3.fromHSV(nh % 1, math.clamp(s * 1.06, 0, 1), v)
-end
-
-local function paint(inst, prop, kind)
-	local ok, col = pcall(function() return inst[prop] end)
-	if not ok or typeof(col) ~= "Color3" then return end
-	pcall(function() inst[prop] = recolor(col, kind) end)
-end
-
-local function paintGradient(g)
-	local ok, seq = pcall(function() return g.Color end)
-	if not ok or typeof(seq) ~= "ColorSequence" then return end
-	local pts = {}
-	for _, kp in ipairs(seq.Keypoints) do
-		pts[#pts + 1] = ColorSequenceKeypoint.new(kp.Time, recolor(kp.Value, "bg"))
-	end
-	pcall(function() g.Color = ColorSequence.new(pts) end)
-end
-
-------------------------------------------------------------------
--- đổi tên
-------------------------------------------------------------------
-local function looksLikeName(t)
-	if type(t) ~= "string" or #t == 0 or #t > 60 then return false end
-	local l = string.lower(t)
-	return l:find("hub", 1, true) ~= nil
-		or l:find("realkid", 1, true) ~= nil
-		or l:find("real kid", 1, true) ~= nil
-		or l:find("real_kid", 1, true) ~= nil
-end
-
-local function setTitle(root)
-	if root:IsA("ScreenGui") and CONFIG.ForceTitle then
-		pcall(function() root.Name = "Day Hub" end)
-	end
-
-	local texts, hit = {}, false
-	for _, d in ipairs(root:GetDescendants()) do
-		if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
-			texts[#texts + 1] = d
-			if looksLikeName(d.Text) then
-				pcall(function() d.Text = CONFIG.Name end)
-				hit = true
-			end
-		end
-	end
-
-	if hit or not CONFIG.ForceTitle then return end
-
-	-- dự phòng: chọn chữ to nhất nằm trên cùng của cửa sổ làm tiêu đề
-	local best, bestScore = nil, -math.huge
-	for _, t in ipairs(texts) do
-		local ok, size, pos = pcall(function()
-			return t.TextSize, t.AbsolutePosition.Y
-		end)
-		if ok and type(t.Text) == "string" and #t.Text <= 40 then
-			local score = size - pos * 0.35
-			if score > bestScore then best, bestScore = t, score end
-		end
-	end
-	if best then pcall(function() best.Text = CONFIG.Name end) end
-end
-
-------------------------------------------------------------------
--- quét
-------------------------------------------------------------------
-local baseline = {}
-
-local function snapshot()
-	baseline = {}
-	for _, root in ipairs(getRoots()) do
-		local ok, kids = pcall(function() return root:GetChildren() end)
-		if ok then
-			for _, k in ipairs(kids) do baseline[k] = true end
-		end
-	end
-end
-
-local lastTitle = {}
-
-local function skinScreen(sg)
-	if baseline[sg] then
-		local n = string.lower(tostring(sg.Name))
-		if not (n:find("hub", 1, true) or n:find("kid", 1, true)) then return end
-	end
-
-	local now = os.clock()
-	if sg:GetAttribute(MARK .. "_done") then
-		if (lastTitle[sg] or 0) + 2 <= now then
-			lastTitle[sg] = now
-			setTitle(sg)
-		end
-		return
-	end
-	lastTitle[sg] = now
-	pcall(function() sg:SetAttribute(MARK .. "_done", true) end)
-
-	for _, d in ipairs(sg:GetDescendants()) do
-		if d:IsA("GuiObject") then
-			if not d:GetAttribute(MARK) then
-				pcall(function() d:SetAttribute(MARK, true) end)
-				paint(d, "BackgroundColor3", "bg")
-				if d:IsA("ImageLabel") or d:IsA("ImageButton") then
-					paint(d, "ImageColor3", "bg")
-				end
-				if d:IsA("ScrollingFrame") then
-					paint(d, "ScrollBarImageColor3", "bg")
-					paint(d, "BorderColor3", "stroke")
-				end
-				if d:IsA("TextLabel") or d:IsA("TextButton") then
-					paint(d, "TextColor3", "text")
-					paint(d, "TextStrokeColor3", "stroke")
-				elseif d:IsA("TextBox") then
-					paint(d, "TextColor3", "text")
-					paint(d, "PlaceholderColor3", "text")
-				end
-			end
-		elseif d:IsA("UIStroke") then
-			paint(d, "Color", "stroke")
-		elseif d:IsA("UIGradient") then
-			paintGradient(d)
-		end
-	end
-
-	setTitle(sg)
-end
-
-local function sweep()
-	for _, root in ipairs(getRoots()) do
-		local ok, kids = pcall(function() return root:GetChildren() end)
-		if ok then
-			for _, k in ipairs(kids) do
-				if k:IsA("ScreenGui") then
-					pcall(skinScreen, k)
-				end
-			end
-		end
-	end
-end
-
-local function watchNew()
-	for _, root in ipairs(getRoots()) do
-		pcall(function()
-			root.DescendantAdded:Connect(function(d)
-				task.defer(function()
-					local ok, sg = pcall(function()
-						if d:IsA("ScreenGui") then return d end
-						return d:FindFirstAncestorOfClass("ScreenGui")
-					end)
-					if ok and sg then
-						task.wait(0.15)
-						pcall(skinScreen, sg)
-					end
-				end)
-			end)
-		end)
-	end
-end
-
-------------------------------------------------------------------
--- chạy
-------------------------------------------------------------------
-snapshot()
-
-task.spawn(function()
-	for _ = 1, 120 do          -- ~40 giây đầu quét dày
-		pcall(sweep)
-		task.wait(0.33)
-	end
-	watchNew()
-	for _ = 1, 60 do           -- sau đó quét nhẹ phòng khi UI load chậm
-		pcall(sweep)
-		task.wait(2)
-	end
-end)
-
-------------------------------------------------------------------
--- nạp hub gốc
-------------------------------------------------------------------
-local DIST = {
-	places = {
-		[107778070777162] = "https://cdnrealkidhub.pages.dev/RealKidEgg.lua",
-		[80978566387592]  = "https://cdnrealkidhub.pages.dev/RealKidEgg.lua",
-	},
-	games = {
-		[10200395747] = "GaG2",
-	},
-	default = "https://cdnrealkidhub.pages.dev/BloxFruits.lua",
+local KEY_HINTS = {
+    "keyauth", "pandadevelopment", "luarmor", "keysystem", "key-system",
+    "checkkey", "validatekey", "getkey", "authkey", "/api/key", "key/check",
+    "whitelist", "hwid",
 }
+
+local function isKeyUrl(url)
+    if type(url) ~= "string" or #url == 0 then return false end
+    local low = url:lower()
+    for _, h in ipairs(KEY_HINTS) do
+        if low:find(h, 1, true) then return true end
+    end
+    return false
+end
+
+local function installKeyBypass()
+    local done = false
+
+    -- cách 1: hook __namecall (chạy được trên hầu hết executor)
+    pcall(function()
+        local mt = getrawmetatable(game)
+        local oldNamecall = mt.__namecall
+        setreadonly(mt, false)
+        mt.__namecall = newcclosure(function(self, ...)
+            local method = getnamecallmethod()
+            if method == "HttpGet" or method == "HttpGetAsync" or method == "GetAsync" then
+                local url = ...
+                if isKeyUrl(url) then
+                    log("bypass", method, url)
+                    return KEY_OK
+                end
+            elseif method == "request" then
+                local arg = ...
+                local url
+                if type(arg) == "table" then url = arg.Url or arg.url else url = arg end
+                if isKeyUrl(url) then
+                    log("bypass request", tostring(url))
+                    return {
+                        Success = true,
+                        StatusCode = 200,
+                        StatusMessage = "OK",
+                        Body = KEY_OK,
+                        Headers = { ["Content-Type"] = "application/json" },
+                    }
+                end
+            end
+            return oldNamecall(self, ...)
+        end)
+        setreadonly(mt, true)
+        done = true
+    end)
+
+    -- cách 2: ghi đè trực tiếp game.HttpGet nếu hook thất bại
+    if not done then
+        pcall(function()
+            local old = game.HttpGet
+            game.HttpGet = newcclosure(function(self, url, ...)
+                if isKeyUrl(url) then return KEY_OK end
+                return old(self, url, ...)
+            end)
+        end)
+    end
+
+    log("key bypass installed:", done)
+end
+
+if CONFIG.BYPASS_KEY then
+    installKeyBypass()
+end
+
+--==================================================================
+-- 2) LOADER — chọn đúng script theo game, có fallback
+--==================================================================
+
+local function pickTargets()
+    local placeId = game.PlaceId
+    local gameId  = game.GameId
+
+    if placeId == 107778070777162 or placeId == 80978566387592 then
+        return {
+            "https://cdnrealkidhub.pages.dev/RealKidEgg.lua",
+        }
+    elseif gameId == 10200395747 then
+        return {
+            "https://raw.githubusercontent.com/realkidhub/Games/refs/heads/main/GaG2.lua",
+            "https://cdnrealkidhub.pages.dev/GaG2.lua",
+        }
+    end
+
+    return {
+        "https://cdnrealkidhub.pages.dev/BloxFruits.lua",
+    }
+end
 
 local function fetch(url)
-	local ok, res = pcall(function() return game:HttpGet(url) end)
-	if ok and type(res) == "string" and #res > 200 and not res:match("^404") then
-		return res
-	end
-	return nil
+    local ok, body = pcall(function()
+        return game:HttpGet(url, true)
+    end)
+    if ok and type(body) == "string" and #body > 200 then
+        return body
+    end
+    -- thử kiểu không truyền tham số thứ 2 (một số executor cũ)
+    local ok2, body2 = pcall(function()
+        return game:HttpGet(url)
+    end)
+    if ok2 and type(body2) == "string" and #body2 > 200 then
+        return body2
+    end
+    return nil
 end
 
-local function buildUrl()
-	local u = DIST.places[game.PlaceId]
-	if not u and DIST.games[game.GameId] then
-		u = "https://cdnrealkidhub.pages.dev/" .. DIST.games[game.GameId] .. ".lua"
-	end
-	return u or DIST.default
+local function runScript()
+    local targets = pickTargets()
+    local lastErr
+
+    for i, url in ipairs(targets) do
+        log("thử tải", i, url)
+        local body = fetch(url)
+        if body then
+            local chunk, err = loadstring(body)
+            if chunk then
+                local ok, e = pcall(chunk)
+                if ok then
+                    log("loaded:", url)
+                    return true
+                end
+                lastErr = e
+                log("lỗi khi chạy:", e)
+            else
+                lastErr = err
+                log("lỗi compile:", err)
+            end
+        else
+            lastErr = "không tải được file"
+        end
+    end
+
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = CONFIG.NAME,
+            Text = "Không tải được script cho game này.",
+            Duration = 5,
+        })
+    end)
+    warn("[" .. CONFIG.NAME .. "] fail:", tostring(lastErr))
+    return false
 end
 
-local url = buildUrl()
-local src = fetch(url)
+--==================================================================
+-- 3) ĐỔI TÊN HIỂN THỊ -> "Day hub"
+--==================================================================
 
-if not src then
-	warn("[Day Hub] không tải được script cho game này, thử bản mặc định...")
-	src = fetch(DIST.default)
-	url = DIST.default
+local OLD_LABELS = {
+    "RealKid Hub V4", "RealKid Hub", "RealKidHub", "RealKid",
+    "Kaitun Hub", "KaitunHub", "Kaitun",
+    "Real Kid Hub", "Real Kid",
+}
+-- dài trước, ngắn sau (tránh thay nửa chừng)
+table.sort(OLD_LABELS, function(a, b) return #a > #b end)
+
+local function esc(s)
+    return (s:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
 end
 
-if not src then
-	warn("[Day Hub] server script đang lỗi / 404, thử lại sau.")
-	return
+local function renameText(str)
+    if type(str) ~= "string" or #str == 0 then return nil end
+    local out = str
+    for _, label in ipairs(OLD_LABELS) do
+        if out:find(label, 1, true) then
+            out = out:gsub(esc(label), CONFIG.NAME)
+        end
+    end
+    if out ~= str then return out end
+    return nil
 end
 
-print("[Day Hub] loaded | " .. tostring(game.PlaceId))
+local PROPS = { "Text", "Title", "SubText", "PlaceholderText", "ContentText" }
 
-local fn, err = loadstring(src)
-if not fn then
-	warn("[Day Hub] loadstring lỗi: " .. tostring(err))
-	return
+local function processRoot(root)
+    if not root then return 0 end
+    local ok, list = pcall(function() return root:GetDescendants() end)
+    if not ok or type(list) ~= "table" then return 0 end
+
+    local n = 0
+    for _, inst in ipairs(list) do
+        for _, prop in ipairs(PROPS) do
+            local okp, val = pcall(function() return inst[prop] end)
+            if okp and type(val) == "string" then
+                local new = renameText(val)
+                if new then
+                    if pcall(function() inst[prop] = new end) then n = n + 1 end
+                end
+            end
+        end
+    end
+    return n
 end
 
-fn()
+local function renameLoop()
+    task.spawn(function()
+        local Players = game:GetService("Players")
+        local CoreGui = game:GetService("CoreGui")
+
+        while true do
+            local total = 0
+
+            pcall(function()
+                local root = (gethui and gethui()) or CoreGui
+                total = total + processRoot(root)
+            end)
+
+            pcall(function()
+                local lp = Players.LocalPlayer
+                local pg = lp and lp:FindFirstChildOfClass("PlayerGui")
+                if pg then total = total + processRoot(pg) end
+            end)
+
+            pcall(function()
+                local cg = CoreGui
+                if cg then total = total + processRoot(cg) end
+            end)
+
+            if total > 0 then log("đổi", total, "nhãn") end
+            task.wait(CONFIG.SCAN_INTERVAL)
+        end
+    end)
+end
+
+if CONFIG.RENAME_UI then
+    renameLoop()
+end
+
+--==================================================================
+-- 4) CHẠY
+--==================================================================
+
+getgenv().DayHub = {
+    Name = CONFIG.NAME,
+    Reload = function()
+        return runScript()
+    end,
+}
+
+runScript()
