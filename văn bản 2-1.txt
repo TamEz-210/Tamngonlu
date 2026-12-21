@@ -1,0 +1,114 @@
+--[[
+  Maru Hub  ->  "Maru hub [ by Day]"
+  ---------------------------------------------------------------
+  Cach dung: mo executor (Delta / Wave / Codex / Fluxus ...),
+  mo file nay va bam Execute. No se load Maru Hub va doi ten
+  hien thi tren UI thanh "Maru hub [ by Day]".
+  Doi ten khac: sua dong NAME ben duoi.
+--]]
+
+local SOURCE  = "https://cdn.maruhub.online/s/mobile"
+local NAME    = "Maru hub [ by Day]"
+local PATTERN = "[Mm][Aa][Rr][Uu]%s*[Hh][Uu][Bb]"
+
+local ok, err = pcall(function()
+
+	local CoreGui = game:GetService("CoreGui")
+	local PlayerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	local RunService = game:GetService("RunService")
+
+	local function fixText(t)
+		if type(t) ~= "string" then return t end
+		if not t:find(PATTERN) then return t end
+		local out = t:gsub(PATTERN, NAME)
+		return out
+	end
+
+	local seen = {}
+	local function fixObject(obj)
+		if seen[obj] then return end
+		seen[obj] = true
+		pcall(function()
+			local new = fixText(obj.Text)
+			if new ~= obj.Text then
+				obj.Text = new
+			end
+		end)
+	end
+
+	local function scan(root)
+		pcall(function()
+			for _, d in ipairs(root:GetDescendants()) do
+				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+					fixObject(d)
+				end
+			end
+		end)
+	end
+
+	local function watch(root)
+		pcall(function()
+			root.DescendantAdded:Connect(function(d)
+				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+					fixObject(d)
+				end
+			end)
+		end)
+		scan(root)
+	end
+
+	watch(CoreGui)
+	watch(PlayerGui)
+
+	-- Vong quet nen: bat ca truong hop hub ghi de text sau khi tao UI
+	task.spawn(function()
+		while true do
+			scan(CoreGui)
+			scan(PlayerGui)
+			task.wait(0.35)
+		end
+	end)
+
+	-- Ho tro hub ve chu bang Drawing API
+	if Drawing and Drawing.new then
+		local origin, drawList = Drawing.new, {}
+		Drawing.new = function(kind)
+			local o = origin(kind)
+			if kind == "Text" then
+				table.insert(drawList, o)
+			end
+			return o
+		end
+		task.spawn(function()
+			while true do
+				for i = #drawList, 1, -1 do
+					local o = drawList[i]
+					pcall(function()
+						if not o then return end
+						local new = fixText(o.Text)
+						if new ~= o.Text then o.Text = new end
+					end)
+				end
+				task.wait(0.25)
+			end
+		end)
+	end
+
+	-- Load Maru Hub
+	local src = game:HttpGet(SOURCE)
+	local chunk, cerr = loadstring(src)
+	if not chunk then
+		error("loadstring: " .. tostring(cerr))
+	end
+	chunk()
+
+	task.spawn(function()
+		task.wait(3)
+		scan(CoreGui)
+		scan(PlayerGui)
+	end)
+end)
+
+if not ok then
+	warn("[by Day] " .. tostring(err))
+end
