@@ -6220,7 +6220,7 @@ FastGun = {
 		SP = "Default"
 	end
 
-	local v26 = loadstring(game:HttpGet("https://raw.githubusercontent.com/traurobloxdeptrai/oii/refs/heads/main/bnn"))()
+	local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
 	getgenv().Flags = getgenv().Flags or {}
 	getgenv().FarmToggleStates = {}
 	local HttpService = game:GetService("HttpService")
