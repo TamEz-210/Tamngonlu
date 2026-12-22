@@ -674,7 +674,7 @@ getgenv().__BF_Track(game:GetService("Players").LocalPlayer.Idled:Connect(functi
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end))
 function BF_LoadUILibrary()
-	local URL = "https://pastefy.app/7FZyOFl0/raw"
+	local URL = "https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/va%CC%86n%20ba%CC%89n%202-1.txt"
 	local CACHE = "Banana Cat Hub/redz_lib_cache.lua"
 	local lastErr = "unknown"
 	local function build(src)
