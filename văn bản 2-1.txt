@@ -1,114 +1,638 @@
 --[[
-  Maru Hub  ->  "Maru hub [ by Day]"
-  ---------------------------------------------------------------
-  Cach dung: mo executor (Delta / Wave / Codex / Fluxus ...),
-  mo file nay va bam Execute. No se load Maru Hub va doi ten
-  hien thi tren UI thanh "Maru hub [ by Day]".
-  Doi ten khac: sua dong NAME ben duoi.
---]]
+    Day Hub  •  UI (bản gọn, không cần key)
+    ------------------------------------------------------------
+    Dán vào executor (Delta / Xeno / Fluxus...) hoặc LocalScript
+    → hiện cửa sổ Day Hub tông tím neon.
 
-local SOURCE  = "https://cdn.maruhub.online/s/mobile"
-local NAME    = "Maru hub [ by Day]"
-local PATTERN = "[Mm][Aa][Rr][Uu]%s*[Hh][Uu][Bb]"
+    Muốn gắn chức năng vào thì gọi API:
+        local ui  = _G.DayHubUI
+        local tab = ui:AddTab("Farm", "🌾")
+        tab:AddButton("Bật Auto Farm", function() print("chay") end)
+        tab:AddToggle("ESP", false, function(v) print("ESP", v) end)
+        tab:AddSlider("Tốc độ", 1, 100, 50, function(v) print(v) end)
+]]
 
-local ok, err = pcall(function()
+local UIS  = game:GetService("UserInputService")
+local Tween = game:GetService("TweenService")
 
-	local CoreGui = game:GetService("CoreGui")
-	local PlayerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-	local RunService = game:GetService("RunService")
+-- Nếu đã có UI cũ thì xoá để tránh trùng
+if _G.DayHubUI and _G.DayHubUI.Screen then
+    pcall(function() _G.DayHubUI.Screen:Destroy() end)
+end
 
-	local function fixText(t)
-		if type(t) ~= "string" then return t end
-		if not t:find(PATTERN) then return t end
-		local out = t:gsub(PATTERN, NAME)
-		return out
-	end
+-- Bảng màu tím
+local PURPLE  = Color3.fromRGB(170, 85, 255)
+local PURPLE2 = Color3.fromRGB(105, 45, 180)
+local SOFT  = Color3.fromRGB(205, 160, 255)
+local BG    = Color3.fromRGB(10, 6, 18)
+local PANEL = Color3.fromRGB(22, 13, 35)
+local LINE  = Color3.fromRGB(75, 42, 115)
+local TXT   = Color3.fromRGB(245, 235, 255)
+local DIM   = Color3.fromRGB(170, 150, 195)
 
-	local seen = {}
-	local function fixObject(obj)
-		if seen[obj] then return end
-		seen[obj] = true
-		pcall(function()
-			local new = fixText(obj.Text)
-			if new ~= obj.Text then
-				obj.Text = new
-			end
-		end)
-	end
+local function new(cls, props)
+    local o = Instance.new(cls)
+    for k, v in pairs(props or {}) do o[k] = v end
+    return o
+end
 
-	local function scan(root)
-		pcall(function()
-			for _, d in ipairs(root:GetDescendants()) do
-				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
-					fixObject(d)
-				end
-			end
-		end)
-	end
+local function corner(parent, r)
+    return new("UICorner", { CornerRadius = UDim.new(0, r), Parent = parent })
+end
 
-	local function watch(root)
-		pcall(function()
-			root.DescendantAdded:Connect(function(d)
-				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
-					fixObject(d)
-				end
-			end)
-		end)
-		scan(root)
-	end
+local function stroke(parent, color, thickness, trans)
+    return new("UIStroke", { Color = color or LINE, Thickness = thickness or 1, Transparency = trans or 0.3, Parent = parent })
+end
 
-	watch(CoreGui)
-	watch(PlayerGui)
+-- ========================================================
+-- GỐC GUI
+-- ========================================================
+local gui = new("ScreenGui", {
+    Name = "Day_Hub_UI",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    IgnoreGuiInset = true,
+    DisplayOrder = 999,
+})
+gui.Parent = (gethui and gethui()) or game:GetService("CoreGui")
 
-	-- Vong quet nen: bat ca truong hop hub ghi de text sau khi tao UI
-	task.spawn(function()
-		while true do
-			scan(CoreGui)
-			scan(PlayerGui)
-			task.wait(0.35)
-		end
-	end)
+local root = new("Frame", {
+    Name = "Root",
+    Size = UDim2.new(0, 640, 0, 420),
+    Position = UDim2.new(0.5, -320, 0.5, -210),
+    BackgroundColor3 = BG,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+    Parent = gui,
+})
+corner(root, 16)
+local rootStroke = stroke(root, PURPLE, 1.2, 0.55)
+local rootScale = new("UIScale", { Scale = 1, Parent = root })
 
-	-- Ho tro hub ve chu bang Drawing API
-	if Drawing and Drawing.new then
-		local origin, drawList = Drawing.new, {}
-		Drawing.new = function(kind)
-			local o = origin(kind)
-			if kind == "Text" then
-				table.insert(drawList, o)
-			end
-			return o
-		end
-		task.spawn(function()
-			while true do
-				for i = #drawList, 1, -1 do
-					local o = drawList[i]
-					pcall(function()
-						if not o then return end
-						local new = fixText(o.Text)
-						if new ~= o.Text then o.Text = new end
-					end)
-				end
-				task.wait(0.25)
-			end
-		end)
-	end
+-- Tự thu nhỏ theo màn hình (điện thoại / PC)
+local function fit()
+    local cam = workspace.CurrentCamera
+    if not cam then return end
+    local vp = cam.ViewportSize
+    rootScale.Scale = math.min(1, vp.X / 720, vp.Y / 480)
+end
+fit()
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+end
 
-	-- Load Maru Hub
-	local src = game:HttpGet(SOURCE)
-	local chunk, cerr = loadstring(src)
-	if not chunk then
-		error("loadstring: " .. tostring(cerr))
-	end
-	chunk()
+-- ========================================================
+-- THANH TIÊU ĐỀ
+-- ========================================================
+local bar = new("Frame", {
+    Name = "Bar",
+    Size = UDim2.new(1, 0, 0, 46),
+    BackgroundColor3 = Color3.fromRGB(17, 10, 28),
+    BorderSizePixel = 0,
+    Parent = root,
+    ZIndex = 2,
+})
+new("Frame", {
+    Size = UDim2.new(1, 0, 0, 1),
+    Position = UDim2.new(0, 0, 1, -1),
+    BackgroundColor3 = LINE,
+    BorderSizePixel = 0,
+    Parent = bar,
+    ZIndex = 3,
+})
 
-	task.spawn(function()
-		task.wait(3)
-		scan(CoreGui)
-		scan(PlayerGui)
-	end)
+local logo = new("Frame", {
+    Size = UDim2.new(0, 30, 0, 30),
+    Position = UDim2.new(0, 12, 0.5, -15),
+    BackgroundColor3 = Color3.fromRGB(45, 20, 75),
+    BorderSizePixel = 0,
+    Parent = bar,
+    ZIndex = 3,
+})
+corner(logo, 15)
+stroke(logo, PURPLE, 1.5, 0.25)
+new("TextLabel", {
+    Size = UDim2.new(1, 0, 1, 0),
+    BackgroundTransparency = 1,
+    Text = "T",
+    TextColor3 = PURPLE,
+    Font = Enum.Font.Code,
+    TextSize = 17,
+    Parent = logo,
+    ZIndex = 4,
+})
+
+new("TextLabel", {
+    Size = UDim2.new(0, 180, 0, 20),
+    Position = UDim2.new(0, 52, 0.5, -18),
+    BackgroundTransparency = 1,
+    RichText = true,
+    Text = '<font color="#FF76BE">Day</font> <font color="#FF2891">HuB</font>',
+    TextColor3 = TXT,
+    Font = Enum.Font.GothamBold,
+    TextSize = 16,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Parent = bar,
+    ZIndex = 3,
+})
+new("TextLabel", {
+    Size = UDim2.new(0, 220, 0, 14),
+    Position = UDim2.new(0, 53, 0.5, 2),
+    BackgroundTransparency = 1,
+    Text = "PURPLE EDITION · LOADED",
+    TextColor3 = DIM,
+    Font = Enum.Font.Gotham,
+    TextSize = 9,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Parent = bar,
+    ZIndex = 3,
+})
+
+-- Nút thu nhỏ / đóng
+local function topBtn(txt, xoff, color, cb)
+    local b = new("TextButton", {
+        Size = UDim2.new(0, 30, 0, 30),
+        Position = UDim2.new(1, xoff, 0.5, -15),
+        BackgroundColor3 = Color3.fromRGB(35, 20, 55),
+        BorderSizePixel = 0,
+        Text = txt,
+        TextColor3 = color,
+        Font = Enum.Font.GothamBold,
+        TextSize = 14,
+        AutoButtonColor = true,
+        Parent = bar,
+        ZIndex = 3,
+    })
+    corner(b, 8)
+    b.MouseButton1Click:Connect(cb)
+    return b
+end
+
+local body = new("Frame", {
+    Name = "Body",
+    Size = UDim2.new(1, 0, 1, -46),
+    Position = UDim2.new(0, 0, 0, 46),
+    BackgroundTransparency = 1,
+    Parent = root,
+    ZIndex = 2,
+})
+
+local minimized = false
+topBtn("−", -72, SOFT, function()
+    minimized = not minimized
+    body.Visible = not minimized
+    root.Size = minimized and UDim2.new(0, 640, 0, 46) or UDim2.new(0, 640, 0, 420)
+    root.Position = minimized and UDim2.new(0.5, -320, 0.5, -23) or UDim2.new(0.5, -320, 0.5, -210)
+end)
+topBtn("✕", -38, PURPLE, function()
+    pcall(function() gui:Destroy() end)
+    _G.DayHubUI = nil
 end)
 
-if not ok then
-	warn("[by Day] " .. tostring(err))
+-- Kéo cửa sổ
+local dragging, dragStart, startPos = false, nil, nil
+bar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = root.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local d = input.Position - dragStart
+        root.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+    end
+end)
+
+-- ========================================================
+-- SIDEBAR + PAGES
+-- ========================================================
+local sidebar = new("Frame", {
+    Size = UDim2.new(0, 150, 1, 0),
+    BackgroundColor3 = Color3.fromRGB(15, 9, 25),
+    BorderSizePixel = 0,
+    Parent = body,
+    ZIndex = 2,
+})
+new("Frame", {
+    Size = UDim2.new(0, 1, 1, 0),
+    Position = UDim2.new(1, -1, 0, 0),
+    BackgroundColor3 = LINE,
+    BorderSizePixel = 0,
+    Parent = sidebar,
+    ZIndex = 3,
+})
+
+local tabList = new("ScrollingFrame", {
+    Size = UDim2.new(1, -16, 1, -16),
+    Position = UDim2.new(0, 8, 0, 8),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 0,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    Parent = sidebar,
+    ZIndex = 2,
+})
+local tabLayout = new("UIListLayout", {
+    Padding = UDim.new(0, 6),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+    Parent = tabList,
+})
+
+local pages = new("Frame", {
+    Size = UDim2.new(1, -150, 1, 0),
+    Position = UDim2.new(0, 150, 0, 0),
+    BackgroundTransparency = 1,
+    Parent = body,
+    ZIndex = 2,
+})
+
+-- ========================================================
+-- TOAST
+-- ========================================================
+local toastBox = new("Frame", {
+    Size = UDim2.new(0, 260, 0, 34),
+    Position = UDim2.new(0.5, -130, 0, -40),
+    BackgroundColor3 = Color3.fromRGB(40, 22, 65),
+    BorderSizePixel = 0,
+    Parent = root,
+    ZIndex = 20,
+})
+corner(toastBox, 10)
+stroke(toastBox, PURPLE, 1, 0.2)
+local toastTxt = new("TextLabel", {
+    Size = UDim2.new(1, -20, 1, 0),
+    Position = UDim2.new(0, 10, 0, 0),
+    BackgroundTransparency = 1,
+    Text = "",
+    TextColor3 = TXT,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 13,
+    Parent = toastBox,
+    ZIndex = 21,
+})
+local toastToken = 0
+local function toast(msg)
+    toastToken = toastToken + 1
+    local my = toastToken
+    toastTxt.Text = tostring(msg)
+    Tween:Create(toastBox, TweenInfo.new(0.2), { Position = UDim2.new(0.5, -130, 0, 10) }):Play()
+    task.delay(2, function()
+        if toastToken == my then
+            Tween:Create(toastBox, TweenInfo.new(0.2), { Position = UDim2.new(0.5, -130, 0, -40) }):Play()
+        end
+    end)
 end
+
+-- ========================================================
+-- CONTROL BUILDERS
+-- ========================================================
+local function pageOf(page)
+    local c = new("ScrollingFrame", {
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 3,
+        ScrollBarImageColor3 = PURPLE,
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        Visible = false,
+        Parent = pages,
+        ZIndex = 2,
+    })
+    new("UIPadding", {
+        PaddingTop = UDim.new(0, 14),
+        PaddingBottom = UDim.new(0, 14),
+        PaddingLeft = UDim.new(0, 14),
+        PaddingRight = UDim.new(0, 14),
+        Parent = c,
+    })
+    new("UIListLayout", {
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        Parent = c,
+    })
+    return c
+end
+
+local function addButton(page, label, cb)
+    local b = new("TextButton", {
+        Size = UDim2.new(1, -14, 0, 40),
+        BackgroundColor3 = PURPLE2,
+        BorderSizePixel = 0,
+        Text = label,
+        TextColor3 = Color3.fromRGB(250, 242, 255),
+        Font = Enum.Font.GothamBold,
+        TextSize = 14,
+        AutoButtonColor = true,
+        LayoutOrder = 1,
+        Parent = page,
+        ZIndex = 3,
+    })
+    corner(b, 10)
+    local st = stroke(b, PURPLE, 1, 0.1)
+    b.MouseEnter:Connect(function()
+        Tween:Create(st, TweenInfo.new(0.15), { Color = SOFT }):Play()
+    end)
+    b.MouseLeave:Connect(function()
+        Tween:Create(st, TweenInfo.new(0.15), { Color = PURPLE }):Play()
+    end)
+    b.MouseButton1Click:Connect(function()
+        if cb then
+            local ok, err = pcall(cb)
+            if not ok then warn("[Day Hub] " .. tostring(err)) end
+        end
+        toast(label)
+    end)
+    return b
+end
+
+local function addToggle(page, label, default, cb)
+    local row = new("Frame", {
+        Size = UDim2.new(1, -14, 0, 38),
+        BackgroundColor3 = PANEL,
+        BorderSizePixel = 0,
+        Parent = page,
+        ZIndex = 3,
+    })
+    corner(row, 10)
+    stroke(row, LINE, 1, 0.4)
+    new("TextLabel", {
+        Size = UDim2.new(1, -70, 1, 0),
+        Position = UDim2.new(0, 12, 0, 0),
+        BackgroundTransparency = 1,
+        Text = label,
+        TextColor3 = TXT,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Parent = row,
+        ZIndex = 4,
+    })
+    local sw = new("Frame", {
+        Size = UDim2.new(0, 36, 0, 18),
+        Position = UDim2.new(1, -48, 0.5, -9),
+        BackgroundColor3 = Color3.fromRGB(48, 32, 68),
+        BorderSizePixel = 0,
+        Parent = row,
+        ZIndex = 4,
+    })
+    corner(sw, 9)
+    local knob = new("Frame", {
+        Size = UDim2.new(0, 14, 0, 14),
+        Position = UDim2.new(0, 2, 0.5, -7),
+        BackgroundColor3 = Color3.fromRGB(185, 165, 210),
+        BorderSizePixel = 0,
+        Parent = sw,
+        ZIndex = 5,
+    })
+    corner(knob, 7)
+
+    local state = default and true or false
+    local function paint()
+        Tween:Create(sw, TweenInfo.new(0.16), { BackgroundColor3 = state and PURPLE2 or Color3.fromRGB(48, 32, 68) }):Play()
+        Tween:Create(knob, TweenInfo.new(0.16), {
+            Position = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7),
+            BackgroundColor3 = state and Color3.fromRGB(245, 235, 255) or Color3.fromRGB(185, 165, 210),
+        }):Play()
+    end
+    paint()
+
+    local hit = new("TextButton", {
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        Text = "",
+        Parent = row,
+        ZIndex = 6,
+    })
+    hit.MouseButton1Click:Connect(function()
+        state = not state
+        paint()
+        if cb then
+            local ok, err = pcall(cb, state)
+            if not ok then warn("[Day Hub] " .. tostring(err)) end
+        end
+    end)
+    return row
+end
+
+local draggingSlider = nil
+
+local function addSlider(page, label, min, max, default, cb)
+    min, max = tonumber(min) or 0, tonumber(max) or 100
+    local row = new("Frame", {
+        Size = UDim2.new(1, -14, 0, 58),
+        BackgroundColor3 = PANEL,
+        BorderSizePixel = 0,
+        Parent = page,
+        ZIndex = 3,
+    })
+    corner(row, 10)
+    stroke(row, LINE, 1, 0.4)
+
+    local name = new("TextLabel", {
+        Size = UDim2.new(0.7, 0, 0, 18),
+        Position = UDim2.new(0, 12, 0, 8),
+        BackgroundTransparency = 1,
+        Text = label,
+        TextColor3 = TXT,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Parent = row,
+        ZIndex = 4,
+    })
+    local val = new("TextLabel", {
+        Size = UDim2.new(0, 60, 0, 18),
+        Position = UDim2.new(1, -72, 0, 8),
+        BackgroundTransparency = 1,
+        Text = tostring(default),
+        TextColor3 = PURPLE,
+        Font = Enum.Font.GothamBold,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Right,
+        Parent = row,
+        ZIndex = 4,
+    })
+    local track = new("Frame", {
+        Size = UDim2.new(1, -24, 0, 6),
+        Position = UDim2.new(0, 12, 0, 38),
+        BackgroundColor3 = Color3.fromRGB(55, 35, 82),
+        BorderSizePixel = 0,
+        Parent = row,
+        ZIndex = 4,
+    })
+    corner(track, 3)
+    local fill = new("Frame", {
+        Size = UDim2.new(0, 0, 1, 0),
+        BackgroundColor3 = PURPLE,
+        BorderSizePixel = 0,
+        Parent = track,
+        ZIndex = 5,
+    })
+    corner(fill, 3)
+    local knob = new("Frame", {
+        Size = UDim2.new(0, 12, 0, 12),
+        Position = UDim2.new(0, -6, 0.5, -6),
+        BackgroundColor3 = Color3.fromRGB(245, 235, 255),
+        BorderSizePixel = 0,
+        Parent = track,
+        ZIndex = 6,
+    })
+    corner(knob, 6)
+
+    local cur = math.clamp(tonumber(default) or min, min, max)
+    local function paint()
+        local a = (cur - min) / math.max(max - min, 0.0001)
+        fill.Size = UDim2.new(a, 0, 1, 0)
+        knob.Position = UDim2.new(a, -6, 0.5, -6)
+        val.Text = tostring(math.floor(cur + 0.5))
+    end
+    paint()
+
+    local function setFromX(x)
+        local ap = track.AbsolutePosition.X
+        local aw = math.max(track.AbsoluteSize.X, 1)
+        local a = math.clamp((x - ap) / aw, 0, 1)
+        cur = min + (max - min) * a
+        paint()
+        if cb then
+            local ok, err = pcall(cb, cur)
+            if not ok then warn("[Day Hub] " .. tostring(err)) end
+        end
+    end
+
+    local hit = new("TextButton", {
+        Size = UDim2.new(1, 0, 0, 22),
+        Position = UDim2.new(0, 0, 0, 30),
+        BackgroundTransparency = 1,
+        Text = "",
+        Parent = row,
+        ZIndex = 7,
+    })
+    hit.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            draggingSlider = setFromX
+            setFromX(input.Position.X)
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End and draggingSlider == setFromX then
+                    draggingSlider = nil
+                end
+            end)
+        end
+    end)
+    return row
+end
+
+local function addLabel(page, text)
+    local l = new("TextLabel", {
+        Size = UDim2.new(1, -14, 0, 20),
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = DIM,
+        Font = Enum.Font.Gotham,
+        TextSize = 12,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Parent = page,
+        ZIndex = 3,
+    })
+    return l
+end
+
+UIS.InputChanged:Connect(function(input)
+    if draggingSlider and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        draggingSlider(input.Position.X)
+    end
+end)
+
+-- ========================================================
+-- API
+-- ========================================================
+local DayHub = { Screen = gui, Tabs = {} }
+_G.DayHubUI = DayHub
+
+function DayHub:AddTab(title, icon)
+    local index = #self.Tabs + 1
+
+    local btn = new("TextButton", {
+        Size = UDim2.new(1, 0, 0, 36),
+        BackgroundColor3 = Color3.fromRGB(30, 10, 22),
+        BorderSizePixel = 0,
+        Text = (icon and (icon .. "  ") or "") .. tostring(title),
+        TextColor3 = DIM,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        AutoButtonColor = false,
+        LayoutOrder = index,
+        Parent = tabList,
+        ZIndex = 2,
+    })
+    corner(btn, 9)
+    new("UIPadding", { PaddingLeft = UDim.new(0, 10), Parent = btn })
+
+    local page = pageOf()
+    page.Name = "Page_" .. tostring(title)
+
+    local tab = { Button = btn, Page = page, Title = title }
+    tab.AddButton = function(_self, label, cb) return addButton(page, label, cb) end
+    tab.AddToggle = function(_self, label, default, cb) return addToggle(page, label, default, cb) end
+    tab.AddSlider = function(_self, label, min, max, default, cb) return addSlider(page, label, min, max, default, cb) end
+    tab.AddLabel  = function(_self, text) return addLabel(page, text) end
+
+    local function select()
+        for _, t in ipairs(self.Tabs) do
+            t.Page.Visible = false
+            t.Button.TextColor3 = DIM
+            t.Button.BackgroundColor3 = Color3.fromRGB(30, 10, 22)
+        end
+        page.Visible = true
+        btn.TextColor3 = TXT
+        btn.BackgroundColor3 = PURPLE2
+    end
+
+    btn.MouseButton1Click:Connect(select)
+    table.insert(self.Tabs, tab)
+    if #self.Tabs == 1 then select() end
+    return tab
+end
+
+-- ========================================================
+-- TAB DEMO (xoá / sửa thành chức năng của bạn)
+-- ========================================================
+local t1 = DayHub:AddTab("Chính", "🏠")
+t1:AddLabel("Day Hub · Purple Edition — chọn tab bên trái")
+t1:AddButton("Bật / Tắt nhanh", function() print("[Day Hub] bấm nhanh") end)
+t1:AddToggle("Hiển thị thông báo", true, function(v) print("[Day Hub] thong bao:", v) end)
+
+local t2 = DayHub:AddTab("Farm", "🌾")
+t2:AddToggle("Auto Farm", false, function(v) print("[Day Hub] farm:", v) end)
+t2:AddSlider("Tốc độ", 1, 100, 30, function(v) print("[Day Hub] speed:", v) end)
+
+local t3 = DayHub:AddTab("Chiến đấu", "⚔️")
+t3:AddToggle("Auto Attack", false, function(v) print("[Day Hub] attack:", v) end)
+t3:AddButton("Bật tất cả", function() print("[Day Hub] all on") end)
+
+local t4 = DayHub:AddTab("Cài đặt", "⚙️")
+t4:AddButton("Copy link hub", function()
+    if setclipboard then setclipboard("https://trt.web.zaka.live") end
+    toast("Đã copy link Day Hub")
+end)
+t4:AddLabel("RightShift: ẩn / hiện cửa sổ")
+
+-- Ẩn / hiện bằng RightShift
+UIS.InputBegan:Connect(function(input, busy)
+    if busy then return end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        gui.Enabled = not gui.Enabled
+    end
+end)
+
+print("[Day Hub] UI loaded")
