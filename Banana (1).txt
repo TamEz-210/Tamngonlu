@@ -674,193 +674,69 @@ getgenv().__BF_Track(game:GetService("Players").LocalPlayer.Idled:Connect(functi
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end))
 function BF_LoadUILibrary()
-	-- Use the same BNN UI library loaded by the supplied RealKid Hub source.
-	local URL = "https://raw.githubusercontent.com/traurobloxdeptrai/oii/refs/heads/main/bnn"
-	local ok, bnn = pcall(function()
-		local source = game:HttpGet(URL, true)
-		assert(type(source) == "string" and #source > 100, "BNN UI source is empty")
-		local chunk, compileErr = loadstring(source)
-		assert(type(chunk) == "function", compileErr or "BNN UI compile failed")
-		return chunk()
-	end)
-	if not ok or type(bnn) ~= "table" or type(bnn.CreateWindow) ~= "function" then
-		local err = tostring(bnn or "BNN UI unavailable")
-		warn("[Day Hub] BNN UI load failed: " .. err)
-		pcall(function()
-			game:GetService("StarterGui"):SetCore("SendNotification", {
-				Title = "Day Hub",
-				Text = "Không tải được BNN UI. Hãy thử chạy lại.",
-				Duration = 8,
-			})
+	local URL = "https://pastefy.app/7FZyOFl0/raw"
+	local CACHE = "Banana Cat Hub/redz_lib_cache.lua"
+	local lastErr = "unknown"
+	local function build(src)
+		if type(src) ~= "string" or #src < 200 then
+			lastErr = "empty/short response"
+			return nil
+		end
+		local head = src:sub(1, 300):lower()
+		if head:find("<!doctype", 1, true) or head:find("<html", 1, true) then
+			lastErr = "html response (rate limit / challenge)"
+			return nil
+		end
+		local fn, cerr = loadstring(src)
+		if not fn then
+			lastErr = "compile: " .. tostring(cerr)
+			return nil
+		end
+		local ok, lib = pcall(fn)
+		if ok and lib then
+			return lib
+		end
+		lastErr = "run: " .. tostring(lib)
+		return nil
+	end
+	for attempt = 1, 6 do
+		local ok, body = pcall(function()
+			return game:HttpGet(URL, true)
 		end)
-		error("[Day Hub] BNN UI library unavailable: " .. err, 0)
-	end
-
-	-- Purple accent: applied only when the BNN library exposes theme properties.
-	local purple = Color3.fromRGB(170, 85, 255)
-	pcall(function() bnn.AccentColor = purple end)
-	pcall(function() bnn.ThemeColor = purple end)
-	pcall(function() if type(bnn.SetAccentColor) == "function" then bnn:SetAccentColor(purple) end end)
-
-	local adapter = {}
-	function adapter:MakeWindow(data)
-		data = data or {}
-		local rawWindow = bnn:CreateWindow({
-			Title = data.Title or "Day Hub",
-			Desc = data.SubTitle or data.Desc or "",
-			Image = data.Icon or "rbxassetid://96220014754961",
-		})
-		assert(rawWindow, "BNN CreateWindow returned nil")
-
-		local win = {}
-		function win:NewMinimizer()
-			-- Matches the RealKid BNN wrapper: the library owns its own window controls.
-			return { CreateMobileMinimizer = function() end, SetKeyCode = function() end }
-		end
-		function win:Notify(info)
-			info = info or {}
-			pcall(function()
-				bnn:Notify({
-					Title = info.Title or "Day Hub",
-					Desc = info.Content or info.Desc or "",
-					Duration = tonumber(info.Duration) or 5,
-					Image = info.Image,
-				})
-			end)
-		end
-		function win:Dialog(info)
-			info = info or {}
-			if type(rawWindow.Dialog) == "function" then
-				return rawWindow:Dialog(info)
-			end
-			self:Notify({ Title = info.Title or "Day Hub", Content = info.Content or "", Duration = 8 })
-		end
-		function win:MakeTab(info)
-			local title = type(info) == "table" and (info.Title or info.Name) or info
-			local rawTab = rawWindow:AddTab(tostring(title or "Tab"))
-			local currentGroup
-			local tab = {}
-			local function group(name)
-				if name ~= nil or not currentGroup then
-					currentGroup = rawTab:AddLeftGroupbox(tostring(name or "General"))
-				end
-				return currentGroup
-			end
-			local function wrapControl(control, setter)
-				if not control then return control end
-				if setter then
-					control.SetValue = function(_, value) return setter(control, value) end
-					control.Set = control.SetValue
-				end
-				return control
-			end
-			function tab:AddSection(name)
-				return group(name)
-			end
-			function tab:AddParagraph(titleText, desc)
-				local label = group():AddLabel(tostring(titleText or "") .. (desc and ("\n" .. tostring(desc)) or ""))
-				local handle = {}
-				function handle:SetTitle(value)
-					titleText = tostring(value or "")
-					if label and label.SetText then label:SetText(titleText .. "\n" .. tostring(desc or "")) end
-				end
-				function handle:SetDescription(value)
-					desc = tostring(value or "")
-					if label and label.SetText then label:SetText(tostring(titleText or "") .. "\n" .. desc) end
-				end
-				handle.SetDesc = handle.SetDescription
-				return handle
-			end
-			function tab:AddButton(props)
-				props = props or {}
-				return group():AddButton({
-					Title = props.Name or props.Title or "Button",
-					Desc = props.Description or props.Desc,
-					Callback = props.Callback or function() end,
-				})
-			end
-			function tab:AddToggle(props)
-				props = props or {}
-				local name = props.Name or props.Title or "Toggle"
-				local raw = group():AddToggle(name, {
-					Title = name,
-					Desc = props.Description or props.Desc,
-					Default = props.Default == true,
-					Callback = props.Callback or function() end,
-				})
-				return wrapControl(raw, function(control, value)
-					if control.SetStage then return control.SetStage(value == true) end
-					if control.SetValue then return control:SetValue(value == true) end
-				end)
-			end
-			function tab:AddSlider(props)
-				props = props or {}
-				local raw = group():AddSlider({
-					Title = props.Name or props.Title or "Slider",
-					Desc = props.Description or props.Desc,
-					Min = tonumber(props.Min) or 0,
-					Max = tonumber(props.Max) or 100,
-					Default = tonumber(props.Default) or tonumber(props.Min) or 0,
-					Callback = props.Callback or function() end,
-				})
-				return wrapControl(raw, function(control, value)
-					if control.SetValue then return control:SetValue(value) end
-				end)
-			end
-			function tab:AddDropdown(props)
-				props = props or {}
-				local name = props.Name or props.Title or "Dropdown"
-				local raw = group():AddDropdown(name, {
-					Title = name,
-					Desc = props.Description or props.Desc,
-					Values = props.Options or props.Values or {},
-					Default = props.Default,
-					Multi = props.MultiSelect == true or props.Multi == true,
-					Callback = props.Callback or function() end,
-				})
-				if raw then
-					raw.Refresh = function(self, values, selected)
-						if self.GetNewList then self:GetNewList(values or {}) end
-						if selected ~= nil and self.SetValue then self:SetValue(selected) end
+		if ok then
+			local lib = build(body)
+			if lib then
+				pcall(function()
+					if not isfolder("Banana Cat Hub") then
+						makefolder("Banana Cat Hub")
 					end
-				end
-				return wrapControl(raw, function(control, value)
-					if control.SetValue then return control:SetValue(value) end
+					writefile(CACHE, body)
 				end)
+				return lib
 			end
-			function tab:AddTextBox(props)
-				props = props or {}
-				local name = props.Name or props.Title or "Input"
-				local raw = group():AddInput(name, {
-					Title = name,
-					Desc = props.Description or props.Desc,
-					Placeholder = props.Placeholder or "",
-					Default = props.Default or "",
-					Callback = props.Callback or function() end,
-				})
-				return wrapControl(raw, function(control, value)
-					if control.SetValue then return control:SetValue(value) end
-					if control.SetText then return control:SetText(value) end
-				end)
-			end
-			function tab:AddDiscordInvite(info)
-				info = info or {}
-				local box = group(info.Title or "Community")
-				box:AddLabel(tostring(info.Description or ""))
-				box:AddButton({
-					Title = "Open Community Invite",
-					Callback = function()
-						pcall(function()
-							if setclipboard then setclipboard(info.Invite or "") end
-						end)
-					end,
-				})
-			end
-			return tab
+		else
+			lastErr = tostring(body)
 		end
-		return win
+		warn(("[RedzFix] tai UI that bai (lan %d/6): %s"):format(attempt, lastErr))
+		task.wait(math.min(attempt, 3))
 	end
-	return adapter
+	local okc, cached = pcall(readfile, CACHE)
+	if okc then
+		local lib = build(cached)
+		if lib then
+			warn("[RedzFix] dung UI library tu cache")
+			return lib
+		end
+	end
+	getgenv().LoadScript = nil
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", {
+			Title = "Day Hub",
+			Text = "Khong tai duoc UI (" .. tostring(lastErr):sub(1, 60) .. "). Hay execute lai.",
+			Duration = 10,
+		})
+	end)
+	error("[RedzFix] Khong tai duoc UI library: " .. tostring(lastErr), 0)
 end
 local A = (function()
 	local Library = BF_LoadUILibrary()
@@ -1566,7 +1442,7 @@ local A = (function()
 	function API.CreateMain(_)
 		local Window = Library:MakeWindow({
 			Title = "Day Hub : Blox Fruits",
-			SubTitle = "RealKid BNN UI",
+			SubTitle = "Realskira",
 			ScriptFolder = "Banana Cat Hub",
 		})
 		API.Window = Window
@@ -30853,4 +30729,246 @@ task.spawn(function()
 		})
 	end)
 end)
+-- ===== Day Hub: Hop Server page (ported from Ryzen Hub Menu Hop) =====
+PageHopServer = Main.CreatePage({ Page_Name = "Hop Server", Page_Title = "Hop Server" })
+do
+    local Players = game:GetService("Players")
+    local HttpService = game:GetService("HttpService")
+    local TeleportService = game:GetService("TeleportService")
+    local lp = Players.LocalPlayer
+    local API_URL = "https://raw.banana-hub.xyz/api/data/recent"
+    local MAX_PLAYERS = 12
+    local MAX_AGE_AUTO = 90
+    local LIMIT = 100
+
+    local GROUPS = {
+        { title = "Server 4 Hours", names = { "Near4Hours" } },
+        { title = "Pirate Raid", names = { "Raid Castle" } },
+        { title = "Haki Colors", names = { "Snow White", "Pure Red", "Winter Sky" } },
+        { title = "Rip Indra", names = { "Rip Indra" } },
+        { title = "Dough King", names = { "Dough King" } },
+        { title = "Cake Queen", names = { "Cake Queen" } },
+        { title = "Cake Prince", names = { "Cake Prince" } },
+        { title = "Darkbeard", names = { "Darkbeard" } },
+        { title = "Cursed Captain", names = { "Cursed Captain" } },
+        { title = "Tyrant of Skies", names = { "Tyrant of the Skies" } },
+        { title = "Soul Reaper", names = { "Soul Reaper" } },
+        { title = "Mirage Island", names = { "Mirage" } },
+        { title = "Full Moon", names = { "FullMoon" } },
+        { title = "Legendary Swords", names = { "Oroshi", "Saishi", "Shizu" } },
+    }
+    local OTHER_TITLE = "Khac"
+    local eventNames = {}
+    local knownNames = {}
+    for _, group in ipairs(GROUPS) do
+        eventNames[#eventNames + 1] = group.title
+        for _, name in ipairs(group.names) do knownNames[name] = true end
+    end
+    eventNames[#eventNames + 1] = OTHER_TITLE
+
+    local function urlEncode(value)
+        return (tostring(value):gsub("[^%w%-_%.~]", function(c)
+            return string.format("%%%02X", string.byte(c))
+        end))
+    end
+
+    local function parseTime(value)
+        local ok, dt = pcall(function() return DateTime.fromIsoDate(tostring(value)) end)
+        if ok and dt then return dt.UnixTimestamp end
+        return nil
+    end
+
+    local function httpGet(url)
+        local requestFn = (syn and syn.request) or http_request or request
+        if type(requestFn) == "function" then
+            local ok, response = pcall(requestFn, { Url = url, Method = "GET" })
+            if ok and type(response) == "table" and tonumber(response.StatusCode) and tonumber(response.StatusCode) < 400 then
+                return response.Body
+            end
+        end
+        local ok, body = pcall(function() return game:HttpGet(url) end)
+        if ok and type(body) == "string" then return body end
+        return nil, tostring(body)
+    end
+
+    local function fetch(query)
+        local body, err = httpGet(API_URL .. "?" .. query)
+        if not body then return nil, "Khong tai duoc API: " .. tostring(err) end
+        local ok, decoded = pcall(function() return HttpService:JSONDecode(body) end)
+        if not ok or type(decoded) ~= "table" or decoded.success ~= true or type(decoded.data) ~= "table" then
+            return nil, "API tra ve du lieu khong hop le"
+        end
+        return decoded.data
+    end
+
+    local function loadGroup(title)
+        local records, seen = {}, {}
+        local function add(record)
+            if type(record) ~= "table" or type(record.jobid) ~= "string" or seen[record.jobid] then return end
+            local timestamp = parseTime(record.createdAt)
+            if not timestamp then return end
+            seen[record.jobid] = true
+            records[#records + 1] = {
+                name = tostring(record.name or "Server"),
+                jobid = record.jobid,
+                placeid = tonumber(record.placeid) or game.PlaceId,
+                players = tonumber(record.Players) or 0,
+                age = math.max(0, os.time() - timestamp),
+            }
+        end
+
+        if title == OTHER_TITLE then
+            local data, err = fetch("limit=300")
+            if not data then return nil, err end
+            for _, record in ipairs(data) do
+                if type(record) == "table" and not knownNames[tostring(record.name)] then add(record) end
+            end
+        else
+            local selected
+            for _, group in ipairs(GROUPS) do
+                if group.title == title then selected = group break end
+            end
+            if not selected then return nil, "Khong tim thay nhom server" end
+            for _, name in ipairs(selected.names) do
+                local data, err = fetch("name=" .. urlEncode(name) .. "&limit=" .. LIMIT)
+                if not data then return nil, err end
+                for _, record in ipairs(data) do add(record) end
+            end
+        end
+
+        table.sort(records, function(a, b)
+            local aSame, bSame = a.placeid == game.PlaceId, b.placeid == game.PlaceId
+            if aSame ~= bSame then return aSame end
+            return a.age < b.age
+        end)
+        return records
+    end
+
+    local function ageText(seconds)
+        if seconds < 60 then return tostring(seconds) .. " giay truoc" end
+        if seconds < 3600 then return tostring(math.floor(seconds / 60)) .. " phut truoc" end
+        return tostring(math.floor(seconds / 3600)) .. " gio truoc"
+    end
+
+    local selectedEvent = eventNames[1]
+    local recordsByOption = {}
+    local selectedOption = nil
+    local autoOn = false
+    local autoToken = 0
+    local statusLabel
+    local serverDropdown
+
+    local section = PageHopServer.CreateSection("Hop Server")
+    section.CreateLabel({ Title = "Chon su kien, refresh danh sach roi chon server de tham gia." })
+    section.CreateDropdown({ Title = "Select Event", List = eventNames, Default = selectedEvent }, function(value)
+        selectedEvent = value
+        selectedOption = nil
+        if statusLabel then statusLabel.SetText("Da chon: " .. tostring(value) .. ". Bam Refresh Server List.") end
+    end)
+
+    serverDropdown = section.CreateDropdown({ Title = "Select Server", List = { "Chua tai danh sach" } }, function(value)
+        selectedOption = value
+    end)
+    statusLabel = section.CreateLabel({ Title = "Status: Ready" })
+
+    local function refreshServers()
+        statusLabel.SetText("Status: Dang tai danh sach...")
+        task.spawn(function()
+            local ok, records, err = pcall(loadGroup, selectedEvent)
+            if not ok then err, records = records, nil end
+            if not records then
+                statusLabel.SetText("Status: Loi - " .. tostring(err))
+                return
+            end
+            recordsByOption = {}
+            local options = {}
+            for index, record in ipairs(records) do
+                local option = string.format("%s | %d/%d | %s | %s", record.name, record.players, MAX_PLAYERS, ageText(record.age), string.sub(record.jobid, 1, 8))
+                recordsByOption[option] = record
+                options[#options + 1] = option
+            end
+            if #options == 0 then options = { "Khong co server phu hop" } end
+            selectedOption = nil
+            serverDropdown.GetNewList(options)
+            statusLabel.SetText(string.format("Status: Tim thay %d server.", #records))
+        end)
+    end
+
+    local function joinRecord(record)
+        if type(record) ~= "table" or not record.jobid then
+            statusLabel.SetText("Status: Server khong hop le")
+            return false
+        end
+        if record.jobid == game.JobId then
+            statusLabel.SetText("Status: Ban dang o server nay")
+            return false
+        end
+        statusLabel.SetText("Status: Dang chuyen server...")
+        local ok, err = pcall(function()
+            TeleportService:TeleportToPlaceInstance(record.placeid or game.PlaceId, record.jobid, lp)
+        end)
+        if not ok then statusLabel.SetText("Status: Teleport loi - " .. tostring(err)) end
+        return ok
+    end
+
+    section.CreateButton({ Title = "Refresh Server List" }, refreshServers)
+    section.CreateButton({ Title = "Join Selected Server" }, function()
+        local record = selectedOption and recordsByOption[selectedOption]
+        if not record then
+            statusLabel.SetText("Status: Hay refresh va chon server truoc")
+            return
+        end
+        joinRecord(record)
+    end)
+    section.CreateButton({ Title = "Random Hop" }, function()
+        task.spawn(function()
+            local records, err = loadGroup(selectedEvent)
+            if not records then statusLabel.SetText("Status: Loi - " .. tostring(err)) return end
+            local choices = {}
+            for _, record in ipairs(records) do
+                if record.jobid ~= game.JobId and record.players < MAX_PLAYERS then choices[#choices + 1] = record end
+            end
+            if #choices == 0 then statusLabel.SetText("Status: Khong co server trong cho") return end
+            joinRecord(choices[math.random(1, #choices)])
+        end)
+    end)
+    section.CreateToggle({ Title = "Auto Hop Selected Event", Default = false }, function(enabled)
+        autoOn = enabled == true
+        autoToken = autoToken + 1
+        local myToken = autoToken
+        if not autoOn then
+            statusLabel.SetText("Status: Auto Hop da tat")
+            return
+        end
+        statusLabel.SetText("Status: Auto Hop dang chay...")
+        task.spawn(function()
+            local tried = { [game.JobId] = true }
+            while autoOn and myToken == autoToken do
+                local ok, records, err = pcall(loadGroup, selectedEvent)
+                if not ok then err, records = records, nil end
+                if not records then
+                    statusLabel.SetText("Status: Auto Hop loi - " .. tostring(err))
+                else
+                    local target
+                    for _, record in ipairs(records) do
+                        if record.age <= MAX_AGE_AUTO and not tried[record.jobid] and record.players < MAX_PLAYERS then
+                            target = record
+                            break
+                        end
+                    end
+                    if target then
+                        tried[target.jobid] = true
+                        statusLabel.SetText(string.format("Status: Auto Hop -> %s (%d/%d)", target.name, target.players, MAX_PLAYERS))
+                        joinRecord(target)
+                        task.wait(8)
+                    else
+                        statusLabel.SetText("Status: Chua co server moi, dang doi...")
+                    end
+                end
+                task.wait(4)
+            end
+        end)
+    end)
+end
+
 getgenv().__BF_LOADED = game.JobId
