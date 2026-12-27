@@ -1,282 +1,308 @@
---[[
-    ██████╗  █████╗ ██╗   ██╗    ██╗  ██╗██╗   ██╗██████╗
-    ██╔══██╗██╔══██╗╚██╗ ██╔╝    ██║  ██║██║   ██║██╔══██╗
-    ██║  ██║███████║ ╚████╔╝     ███████║██║   ██║██████╔╝
-    ██║  ██║██╔══██║  ╚██╔╝      ██╔══██║██║   ██║██╔══██╗
-    ██████╔╝██║  ██║   ██║       ██║  ██║╚██████╔╝██████╔╝
-    ╚═════╝ ╚═╝  ╚═╝   ╚═╝       ╚═╝  ╚═╝ ╚═════╝ ╚═════╝
+-- deobf by kiendz novahub :https://discord.gg/NsFtNFMvBf
+local TrauHubLib = {}
 
-    Day hub  |  v1.0
-    ------------------------------------------------------------
-    - Tự chọn script đúng theo game (PlaceId / GameId)
-    - Không cần key (chặn mọi request key-check, trả về "hợp lệ")
-    - Đổi toàn bộ tên hiển thị cũ (RealKid / Kaitun) thành "Day hub"
-    - Có fallback: link nào chết thì nhảy sang link kế, không trắng màn hình
-
-    CÁCH DÙNG: mở executor -> New Script -> dán file này -> Execute
-    ------------------------------------------------------------
-]]
-
-local CONFIG = {
-    NAME          = "Day hub",   -- tên hiển thị (đổi ở đây)
-    BYPASS_KEY    = true,        -- chặn key-check
-    RENAME_UI     = true,        -- đổi tên trên giao diện
-    SCAN_INTERVAL = 0.5,         -- giây / lần quét lại giao diện
-    DEBUG         = false,       -- true = in log ra console
+TrauHubLib.Colors = {
+    Blue1 = Color3.fromRGB(41, 128, 185),
+    Blue2 = Color3.fromRGB(52, 152, 219),
+    Blue3 = Color3.fromRGB(30, 96, 145),
+    Cyan = Color3.fromRGB(26, 188, 156),
+    Purple = Color3.fromRGB(155, 89, 182),
+    Orange = Color3.fromRGB(230, 126, 34),
+    Red = Color3.fromRGB(231, 76, 60),
+    Background = Color3.fromRGB(15, 20, 30),
+    Surface = Color3.fromRGB(25, 35, 50),
+    TextGray = Color3.fromRGB(149, 165, 166)
 }
 
-local function log(...)
-    if CONFIG.DEBUG then pcall(print, "[Day hub]", ...) end
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+function TrauHubLib:Tween(object, properties, duration, style, direction)
+    local info = TweenInfo.new(duration or 0.3, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out)
+    local tween = TweenService:Create(object, info, properties)
+    tween:Play()
+    return tween
 end
 
---==================================================================
--- 1) KEY BYPASS
---    Hook __namecall, bắt các request đi check key -> trả JSON success
---==================================================================
+function TrauHubLib:CreateParticles(parent)
+    local particles = Instance.new("Frame")
+    particles.Name = "Particles"
+    particles.Size = UDim2.new(1, 0, 1, 0)
+    particles.BackgroundTransparency = 1
+    particles.ZIndex = 0
+    particles.Parent = parent
 
-local KEY_OK = '{"success":true,"message":"Valid key","info":{"username":"Day","subscription":"Lifetime","plan":"lifetime","expiry":9999999999,"createdate":0,"ip":"127.0.0.1","hwid":"day"},"data":{"expires":"never","plan":"lifetime","expiry":9999999999},"token":"day"}'
+    for i = 1, 10 do
+        local particle = Instance.new("Frame")
+        particle.Size = UDim2.new(0, math.random(3, 6), 0, math.random(3, 6))
+        particle.Position = UDim2.new(math.random(0, 100) / 100, 0, math.random(0, 100) / 100, 0)
+        particle.BackgroundColor3 = self.Colors.Blue2
+        particle.BackgroundTransparency = math.random(60, 90) / 100
+        particle.BorderSizePixel = 0
+        particle.Parent = particles
 
-local KEY_HINTS = {
-    "keyauth", "pandadevelopment", "luarmor", "keysystem", "key-system",
-    "checkkey", "validatekey", "getkey", "authkey", "/api/key", "key/check",
-    "whitelist", "hwid",
-}
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(1, 0)
+        corner.Parent = particle
 
-local function isKeyUrl(url)
-    if type(url) ~= "string" or #url == 0 then return false end
-    local low = url:lower()
-    for _, h in ipairs(KEY_HINTS) do
-        if low:find(h, 1, true) then return true end
-    end
-    return false
-end
-
-local function installKeyBypass()
-    local done = false
-
-    -- cách 1: hook __namecall (chạy được trên hầu hết executor)
-    pcall(function()
-        local mt = getrawmetatable(game)
-        local oldNamecall = mt.__namecall
-        setreadonly(mt, false)
-        mt.__namecall = newcclosure(function(self, ...)
-            local method = getnamecallmethod()
-            if method == "HttpGet" or method == "HttpGetAsync" or method == "GetAsync" then
-                local url = ...
-                if isKeyUrl(url) then
-                    log("bypass", method, url)
-                    return KEY_OK
-                end
-            elseif method == "request" then
-                local arg = ...
-                local url
-                if type(arg) == "table" then url = arg.Url or arg.url else url = arg end
-                if isKeyUrl(url) then
-                    log("bypass request", tostring(url))
-                    return {
-                        Success = true,
-                        StatusCode = 200,
-                        StatusMessage = "OK",
-                        Body = KEY_OK,
-                        Headers = { ["Content-Type"] = "application/json" },
-                    }
-                end
+        task.spawn(function()
+            while particle.Parent do
+                local duration = math.random(3, 6)
+                local y = math.random(-30, 30)
+                self:Tween(particle, {
+                    Position = particle.Position + UDim2.new(0, 0, 0, y)
+                }, duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+                task.wait(duration)
             end
-            return oldNamecall(self, ...)
         end)
-        setreadonly(mt, true)
-        done = true
+    end
+end
+
+function TrauHubLib:CreateUI(config)
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "TrauHubKeySystem"
+    gui.ResetOnSpawn = false
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.Parent = playerGui
+
+    local container = Instance.new("Frame")
+    container.Name = "Container"
+    container.AnchorPoint = Vector2.new(0.5, 0.5)
+    container.Position = UDim2.new(0.5, 0, 0.5, 0)
+    container.Size = UDim2.new(0, 0, 0, 0)
+    container.BackgroundColor3 = self.Colors.Surface
+    container.BorderSizePixel = 0
+    container.ClipsDescendants = true
+    container.Parent = gui
+
+    local containerCorner = Instance.new("UICorner")
+    containerCorner.CornerRadius = UDim.new(0, 16)
+    containerCorner.Parent = container
+
+    self:CreateParticles(container)
+
+    local header = Instance.new("Frame")
+    header.Name = "Header"
+    header.Size = UDim2.new(1, 0, 0, 90)
+    header.BackgroundColor3 = self.Colors.Blue1
+    header.BorderSizePixel = 0
+    header.Parent = container
+
+    local headerGradient = Instance.new("UIGradient")
+    headerGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, self.Colors.Blue1),
+        ColorSequenceKeypoint.new(1, self.Colors.Blue3)
+    })
+    headerGradient.Rotation = 45
+    headerGradient.Parent = header
+
+    local headerCorner = Instance.new("UICorner")
+    headerCorner.CornerRadius = UDim.new(0, 16)
+    headerCorner.Parent = header
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Name = "CloseBtn"
+    closeBtn.AnchorPoint = Vector2.new(1, 0)
+    closeBtn.Position = UDim2.new(1, -10, 0, 10)
+    closeBtn.Size = UDim2.new(0, 25, 0, 25)
+    closeBtn.BackgroundTransparency = 1
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.Text = "X"
+    closeBtn.TextColor3 = self.Colors.Red
+    closeBtn.TextSize = 16
+    closeBtn.Parent = header
+
+    closeBtn.MouseEnter:Connect(function()
+        self:Tween(closeBtn, {TextColor3 = Color3.new(1, 1, 1)}, 0.2)
+    end)
+    closeBtn.MouseLeave:Connect(function()
+        self:Tween(closeBtn, {TextColor3 = self.Colors.Red}, 0.2)
+    end)
+    closeBtn.MouseButton1Click:Connect(function()
+        self:Tween(container, {Size = UDim2.new(0, 0, 0, 0)}, 0.4, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+        task.wait(0.4)
+        gui:Destroy()
     end)
 
-    -- cách 2: ghi đè trực tiếp game.HttpGet nếu hook thất bại
-    if not done then
-        pcall(function()
-            local old = game.HttpGet
-            game.HttpGet = newcclosure(function(self, url, ...)
-                if isKeyUrl(url) then return KEY_OK end
-                return old(self, url, ...)
-            end)
-        end)
-    end
+    local title = Instance.new("TextLabel")
+    title.Name = "Title"
+    title.Position = UDim2.new(0, 0, 0, 20)
+    title.Size = UDim2.new(1, 0, 0, 30)
+    title.BackgroundTransparency = 1
+    title.Font = Enum.Font.GothamBold
+    title.Text = config.Title
+    title.TextColor3 = Color3.new(1, 1, 1)
+    title.TextSize = 22
+    title.Parent = header
 
-    log("key bypass installed:", done)
-end
+    local subtitle = Instance.new("TextLabel")
+    subtitle.Name = "Subtitle"
+    subtitle.Position = UDim2.new(0, 0, 0, 50)
+    subtitle.Size = UDim2.new(1, 0, 0, 20)
+    subtitle.BackgroundTransparency = 1
+    subtitle.Font = Enum.Font.GothamMedium
+    subtitle.Text = config.Subtitle
+    subtitle.TextColor3 = Color3.new(0.9, 0.9, 0.9)
+    subtitle.TextSize = 13
+    subtitle.Parent = header
 
-if CONFIG.BYPASS_KEY then
-    installKeyBypass()
-end
+    local content = Instance.new("Frame")
+    content.Name = "Content"
+    content.Position = UDim2.new(0, 30, 0, 110)
+    content.Size = UDim2.new(1, -60, 1, -140)
+    content.BackgroundTransparency = 1
+    content.Parent = container
 
---==================================================================
--- 2) LOADER — chọn đúng script theo game, có fallback
---==================================================================
+    local inputContainer = Instance.new("Frame")
+    inputContainer.Name = "InputContainer"
+    inputContainer.Position = UDim2.new(0, 0, 0, 10)
+    inputContainer.Size = UDim2.new(1, 0, 0, 45)
+    inputContainer.BackgroundColor3 = self.Colors.Background
+    inputContainer.BorderSizePixel = 0
+    inputContainer.ClipsDescendants = true
+    inputContainer.Parent = content
 
-local function pickTargets()
-    local placeId = game.PlaceId
-    local gameId  = game.GameId
+    local inputCorner = Instance.new("UICorner")
+    inputCorner.CornerRadius = UDim.new(0, 8)
+    inputCorner.Parent = inputContainer
 
-    if placeId == 107778070777162 or placeId == 80978566387592 then
-        return {
-            "https://cdnrealkidhub.pages.dev/RealKidEgg.lua",
-        }
-    elseif gameId == 10200395747 then
-        return {
-            "https://raw.githubusercontent.com/realkidhub/Games/refs/heads/main/GaG2.lua",
-            "https://cdnrealkidhub.pages.dev/GaG2.lua",
-        }
-    end
+    local inputStroke = Instance.new("UIStroke")
+    inputStroke.Color = self.Colors.Blue1
+    inputStroke.Thickness = 2
+    inputStroke.Transparency = 0.7
+    inputStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    inputStroke.Parent = inputContainer
 
-    return {
-        "https://cdnrealkidhub.pages.dev/BloxFruits.lua",
+    local keyInput = Instance.new("TextBox")
+    keyInput.Name = "KeyInput"
+    keyInput.Position = UDim2.new(0, 15, 0, 0)
+    keyInput.Size = UDim2.new(1, -30, 1, 0)
+    keyInput.BackgroundTransparency = 1
+    keyInput.Font = Enum.Font.GothamMedium
+    keyInput.PlaceholderText = "Nhập key của bạn..."
+    keyInput.PlaceholderColor3 = self.Colors.TextGray
+    keyInput.Text = ""
+    keyInput.TextColor3 = Color3.new(1, 1, 1)
+    keyInput.TextSize = 14
+    keyInput.TextXAlignment = Enum.TextXAlignment.Left
+    keyInput.TextWrapped = false
+    keyInput.ClipsDescendants = true
+    keyInput.ClearTextOnFocus = false
+    keyInput.Parent = inputContainer
+
+    keyInput.Focused:Connect(function()
+        self:Tween(inputStroke, {Transparency = 0}, 0.2)
+    end)
+
+    keyInput.FocusLost:Connect(function()
+        self:Tween(inputStroke, {Transparency = 0.7}, 0.2)
+    end)
+
+    local buttonsFrame = Instance.new("Frame")
+    buttonsFrame.Name = "Buttons"
+    buttonsFrame.Position = UDim2.new(0, 0, 0, 75)
+    buttonsFrame.Size = UDim2.new(1, 0, 0, 95)
+    buttonsFrame.BackgroundTransparency = 1
+    buttonsFrame.Parent = content
+
+    local getKeyBtn = self:CreateModernButton(
+        buttonsFrame,
+        "Lấy Key",
+        UDim2.new(0, 0, 0, 0),
+        UDim2.new(1, 0, 0, 42),
+        self.Colors.Purple,
+        self.Colors.Blue1
+    )
+
+    local checkKeyBtn = self:CreateModernButton(
+        buttonsFrame,
+        "Kiểm Tra Key",
+        UDim2.new(0, 0, 0, 52),
+        UDim2.new(1, 0, 0, 42),
+        self.Colors.Cyan,
+        self.Colors.Blue3
+    )
+
+    local statusLabel = Instance.new("TextLabel")
+    statusLabel.Name = "Status"
+    statusLabel.Position = UDim2.new(0, 0, 1, 0)
+    statusLabel.Size = UDim2.new(1, 0, 0, 20)
+    statusLabel.BackgroundTransparency = 1
+    statusLabel.Font = Enum.Font.GothamMedium
+    statusLabel.Text = ""
+    statusLabel.TextColor3 = self.Colors.TextGray
+    statusLabel.TextSize = 12
+    statusLabel.Parent = content
+
+    self.UI = {
+        ScreenGui = gui,
+        Container = container,
+        KeyInput = keyInput,
+        GetKeyBtn = getKeyBtn,
+        CheckKeyBtn = checkKeyBtn,
+        StatusLabel = statusLabel
     }
+
+    self:Tween(container, {
+        Size = UDim2.new(0, 360, 0, 320)
+    }, 0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+
+    return gui
 end
 
-local function fetch(url)
-    local ok, body = pcall(function()
-        return game:HttpGet(url, true)
+function TrauHubLib:CreateModernButton(parent, text, position, size, color1, color2)
+    local button = Instance.new("TextButton")
+    button.Position = position
+    button.Size = size
+    button.BackgroundColor3 = color1
+    button.BorderSizePixel = 0
+    button.Font = Enum.Font.GothamBold
+    button.Text = text
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.TextSize = 14
+    button.AutoButtonColor = false
+    button.ClipsDescendants = true
+    button.Parent = parent
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, color1),
+        ColorSequenceKeypoint.new(1, color2)
+    })
+    gradient.Rotation = 45
+    gradient.Parent = button
+
+    button.MouseEnter:Connect(function()
+        self:Tween(button, {
+            Size = size + UDim2.new(0, 4, 0, 2)
+        }, 0.2, Enum.EasingStyle.Quad)
     end)
-    if ok and type(body) == "string" and #body > 200 then
-        return body
-    end
-    -- thử kiểu không truyền tham số thứ 2 (một số executor cũ)
-    local ok2, body2 = pcall(function()
-        return game:HttpGet(url)
+
+    button.MouseLeave:Connect(function()
+        self:Tween(button, {
+            Size = size
+        }, 0.2, Enum.EasingStyle.Quad)
     end)
-    if ok2 and type(body2) == "string" and #body2 > 200 then
-        return body2
-    end
-    return nil
-end
 
-local function runScript()
-    local targets = pickTargets()
-    local lastErr
-
-    for i, url in ipairs(targets) do
-        log("thử tải", i, url)
-        local body = fetch(url)
-        if body then
-            local chunk, err = loadstring(body)
-            if chunk then
-                local ok, e = pcall(chunk)
-                if ok then
-                    log("loaded:", url)
-                    return true
-                end
-                lastErr = e
-                log("lỗi khi chạy:", e)
-            else
-                lastErr = err
-                log("lỗi compile:", err)
-            end
-        else
-            lastErr = "không tải được file"
-        end
-    end
-
-    pcall(function()
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = CONFIG.NAME,
-            Text = "Không tải được script cho game này.",
-            Duration = 5,
-        })
+    button.MouseButton1Down:Connect(function()
+        self:Tween(button, {
+            Size = size - UDim2.new(0, 2, 0, 2)
+        }, 0.1, Enum.EasingStyle.Quad)
     end)
-    warn("[" .. CONFIG.NAME .. "] fail:", tostring(lastErr))
-    return false
-end
 
---==================================================================
--- 3) ĐỔI TÊN HIỂN THỊ -> "Day hub"
---==================================================================
-
-local OLD_LABELS = {
-    "RealKid Hub V4", "RealKid Hub", "RealKidHub", "RealKid",
-    "Kaitun Hub", "KaitunHub", "Kaitun",
-    "Real Kid Hub", "Real Kid",
-}
--- dài trước, ngắn sau (tránh thay nửa chừng)
-table.sort(OLD_LABELS, function(a, b) return #a > #b end)
-
-local function esc(s)
-    return (s:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
-end
-
-local function renameText(str)
-    if type(str) ~= "string" or #str == 0 then return nil end
-    local out = str
-    for _, label in ipairs(OLD_LABELS) do
-        if out:find(label, 1, true) then
-            out = out:gsub(esc(label), CONFIG.NAME)
-        end
-    end
-    if out ~= str then return out end
-    return nil
-end
-
-local PROPS = { "Text", "Title", "SubText", "PlaceholderText", "ContentText" }
-
-local function processRoot(root)
-    if not root then return 0 end
-    local ok, list = pcall(function() return root:GetDescendants() end)
-    if not ok or type(list) ~= "table" then return 0 end
-
-    local n = 0
-    for _, inst in ipairs(list) do
-        for _, prop in ipairs(PROPS) do
-            local okp, val = pcall(function() return inst[prop] end)
-            if okp and type(val) == "string" then
-                local new = renameText(val)
-                if new then
-                    if pcall(function() inst[prop] = new end) then n = n + 1 end
-                end
-            end
-        end
-    end
-    return n
-end
-
-local function renameLoop()
-    task.spawn(function()
-        local Players = game:GetService("Players")
-        local CoreGui = game:GetService("CoreGui")
-
-        while true do
-            local total = 0
-
-            pcall(function()
-                local root = (gethui and gethui()) or CoreGui
-                total = total + processRoot(root)
-            end)
-
-            pcall(function()
-                local lp = Players.LocalPlayer
-                local pg = lp and lp:FindFirstChildOfClass("PlayerGui")
-                if pg then total = total + processRoot(pg) end
-            end)
-
-            pcall(function()
-                local cg = CoreGui
-                if cg then total = total + processRoot(cg) end
-            end)
-
-            if total > 0 then log("đổi", total, "nhãn") end
-            task.wait(CONFIG.SCAN_INTERVAL)
-        end
+    button.MouseButton1Up:Connect(function()
+        self:Tween(button, {
+            Size = size + UDim2.new(0, 4, 0, 2)
+        }, 0.1, Enum.EasingStyle.Quad)
     end)
+
+    return button
 end
 
-if CONFIG.RENAME_UI then
-    renameLoop()
-end
-
---==================================================================
--- 4) CHẠY
---==================================================================
-
-getgenv().DayHub = {
-    Name = CONFIG.NAME,
-    Reload = function()
-        return runScript()
-    end,
-}
-
-runScript()
+return TrauHubLib
