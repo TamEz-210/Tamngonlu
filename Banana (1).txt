@@ -675,7 +675,7 @@ getgenv().__BF_Track(game:GetService("Players").LocalPlayer.Idled:Connect(functi
 end))
 local A =
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/obiiyeuem/vthangsitink/refs/heads/main/zzzz.lua"))()
-Main = guardUI(A.CreateMain({ Title = "Blox Fruit", Desc = "v2 - Blox Fruit by Tam" }), "Main")
+Main = guardUI(A.CreateMain({ Title = "Blox Fruit by me", Desc = "v2 - Blox Fruit by Tam" }), "Main")
 PageShop = Main.CreatePage({ Page_Name = "Shop", Page_Title = "Shop" })
 getgenv().Options = A.Options
 SectionShopMisc = PageShop.CreateSection("Misc Shop")
@@ -3090,6 +3090,40 @@ spawn(function()
 end)
 LocalPlayerMain = Main.CreatePage({ Page_Name = "LocalPlayer", Page_Title = "LocalPlayer" })
 SectionLocalPlayerMain = LocalPlayerMain.CreateSection("Local Player")
+-- [BananaFix] Fallback translator: script uses ToshiroXzkTranslator without loading it,
+-- which threw an error here and stopped every page after "LocalPlayer" from being created.
+do
+	local _tr = getgenv().ToshiroXzkTranslator
+	if type(_tr) ~= "table" then
+		_tr = ToshiroXzkTranslator
+	end
+	if type(_tr) ~= "table" then
+		local _langs = { Vietnamese = true, English = true, ["Chinese (Simplified)"] = true }
+		_tr = {
+			Langs = _langs,
+			LangList = { "Vietnamese", "English", "Chinese (Simplified)" },
+			SelectLang = function(v)
+				if _langs[v] then
+					getgenv().ToshiroXzkLang = v
+				end
+			end,
+			GetLang = function()
+				return getgenv().ToshiroXzkLang or "Vietnamese"
+			end,
+			SetEnabled = function(v)
+				getgenv().ToshiroXzkTransOn = v == true
+			end,
+			IsEnabled = function()
+				return getgenv().ToshiroXzkTransOn == true
+			end,
+			Translate = function(s)
+				return s
+			end,
+		}
+	end
+	getgenv().ToshiroXzkTranslator = _tr
+	ToshiroXzkTranslator = _tr
+end
 local savedLang = Settings["Translate Language"]
 if not ToshiroXzkTranslator.Langs[savedLang] then
 	savedLang = "Vietnamese"
