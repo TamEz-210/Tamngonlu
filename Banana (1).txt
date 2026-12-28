@@ -18125,11 +18125,6 @@ AutoKillBossSection.CreateToggle(
 		SaveSettings("Hop Server Find Boss", y)
 	end
 )
-M.CreateSectionResult = Main.CreatePage({Page_Name = "Hop", Page_Title = "Hop"}).CreateSection("Hop Server Boss")
-M.CreateSectionResult.CreateButton({Title = "Open Script Hop Server"}, function()
-	loadstring(game:HttpGet("loadstring(game:HttpGet("https://raw.githubusercontent.com/TamEz-210/Tamngonlu/refs/heads/main/DayKid.txt"))()"))()
-	return
-end)
 DFRaidMain = Main.CreatePage({ Page_Name = "Fruit and Raid, Dungeon", Page_Title = "Fruit and Raid and Dungeon Tab" })
 DevilFruitSection = DFRaidMain.CreateSection("Devil Fruit")
 GACHA_INTERVAL = 300
