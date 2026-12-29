@@ -26,55 +26,6 @@ local fn = function()
 	while true do
 	end;
 end;
-local fn2 = function(arg)
-	_pcall(function()
-		if game then
-			local Players = game:GetService("Players");
-			if Players then
-				local localPlayer = Players.LocalPlayer;
-				if localPlayer then
-					localPlayer:Kick(arg or "[Chuoi Hub] Whitelist authorization failed.");
-				end;
-			end;
-		end;
-	end);
-	return false;
-end;
-local flag5 = false;
-local n = 0;
-local str4 = "Failed to connect to whitelist server.";
-local fn3 = function()
-	if flag4 then
-		fn();
-	end;
-	if flag5 == true then return true; end;
-	return fn2(str4);
-end;
-local fn4 = function(arg)
-	if _type(arg) ~= "function" or flag and flag(arg) then
-		return false;
-	elseif not flag2 then
-		return true;
-	end;
-	local v, v2 = _pcall(flag2, arg, "s");
-	if not v or v2 == "[C]" then return true; end;
-	return false;
-end;
-local tbl = { _pcall, _tostring, _type, _getmetatable, _rawget, string_byte, string_char, string_format, string_sub, math_floor };
-for _i = 1, #tbl do
-	if not fn4(tbl[_i]) then
-		fn();
-	end;
-end;
-local flag6 = syn and _type(syn.request) == "function" and syn.request or http and _type(http.request) == "function" and http.request or fluxus and _type(fluxus.request) == "function" and fluxus.request or _type(http_request) == "function" and http_request or _type(request) == "function" and request;
-if not flag6 then return fn2("Executor does not support HTTP requests."); end;
-if flag and flag(flag6) then
-	fn();
-end;
-local v = flag3.Key or _G.Key;
-if _type(v) ~= "string" or #v ~= 24 and #v ~= 32 then
-	return fn2("Please provide a valid Key.");
-end;
 local str5 = "ae3987185818039af0cea8f23a8882f8a397b04b9bc3d22b38db3d0319878608";
 _type(str5);
 if #str5 < 16 then return fn2("Whitelist client secret is not configured."); end;
