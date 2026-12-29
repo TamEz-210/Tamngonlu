@@ -49,8 +49,8 @@ local tbl = {
 			Version = "2.0",
 			Themes = {
 				Violet = {
-					Color3.new(0.48627451062202454, 0.37647059559822083, 0.96470588445663452),
-					Color3.new(0.38431373238563538, 0.57254904508590698, 0.96470588445663452),
+					Color3.new(0.60784316062927246, 0.36078432202339172, 1),
+					Color3.new(0.75686275959014893, 0.51764708757400513, 0.98823529481887817),
 				},
 				Rose = {
 					Color3.new(0.89411765336990356, 0.36078432202339172, 0.53333336114883423),
@@ -376,7 +376,7 @@ local tbl = {
 				tbl5 = arg2
 
 				tbl5 = tbl5 or {}
-				name = tbl5.Name or "Day Hub"
+				name = tbl5.Name or "Day"
 				subtitle = tbl5.Subtitle or "premium"
 				local violet = tbl2.Themes[tbl5.Theme or "Violet"] or tbl2.Themes.Violet
 				accent = tbl5.Accent or violet[1]
@@ -46116,7 +46116,7 @@ setreadonly(gg, true)
 			Window = lua:CreateWindow({
 				Name = "Day Hub",
 				Subtitle = "Blox Fruits",
-				Theme = "Ice",
+				Theme = "Violet",
 				ToggleKey = Enum.KeyCode.LeftControl,
 				Effects = false,
 			})
@@ -178258,7 +178258,7 @@ setreadonly(gg, true)
 
 	Window:Notify({
 		Title = "Script Đã Tải Xong",
-		Text = fn9("Thank For Used Kasumi Hub"),
+		Text = fn9("Biết điều đưa tao 500k"),
 		Image = "rbxassetid://109312391453397",
 		Duration = 5,
 	})
