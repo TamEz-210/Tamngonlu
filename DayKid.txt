@@ -46115,7 +46115,7 @@ setreadonly(gg, true)
 
 			Window = lua:CreateWindow({
 				Name = "Day Hub",
-				Subtitle = "Blox Fruits",
+				Subtitle = "Blox Fruits by Tam",
 				Theme = "Violet",
 				ToggleKey = Enum.KeyCode.LeftControl,
 				Effects = false,
