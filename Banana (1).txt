@@ -1,4 +1,4 @@
-local str = "d3b34521ffde9904b7d17672a9d61c76";
+local str = "Free";
 local str2 = "8.0";
 local str3 = "https://banana-hub.xyz" .. "/api/v8/check";
 local _pcall = pcall;
@@ -33,7 +33,6 @@ local fn2 = function(arg)
 			if Players then
 				local localPlayer = Players.LocalPlayer;
 				if localPlayer then
-					localPlayer:Kick(arg or "[Chuoi Hub] Whitelist authorization failed.");
 				end;
 			end;
 		end;
@@ -1592,7 +1591,7 @@ if getgenv().__BF_UiVietnamese then
 end;
 getgenv().__BF_MARK("UI library downloaded");
 BFBoot("Building the menu");
-Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit by Tam" });
+Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit" });
 local tbl4 = {};
 setmetatable(tbl4, {
 	__index = function()
@@ -1703,7 +1702,7 @@ getgenv().tablefruitausea3 = {};
 whitelistedfruit = {};
 TableDevilFruit = {};
 CheapFruitPrice = {};
-if type(str6) ~= "string" or str6 ~= "route:mainbf:d3b34521ffde9904b7d17672a9d61c76" then
+if type(str6) ~= "string" or str6 ~= "route:mainbf:Free" then
 	return fn2("Script updated. Please execute the latest version.");
 end;
 local v15, v16, fn20, n7, tbl7, tbl8;
