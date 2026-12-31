@@ -667,7 +667,7 @@ repeat
 	task.wait();
 until localPlayer.Team or localPlayer.PlayerGui:FindFirstChild("TeamSelection") or os.clock() - v11 > 1;
 local str7 = Settings["Select Team"] == "Pirate" and "Pirates" or "Marines";
-local n = 0; -- Fix: initialize team-selection retry counter before n += 1
+local n = 0; -- initialize team-selection retry counter
 while not localPlayer.Team do
 	if os.clock() - v11 > 90 then
 		ReportLoadFail("Select team", "no team after 90s and " .. n .. " tries, the game did not finish loading, please rejoin");
@@ -1162,7 +1162,7 @@ if getgenv().__BF_UiVietnamese then
 end;
 getgenv().__BF_MARK("UI library downloaded");
 BFBoot("Building the menu");
-Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit by Tam" });
+Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit" });
 local tbl4 = {};
 setmetatable(tbl4, {
 	__index = function()
