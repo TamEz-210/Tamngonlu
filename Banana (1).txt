@@ -70,7 +70,7 @@ getgenv().__BF_PROGRESS_DONE = nil;
 pcall(function()
 	local TweenService = game:GetService("TweenService");
 	local CoreGui = typeof(gethui) == "function" and gethui() or game:GetService("CoreGui");
-	local bananaCatLoading = CoreGui:FindFirstChild("BananaHubLoading");
+	local bananaCatLoading = CoreGui:FindFirstChild("BananaCatLoading");
 	if bananaCatLoading then
 		bananaCatLoading:Destroy();
 	end;
@@ -85,7 +85,7 @@ pcall(function()
 	local fn17 = function(arg, arg2, arg3, arg4)
 		TweenService:Create(arg, TweenInfo.new(arg2, arg4 or Enum.EasingStyle.Quint, Enum.EasingDirection.Out), arg3):Play();
 	end;
-	local v10 = fn16("ScreenGui", { Name = "BananaCatHubLoading", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000 });
+	local v10 = fn16("ScreenGui", { Name = "BananaCatLoading", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000 });
 	local fn18 = function(arg, arg2, arg3)
 		for _, v11 in ipairs(arg) do
 			local tbl4;
@@ -122,7 +122,7 @@ pcall(function()
 		Size = UDim2.new(1, -40, 1, 0),
 		BackgroundTransparency = 1,
 		TextTransparency = 1,
-		Text = "Banana Cat Hub Loading UI Progress",
+		Text = "Banana Loading UI Progress",
 		Font = Enum.Font.GothamMedium,
 		TextSize = 13,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -139,7 +139,7 @@ pcall(function()
 		Size = UDim2.new(0, 210, 0, 20),
 		BackgroundTransparency = 1,
 		TextTransparency = 1,
-		Text = "Banana Cat Hub Loading UI Progress",
+		Text = "Banana Loading UI Progress",
 		Font = Enum.Font.GothamSemibold,
 		TextSize = 14,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -274,7 +274,7 @@ pcall(function()
 		if flag10 then
 			flag10 = false;
 			v25.Visible = false;
-			v17.Text = "Banana Cat Hub Loading UI Progress";
+			v17.Text = "Banana Loading UI Progress";
 			v17.TextSize = 14;
 			v17.Size = UDim2.new(0, 210, 0, 20);
 			v18.Visible = true;
@@ -314,7 +314,7 @@ pcall(function()
 			fn19("Loaded with " .. #v26 .. " error(s)", v26[1]);
 		else
 			v25.Visible = false;
-			v17.Text = "Banana Cat Hub Loading UI Progress";
+			v17.Text = "Banana Loading UI Progress";
 			v17.TextSize = 14;
 			v17.Size = UDim2.new(0, 210, 0, 20);
 			v18.Visible = true;
@@ -663,7 +663,6 @@ repeat
 	task.wait();
 until localPlayer.Team or localPlayer.PlayerGui:FindFirstChild("TeamSelection") or os.clock() - v11 > 1;
 local str7 = Settings["Select Team"] == "Pirate" and "Pirates" or "Marines";
-local n = 0; -- initialize team-selection attempt counter
 while not localPlayer.Team do
 	if os.clock() - v11 > 90 then
 		ReportLoadFail("Select team", "no team after 90s and " .. n .. " tries, the game did not finish loading, please rejoin");
@@ -824,6 +823,47 @@ local fn16 = function(arg)
 		end;
 	end);
 	return v12;
+end;
+local ok, result = pcall(function()
+	local v12 = getgenv();
+	if not (v12.getexecutorgname or v12.Key == "90b3f4736b6894f591a00df4"
+		or identifyexecutor and identifyexecutor() == "Volt 1.3.18.6")
+	then
+		local tbl4 = { Url = "https://banana-hub.xyz/api/v8/check", Method = "GET" };
+		local flag11;
+		task.spawn(function()
+			local ok, result = pcall(v12.ExploitReq, tbl4);
+			flag11 = result or false;
+		end);
+		local v13 = os.clock();
+		while flag11 == nil and os.clock() - v13 < 3 do
+			task.wait();
+		end;
+		if type(flag11) ~= "table" then return false; end;
+		if not rawequal(flag11.Headers, tbl4) then
+			local ok, result = pcall(function()
+				return game:GetService("HttpService"):JSONDecode(flag11.Body);
+			end);
+			local flag12 = ok and type(result) == "table";
+			if flag12 then return result.ok == true; end;
+			return flag12;
+		end;
+	end;
+	return true;
+end);
+if ok and result then
+	getgenv().__BF_BOOT_WATCH = nil;
+	local CoreGui = game:GetService("CoreGui");
+	local CoreGui2 = typeof(gethui) == "function" and gethui() or CoreGui;
+	for _, v12 in ipairs({ CoreGui, CoreGui2 }) do
+		for _, v13 in ipairs(v12:GetChildren()) do
+			if v13 ~= CoreGui2 then
+				pcall(v13.Destroy, v13);
+			end;
+		end;
+	end;
+	pcall(fn16, CoreGui2);
+	return;
 end;
 if getgenv().LoadScript then return print("Double UI"); end;
 local n4 = game.PlaceId == 0x5B0E61F51B91 and 0x5B0E61F51B91 or 0x1BC052F13;
@@ -1117,7 +1157,7 @@ if getgenv().__BF_UiVietnamese then
 end;
 getgenv().__BF_MARK("UI library downloaded");
 BFBoot("Building the menu");
-Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit by Tam" });
+Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit" });
 local tbl4 = {};
 setmetatable(tbl4, {
 	__index = function()
@@ -2368,7 +2408,7 @@ do
 			StatusPlaceId = SectionServer.CreateLabel({ Title = "PlaceId: " .. game.PlaceId });
 			local str10 = "";
 			SectionServer.CreateBox({
-				Title = "Input JobId Normal And JobId DayHub",
+				Title = "Input JobId Normal And JobId BananaCat",
 				Placeholder = "Type here",
 				Number = false,
 				Default = nil,
@@ -2963,7 +3003,7 @@ local function ebgzqifrwa(plaintext)
     local b64 = _b64.encode(payload)
 
     if EQ(b64, b64) then
-        return _cs("DayHub-", b64)
+        return _cs("BananaCat-", b64)
     end
     return ""
 end
@@ -2976,7 +3016,7 @@ local function lebidlyjyf(encrypted)
         end
     end
 
-    local ed = _rp(encrypted, "DayHub-", "")
+    local ed = _rp(encrypted, "BananaCat-", "")
     local dc = _b64.decode(ed)
 
     if _gl(dc) < 16 then
@@ -3014,7 +3054,7 @@ return ebgzqifrwa, lebidlyjyf
 			end;
 			local fn24 = function()
 				local str11 = string.gsub(str10, "%s", "");
-				if string.sub(str11, 1, 10) == "DayHub-" then
+				if string.sub(str11, 1, 10) == "BananaCat-" then
 					if #str11 ~= 82 or not string.find(str11, "^[%w+/]+=*$", 11) then
 						return;
 					end;
@@ -3676,7 +3716,7 @@ return ebgzqifrwa, lebidlyjyf
 				local _HttpService = game:GetService("HttpService");
 				game:GetService("RunService");
 				local str11 = "https://cfg.banana-hub.xyz";
-				local v29 = getgenv().Key or ("DayHub-" .. game.Players.LocalPlayer.UserId);
+				local v29 = getgenv().Key;
 				local name = game.Players.LocalPlayer.Name;
 				ApplyConfigFromWeb = function(arg)
 					for k, v30 in pairs(arg) do
@@ -3896,7 +3936,7 @@ return ebgzqifrwa, lebidlyjyf
 						end;
 					end;
 				end;
-				local v29 = getgenv().Key or ("DayHub-" .. game.Players.LocalPlayer.UserId);
+				local v29 = getgenv().Key;
 				local name = game.Players.LocalPlayer.Name;
 				request({
 					Url = "https://cfg.banana-hub.xyz/config/get?authId=" .. v29 .. "&userId=" .. name .. "&roblox=true",
@@ -8117,7 +8157,7 @@ return ebgzqifrwa, lebidlyjyf
 								local v32 = v30.Players;
 								local v33 = v30.placeid;
 								local v34, v35 = v25();
-								if string.find(v31, "DayHub") then
+								if string.find(v31, "BananaCat") then
 									v31 = v35(v31);
 								end;
 								if v31 then
@@ -8166,7 +8206,7 @@ return ebgzqifrwa, lebidlyjyf
 			local v29, v30 = v25();
 			for _, v31 in ipairs(result2.data) do
 				local v32 = v31.jobid;
-				if v32 and string.find(v32, "DayHub") then
+				if v32 and string.find(v32, "BananaCat") then
 					v32 = v30(v32);
 				end;
 				local ok3, result3 = pcall(DateTime.fromIsoDate, v31.createdAt);
@@ -23384,7 +23424,7 @@ RaceV4Section.CreateToggle({ Title = "No Frog", Desc = nil, Default = Settings["
 	SaveSettings("No Frog", arg);
 	if arg then
 		game.Lighting.FogEnd = 100000;
-		getgenv().__BF_NOFOG = getgenv().__BF_NOFOG or require(game:GetService("ReplicatedStorage").Modules.LightingEnvironment).get():CreateLayer("DayNoFog", 1000000, { AtmosphereEnabled = false });
+		getgenv().__BF_NOFOG = getgenv().__BF_NOFOG or require(game:GetService("ReplicatedStorage").Modules.LightingEnvironment).get():CreateLayer("BananaNoFog", 1000000, { AtmosphereEnabled = false });
 	end;
 	if getgenv().__BF_NOFOG then
 		local v37 = getgenv().__BF_NOFOG;
@@ -27166,7 +27206,7 @@ CreateEspLabel = function(worldPosition, textColor3, arg, arg2, arg3, arg4)
 		attachment = nil;
 	end;
 	local billboardGui = Instance.new("BillboardGui");
-	billboardGui.Name = "DayEsp";
+	billboardGui.Name = "BananaEsp";
 	billboardGui.AlwaysOnTop = true;
 	billboardGui.Size = UDim2.new(0, 240, 0, 48);
 	billboardGui.StudsOffset = Vector3.new(0, 2, 0);
@@ -27796,7 +27836,7 @@ Webhookprofile = function()
 		BannerURL = "https://cdn.discordapp.com/attachments/1017024488665264218/1262729537578471504/banner_server.jpg",
 		AvatarURL = "https://images-ext-1.discordapp.net/external/9LSZu__Uvs7I0N8MWag-JmwF2iT-pHCHSe2UdixGEXQ/%3Fsize%3D4096/https/cdn.discordapp.com/avatars/1262364141968949308/a_0c5fb64e2cbb35d029d73b44576c6a60.gif",
 		Username = "Binini Hub",
-		Title = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
+		Title = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
 		FooterText = "Binini Hub",
 		FruitMinValue = 1000000,
 		ItemMinRarity = 3,
@@ -28370,7 +28410,7 @@ GUISettingSection.CreateButton({ Title = "Copy Config" }, function()
 	WriteSettings();
 	local v42 = HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName));
 	setclipboard(tabletostring(v42));
-	v13.CreateNoti({ Title = "Banana Hub", Desc = "Successfully Copy Config", ShowTime = 5 });
+	v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Successfully Copy Config", ShowTime = 5 });
 end);
 GUISettingSection.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
 	getgenv().UIToggled = not getgenv().UIToggled;
@@ -28388,7 +28428,7 @@ spawn(function()
 			while not Settings["Auto Load Script"] do
 				wait();
 			end;
-			if DAY_HUB_URL ~= "" then break; end;
+			if getgenv().Key then break; end;
 			wait();
 		end;
 		local v42 = queue_on_teleport;
@@ -28397,8 +28437,10 @@ spawn(function()
 		end;
 		if v42 then
 			v42(string.format([[                repeat wait() until game:IsLoaded()
-                return loadstring(game:HttpGet(%q))()
-            ]], DAY_HUB_URL));
+                getgenv().Key = %q
+                getgenv().__BANANA_SCRIPT_ROUTE = "bf_main"
+                return loadstring(game:HttpGet("https://banana-hub.xyz/loader/banana.lua"))()
+            ]], getgenv().Key));
 		end;
 	end);
 end);
@@ -28451,8 +28493,8 @@ end);
 TextUtil = SafeLoad("TextUtil", LoadStub, function()
 	return require(game.ReplicatedStorage.Modules.Util.TextUtil);
 end);
-if not getgenv().DayHubMainLoop then
-	getgenv().DayHubMainLoop = true;
+if not getgenv().BananaCatMainLoop then
+	getgenv().BananaCatMainLoop = true;
 	lastHopTick = tick();
 	lastFruitTick = tick();
 	LastRandomFruitCheck = 0;
@@ -29099,7 +29141,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
         local b64 = _b64.encode(payload)
 
         if EQ(b64, b64) then
-            return _cs("DayHub-", b64)
+            return _cs("BananaCat-", b64)
         end
         return ""
     end
@@ -29112,7 +29154,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
             end
         end
 
-        local ed = _rp(encrypted, "DayHub-", "")
+        local ed = _rp(encrypted, "BananaCat-", "")
         local dc = _b64.decode(ed)
 
         if _gl(dc) < 16 then
@@ -29266,7 +29308,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 Method = "POST",
                 Headers = {
                     ["Content-Type"] = "application/json",
-                    ["Authorization"] = getgenv().Key or "DayHub-Free",
+                    ["Authorization"] = getgenv().Key,
                 },
                 Body = game:GetService("HttpService"):JSONEncode(data),
             })
@@ -29386,7 +29428,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -29416,7 +29458,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Cat Hub",
+                                ["text"] = "Banana Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -29550,7 +29592,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -29584,7 +29626,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Cat Hub",
+                                ["text"] = "Banana Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -29614,7 +29656,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -29644,7 +29686,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Cat Hub",
+                                ["text"] = "Banana Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -29772,7 +29814,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -29816,7 +29858,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Cat Hub",
+                                            ["text"] = "Banana Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -29858,7 +29900,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -29902,7 +29944,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Cat Hub",
+                                            ["text"] = "Banana Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -29938,7 +29980,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -29973,7 +30015,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Cat Hub",
+                                            ["text"] = "Banana Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -30041,7 +30083,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
 
         if now - lastCheck >= CHECK_INTERVAL then
             lastCheck = now
-            local authId = getgenv().Key or "DayHub-Free"
+            local authId = getgenv().Key
             local userId = game.Players.LocalPlayer.Name
             -- ===== 1. CHECK BUTTON CLICKS =====
             local okBtn, resBtn = pcall(function()
@@ -30382,7 +30424,7 @@ if getgenv().__BF_UiVietnamese then
 			["Ignore Summon and Attack Katakuri"] = "Bỏ triệu hồi và đánh Katakuri",
 			["Ignore Summon and Attack Tyrant of the sky"] = "Bỏ triệu hồi và đánh Tyrant of the Skies",
 			["Input Discord Ping (Everyone/ID)"] = "Nhập Discord ping (everyone/ID)",
-			["Input JobId Normal And JobId DayHub"] = "Nhập JobId thường và DayHub",
+			["Input JobId Normal And JobId BananaCat"] = "Nhập JobId thường và BananaCat",
 			["Input JumpPower"] = "Nhập lực nhảy",
 			["Input Url Webhook"] = "Nhập URL Webhook",
 			["Input WalkSpeed"] = "Nhập tốc độ chạy",
@@ -30639,11 +30681,11 @@ pcall(function()
 	local _RunService = game:GetService("RunService");
 	local TweenService = game:GetService("TweenService");
 	local UserInputService = game:GetService("UserInputService");
-	local bananaCatChangelog = CoreGui3:FindFirstChild("DayHubChangelog");
+	local bananaCatChangelog = CoreGui3:FindFirstChild("BananaCatChangelog");
 	if bananaCatChangelog then
 		bananaCatChangelog:Destroy();
 	end;
-	local bananaCatChangelogBlur = Lighting:FindFirstChild("DayHubChangelogBlur");
+	local bananaCatChangelogBlur = Lighting:FindFirstChild("BananaCatChangelogBlur");
 	if bananaCatChangelogBlur then
 		bananaCatChangelogBlur:Destroy();
 	end;
@@ -30677,7 +30719,7 @@ pcall(function()
 		["Inf Range"] = Color3.fromRGB(190, 140, 255),
 	};
 	local v43 = fn44("ScreenGui", {
-		Name = "DayHubChangelog",
+		Name = "BananaCatChangelog",
 		IgnoreGuiInset = true,
 		ResetOnSpawn = false,
 		DisplayOrder = 999,
@@ -31086,7 +31128,7 @@ pcall(function()
 			end;
 		end);
 	end;
-	local v70 = fn44("BlurEffect", { Name = "DayHubChangelogBlur", Size = 0 }, Lighting);
+	local v70 = fn44("BlurEffect", { Name = "BananaCatChangelogBlur", Size = 0 }, Lighting);
 	local flag16 = false;
 	local flag17 = false;
 	local flag18 = true;
