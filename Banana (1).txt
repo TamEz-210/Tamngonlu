@@ -1,444 +1,10 @@
+-- ===== Banana Cat Hub: hệ thống key / whitelist đã được gỡ =====
+local DAY_HUB_URL = "" -- nếu muốn dùng "Auto Load Script", dán link raw của bản Banana Cat Hub vào đây
 local str = "Free";
-local str2 = "8.0";
-local str3 = "https://banana-hub.xyz" .. "/api/v8/check";
-local _pcall = pcall;
-local _type = type;
-local _tostring = tostring;
-local _tonumber = tonumber;
-local _getmetatable = getmetatable;
-local _rawget = rawget;
-local string_byte = string.byte;
-local string_char = string.char;
-local string_format = string.format;
-local string_sub = string.sub;
-local string_rep = string.rep;
-local table_concat = table.concat;
-local math_floor = math.floor;
-local math_random = math.random;
-local os_clock = os.clock;
-local os_time = os.time;
-local flag = _type(islclosure) == "function" and islclosure or nil;
-local flag2 = debug and _type(debug.info) == "function" and debug.info or nil;
-local flag3 = _type(getgenv) == "function" and getgenv() or _G;
-local flag4 = false;
-local fn = function()
-	flag4 = true;
-	while true do
-	end;
-end;
-local fn2 = function(arg)
-	_pcall(function()
-		if game then
-			local Players = game:GetService("Players");
-			if Players then
-				local localPlayer = Players.LocalPlayer;
-				if localPlayer then
-				end;
-			end;
-		end;
-	end);
-	return false;
-end;
-local flag5 = false;
-local n = 0;
-local str4 = "Failed to connect to whitelist server.";
-local fn3 = function()
-	if flag4 then
-		fn();
-	end;
-	if flag5 == true then return true; end;
-	return fn2(str4);
-end;
-local fn4 = function(arg)
-	if _type(arg) ~= "function" or flag and flag(arg) then
-		return false;
-	elseif not flag2 then
-		return true;
-	end;
-	local v, v2 = _pcall(flag2, arg, "s");
-	if not v or v2 == "[C]" then return true; end;
-	return false;
-end;
-local tbl = { _pcall, _tostring, _type, _getmetatable, _rawget, string_byte, string_char, string_format, string_sub, math_floor };
-for _i = 1, #tbl do
-	if not fn4(tbl[_i]) then
-		fn();
-	end;
-end;
-local flag6 = syn and _type(syn.request) == "function" and syn.request or http and _type(http.request) == "function" and http.request or fluxus and _type(fluxus.request) == "function" and fluxus.request or _type(http_request) == "function" and http_request or _type(request) == "function" and request;
-if not flag6 then return fn2("Executor does not support HTTP requests."); end;
-if flag and flag(flag6) then
-	fn();
-end;
-local v = flag3.Key or _G.Key;
-if _type(v) ~= "string" or #v ~= 24 and #v ~= 32 then
-	return fn2("Please provide a valid Key.");
-end;
-local str5 = "ae3987185818039af0cea8f23a8882f8a397b04b9bc3d22b38db3d0319878608";
-_type(str5);
-if #str5 < 16 then return fn2("Whitelist client secret is not configured."); end;
-local bit32_band = bit32.band;
-local bit32_bor = bit32.bor;
-local bit32_bxor = bit32.bxor;
-local bit32_bnot = bit32.bnot;
-local bit32_rrotate = bit32.rrotate;
-local bit32_rshift = bit32.rshift;
-local tbl2 = {
-	0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5, 0x3956C25B, 0x59F111F1, 0x923F82A4, 0xAB1C5ED5,
-	0xD807AA98, 0x12835B01, 0x243185BE, 0x550C7DC3, 0x72BE5D74, 0x80DEB1FE, 0x9BDC06A7, 0xC19BF174,
-	0xE49B69C1, 0xEFBE4786, 0x0FC19DC6, 0x240CA1CC, 0x2DE92C6F, 0x4A7484AA, 0x5CB0A9DC, 0x76F988DA,
-	0x983E5152, 0xA831C66D, 0xB00327C8, 0xBF597FC7, 0xC6E00BF3, 0xD5A79147, 0x06CA6351, 0x14292967,
-	0x27B70A85, 0x2E1B2138, 0x4D2C6DFC, 0x53380D13, 0x650A7354, 0x766A0ABB, 0x81C2C92E, 0x92722C85,
-	0xA2BFE8A1, 0xA81A664B, 0xC24B8B70, 0xC76C51A3, 0xD192E819, 0xD6990624, 0xF40E3585, 0x106AA070,
-	0x19A4C116, 0x1E376C08, 0x2748774C, 0x34B0BCB5, 0x391C0CB3, 0x4ED8AA4A, 0x5B9CCA4F, 0x682E6FF3,
-	0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208, 0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2,
-};
-local fn5 = function(arg)
-	return string_char(math_floor(arg / 0x01000000) % 256, math_floor(arg / 0x10000) % 256, math_floor(arg / 256) % 256, arg % 256);
-end;
-local fn6 = function(arg)
-	local n2 = #arg;
-	local n3 = (55 - n2 % 64 + 64) % 64;
-	local n4 = n2 * 8;
-	local v2 = math_floor(n4 / 0x100000000);
-	local str6 = arg .. "\128" .. string_rep("\0", n3) .. fn5(v2) .. fn5(n4 % 0x100000000);
-	local tbl3 = {};
-	local n5 = 0x6A09E667;
-	local n6 = 0xBB67AE85;
-	local n7 = 0x3C6EF372;
-	local n8 = 0xA54FF53A;
-	local n9 = 0x510E527F;
-	local n10 = 0x9B05688C;
-	local n11 = 0x1F83D9AB;
-	local n12 = 0x5BE0CD19;
-	for _i = 1, #str6, 64 do
-		for _i2 = 0, 15 do
-			local n13 = _i + _i2 * 4;
-			local v3, v4, v5, v7 = string_byte(str6, n13, n13 + 3);
-			tbl3[_i2 + 1] = v3 * 0x01000000 + v4 * 0x10000 + v5 * 256 + v7;
-		end;
-		for _i2 = 17, 64 do
-			local v3 = tbl3[_i2 - 15];
-			local v4 = tbl3[_i2 - 2];
-			local v5 = bit32_bxor(bit32_bxor(bit32_rrotate(v3, 7), bit32_rrotate(v3, 18)), bit32_rshift(v3, 3));
-			local v7 = bit32_bxor(bit32_rrotate(v4, 17), bit32_rrotate(v4, 19));
-			tbl3[_i2] = (tbl3[_i2 - 16] + v5 + tbl3[_i2 - 7] + bit32_bxor(v7, bit32_rshift(v4, 10))) % 0x100000000;
-		end;
-		local v3 = n9;
-		local v4 = n10;
-		local v5 = n11;
-		local v7 = n12;
-		local n13 = n5;
-		local v8 = n6;
-		local v9 = n7;
-		local v10 = n8;
-		for _i2 = 1, 64 do
-			local v11 = bit32_bxor(bit32_rrotate(v3, 6), bit32_rrotate(v3, 11));
-			local v12 = tbl2[_i2];
-			local n14 = (v7 + bit32_bxor(v11, bit32_rrotate(v3, 25)) + bit32_bxor(bit32_band(v3, v4), bit32_band(bit32_bnot(v3), v5)) + v12 + tbl3[_i2]) % 0x100000000;
-			local n15 = bit32_bxor(bit32_bxor(bit32_rrotate(n13, 2), bit32_rrotate(n13, 13)), bit32_rrotate(n13, 22)) + bit32_bxor(bit32_bxor(bit32_band(n13, v8), bit32_band(n13, v9)), bit32_band(v8, v9));
-			local n16 = (v10 + n14) % 0x100000000;
-			v7 = v5;
-			v10 = v9;
-			v5 = v4;
-			v9 = v8;
-			v4 = v3;
-			v8 = n13;
-			v3 = n16;
-			n13 = (n14 + n15 % 0x100000000) % 0x100000000;
-		end;
-		n5 = (n5 + n13) % 0x100000000;
-		n6 = (n6 + v8) % 0x100000000;
-		n7 = (n7 + v9) % 0x100000000;
-		n8 = (n8 + v10) % 0x100000000;
-		n9 = (n9 + v3) % 0x100000000;
-		n10 = (n10 + v4) % 0x100000000;
-		n11 = (n11 + v5) % 0x100000000;
-		n12 = (n12 + v7) % 0x100000000;
-	end;
-	return fn5(n5) .. fn5(n6) .. fn5(n7) .. fn5(n8) .. fn5(n9) .. fn5(n10) .. fn5(n11) .. fn5(n12);
-end;
-local fn7 = function(arg)
-	local tbl3 = {};
-	for _i = 1, #arg do
-		tbl3[_i] = string_format("%02x", string_byte(arg, _i));
-	end;
-	return table_concat(tbl3);
-end;
-local fn8 = function(arg, arg2)
-	if #arg > 64 then
-		arg = fn6(arg) or arg;
-	end;
-	if #arg < 64 then
-		arg ..= string_rep("\0", 64 - #arg);
-	end;
-	local tbl3 = {};
-	local tbl4 = {};
-	for _i = 1, 64 do
-		local v2 = string_byte(arg, _i);
-		tbl3[_i] = string_char(bit32_bxor(v2, 54));
-		tbl4[_i] = string_char(bit32_bxor(v2, 92));
-	end;
-	return fn7(fn6(table_concat(tbl4) .. fn6(table_concat(tbl3) .. arg2)));
-end;
-local fn9 = function(arg, arg2)
-	if _type(arg) ~= "string" or _type(arg2) ~= "string" or #arg ~= #arg2 then
-		return false;
-	end;
-	local n2 = 0;
-	for _i = 1, #arg do
-		n2 = bit32_bor(n2, bit32_bxor(string_byte(arg, _i), string_byte(arg2, _i)));
-	end;
-	return n2 == 0;
-end;
-local fn10 = function(arg)
-	return "\"" .. arg:gsub("[\\\"\0-\31]", function(arg2)
-		if arg2 == "\\" then
-			return "\\\\";
-		elseif arg2 == "\"" then
-			return "\\\"";
-		end;
-		return string_format("\\u%04x", string_byte(arg2));
-	end) .. "\"";
-end;
-local fn11 = function(arg, arg2, arg3)
-	local v2 = fn10(arg);
-	local v3 = fn10(arg2);
-	return "{\"key\":" .. v2 .. ",\"nonce\":" .. v3 .. ",\"version\":" .. fn10(arg3) .. "}";
-end;
-local fn12 = function(arg)
-	if _type(arg) == "string" and #arg >= 2 and #arg <= 4096 then
-		local n2 = 1;
-		local n3 = #arg;
-		local fn13 = function()
-			while n2 <= n3 do
-				local v2 = string_byte(arg, n2);
-				if v2 ~= 32 and v2 ~= 9 and v2 ~= 10 and v2 ~= 13 then break; end;
-				n2 += 1;
-			end;
-		end;
-		local fn14 = function()
-			if string_byte(arg, n2) ~= 34 then return nil; end;
-			n2 += 1;
-			local tbl3 = {};
-			while true do
-				if n2 > n3 then return nil; end;
-				local v2 = string_byte(arg, n2);
-				if v2 == 34 then break; end;
-				if v2 == 92 then
-					n2 += 1;
-					if n3 < n2 then return nil; end;
-					local v3 = string_byte(arg, n2);
-					if v3 == 34 then
-						tbl3[#tbl3 + 1] = "\"";
-					elseif v3 == 92 then
-						tbl3[#tbl3 + 1] = "\\";
-					elseif v3 == 47 then
-						tbl3[#tbl3 + 1] = "/";
-					elseif v3 == 110 then
-						tbl3[#tbl3 + 1] = "\n";
-					elseif v3 == 114 then
-						tbl3[#tbl3 + 1] = "\r";
-					elseif v3 == 116 then
-						tbl3[#tbl3 + 1] = "\t";
-					elseif v3 == 117 then
-						local v4 = _tonumber(string_sub(arg, n2 + 1, n2 + 4), 16);
-						if not v4 then return nil; end;
-						local n4 = #tbl3 + 1;
-						if not (v4 < 128) then
-							tbl3[n4] = "?";
-							n2 += 4;
-							n2 += 1;
-							continue;
-						end;
-						tbl3[n4] = string_char(v4) or "?";
-						n2 += 4;
-					else
-						return nil;
-					end;
-				else
-					tbl3[#tbl3 + 1] = string_char(v2);
-				end;
-				n2 += 1;
-			end;
-			n2 += 1;
-			return table_concat(tbl3);
-		end;
-		local fn15 = function()
-			fn13();
-			local v2 = string_byte(arg, n2);
-			if v2 == 34 then
-				local v3 = fn14(bit32.bxor(0x14DFF68F, 0x0ED7C9AB));
-				return v3, v3 ~= nil;
-			elseif string_sub(arg, n2, n2 + 3) == "true" then
-				n2 += 4;
-				return true, true;
-			elseif string_sub(arg, n2, n2 + 4) == "false" then
-				n2 += 5;
-				return false, true;
-			elseif string_sub(arg, n2, n2 + 3) == "null" then
-				n2 += 4;
-				return nil, true;
-			end;
-			local v3 = n2;
-			if v2 == 45 then
-				n2 += 1;
-			end;
-			while n2 <= n3 do
-				local v4 = string_byte(arg, n2);
-				if not (v4 >= 48 and v4 <= 57) and v4 ~= 46 and v4 ~= 101 and v4 ~= 69 and v4 ~= 43
-					and v4 ~= 45
-				then
-					break;
-				end;
-				n2 += 1;
-			end;
-			local v4 = _tonumber(string_sub(arg, v3, n2 - 1));
-			if v4 ~= nil then return v4, true; end;
-			return nil, false;
-		end;
-		fn13();
-		if string_byte(arg, n2) == 123 then
-			n2 += 1;
-			local tbl3 = {};
-			fn13();
-			if string_byte(arg, n2) ~= 125 then
-				while true do
-					if n2 <= n3 then
-						fn13();
-						local v2 = fn14();
-						if v2 then
-							fn13();
-							if string_byte(arg, n2) ~= 58 then return nil; end;
-							n2 += 1;
-							local v3, v4 = fn15();
-							if v4 then
-								tbl3[v2] = v3;
-								fn13();
-								local v5 = string_byte(arg, n2);
-								if v5 ~= 125 then
-									if v5 ~= 44 then return nil; end;
-									n2 += 1;
-									continue;
-								end;
-								break;
-							end;
-							return nil;
-						end;
-					end;
-					return nil;
-				end;
-			end;
-			return tbl3;
-		end;
-	end;
-	return nil;
-end;
-local fn13 = function(arg)
-	return _type(arg) == "number" and arg > 0 and arg <= 0x1FFFFFFFFFFFFF and arg % 1 == 0;
-end;
-local fn14 = function()
-	local v2, v3 = _pcall(os_time);
-	if not v2 then return nil; end;
-	if fn13(v3) then return v3; end;
-	return nil;
-end;
-local fn15 = function(arg)
-	local str6 = _tostring({}) .. "|" .. _tostring(os_clock()) .. "|" .. _tostring(arg) .. "|" .. _tostring(math_random(1, 0x7FFFFFFF)) .. "|" .. _tostring(math_random(1, 0x7FFFFFFF));
-	return string_sub(fn7(fn6(str6)), 1, 32);
-end;
-local flag7 = _type(newproxy) == "function" and newproxy(true) or nil;
-local v2 = flag7 and _getmetatable(flag7);
-if v2 then
-	v2.__tostring = function()
-		fn();
-	end;
-end;
-local v3 = fn14();
-if not v3 then return fn2("Check your device clock and try again."); end;
-local v4 = fn15(v3);
-local v5 = fn11(v, v4, "8.0");
-local tbl3 = { Url = str3, Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = v5 };
-if flag7 then
-	tbl3[flag7] = "v8";
-end;
-local v7 = os_clock();
-local flag8, v8 = _pcall(flag6, tbl3);
-local n2 = os_clock() - v7;
-flag8 = flag8 and _type(v8) == "table" and _getmetatable(v8) == nil and _rawget(v8, "Body");
-if flag4 then
-	fn();
-end;
-local str6;
-if n2 < 0.015 then
-	fn();
-	str6 = nil;
-elseif n2 > 15 then
-	str4 = "\197dyq\7e6ôG\168\141\170'9\142lM";
-	str4 = "Request timed out.";
-	str6 = nil;
-else
-	str6 = nil;
-	if _type(flag8) == "string" then
-		local v9 = fn12(flag8);
-		if _rawget(v8, "StatusCode") ~= 200 then
-			if v9 and _type(v9.message) == "string" then
-				str4 = "[Chuoi Hub] " .. v9.message;
-			end;
-			str6 = nil;
-		elseif v9 then
-			if v9.ok == true and v9.nonce == v4 and v9.ver == str2 and fn11(v, v9.nonce, v9.ver) == v5
-				and _type(v9.hwidHash) == "string" and #v9.hwidHash == 64
-			then
-				local v10;
-				local v11 = fn13(v9.ts);
-				if v11 then
-					local v12;
-					v11 = fn13(v9.exp);
-					if v11 and _type(v9.sig) == "string" and #v9.sig == 64 then
-						local v13 = fn8(str5, "banana-v8-fast-whitelist-v1" .. "|" .. v4 .. "|" .. v .. "|" .. v9.hwidHash .. "|" .. str2 .. "|" .. string_format("%.0f", v9.ts) .. "|" .. string_format("%.0f", v9.exp));
-						local v14 = fn14();
-						if v14 and not (v14 < v3) and not (v9.ts < v3 - 30) and not (v14 + 30 < v9.ts)
-							and not (v9.exp <= v9.ts) and not (v9.exp - v9.ts > 300) and not (v9.exp <= v14)
-						then
-							if fn9(v9.sig, v13) then
-								flag5 = true;
-								str6 = "route:mainbf" .. ":" .. str;
-							else
-								fn();
-								str6 = nil;
-							end;
-						else
-							str4 = "h\136\157u\236\0271j\175\164\2263]\173\162\187E\182M\136p\168\193:\160\23\216\221ʏ\225Ft\212@\21\247\3\244p\232\26\184\194\230m0\219\241H\226._\5-\127\186&\188\205m\130\150\20\24\223\5\250h\146\143\208e";
-							str4 = "Whitelist response expired or invalid. Check your device clock and retry.";
-							str6 = nil;
-						end;
-					else
-						if v9 and _type(v9.message) == "string" then
-							str4 = "[Chuoi Hub] " .. v9.message;
-						end;
-						str6 = nil;
-					end;
-				else
-					if v9 and _type(v9.message) == "string" then
-						str4 = "[Chuoi Hub] " .. v9.message;
-					end;
-					str6 = nil;
-				end;
-			else
-				if v9 and _type(v9.message) == "string" then
-					str4 = "[Chuoi Hub] " .. v9.message;
-				end;
-				str6 = nil;
-			end;
-		else
-			str6 = nil;
-		end;
-	end;
-end;
-_pcall(rawset, tbl3, "Body", nil);
-if flag5 ~= true then return fn2(str4); end;
-if fn3() ~= true then return false; end;
+local str6 = "route:mainbf:d3b34521ffde9904b7d17672a9d61c76";
+local fn2 = function() return false; end;
+local fn3 = function() return true; end;
+-- ===========================================================
 if getgenv().__BF_LOADED then return getgenv().__BF_RESULT; end;
 pcall(setthreadidentity, 8);
 getgenv().__BF_BOOT_STAGE = "Before bootstrap";
@@ -504,7 +70,7 @@ getgenv().__BF_PROGRESS_DONE = nil;
 pcall(function()
 	local TweenService = game:GetService("TweenService");
 	local CoreGui = typeof(gethui) == "function" and gethui() or game:GetService("CoreGui");
-	local bananaCatLoading = CoreGui:FindFirstChild("BananaCatLoading");
+	local bananaCatLoading = CoreGui:FindFirstChild("BananaHubLoading");
 	if bananaCatLoading then
 		bananaCatLoading:Destroy();
 	end;
@@ -519,7 +85,7 @@ pcall(function()
 	local fn17 = function(arg, arg2, arg3, arg4)
 		TweenService:Create(arg, TweenInfo.new(arg2, arg4 or Enum.EasingStyle.Quint, Enum.EasingDirection.Out), arg3):Play();
 	end;
-	local v10 = fn16("ScreenGui", { Name = "BananaCatLoading", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000 });
+	local v10 = fn16("ScreenGui", { Name = "BananaCatHubLoading", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000 });
 	local fn18 = function(arg, arg2, arg3)
 		for _, v11 in ipairs(arg) do
 			local tbl4;
@@ -556,7 +122,7 @@ pcall(function()
 		Size = UDim2.new(1, -40, 1, 0),
 		BackgroundTransparency = 1,
 		TextTransparency = 1,
-		Text = "Banana Loading UI Progress",
+		Text = "Banana Cat Hub Loading UI Progress",
 		Font = Enum.Font.GothamMedium,
 		TextSize = 13,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -573,7 +139,7 @@ pcall(function()
 		Size = UDim2.new(0, 210, 0, 20),
 		BackgroundTransparency = 1,
 		TextTransparency = 1,
-		Text = "Banana Loading UI Progress",
+		Text = "Banana Cat Hub Loading UI Progress",
 		Font = Enum.Font.GothamSemibold,
 		TextSize = 14,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -708,7 +274,7 @@ pcall(function()
 		if flag10 then
 			flag10 = false;
 			v25.Visible = false;
-			v17.Text = "Banana Loading UI Progress";
+			v17.Text = "Banana Cat Hub Loading UI Progress";
 			v17.TextSize = 14;
 			v17.Size = UDim2.new(0, 210, 0, 20);
 			v18.Visible = true;
@@ -748,7 +314,7 @@ pcall(function()
 			fn19("Loaded with " .. #v26 .. " error(s)", v26[1]);
 		else
 			v25.Visible = false;
-			v17.Text = "Banana Loading UI Progress";
+			v17.Text = "Banana Cat Hub Loading UI Progress";
 			v17.TextSize = 14;
 			v17.Size = UDim2.new(0, 210, 0, 20);
 			v18.Visible = true;
@@ -1097,6 +663,7 @@ repeat
 	task.wait();
 until localPlayer.Team or localPlayer.PlayerGui:FindFirstChild("TeamSelection") or os.clock() - v11 > 1;
 local str7 = Settings["Select Team"] == "Pirate" and "Pirates" or "Marines";
+local n = 0; -- initialize team-selection attempt counter
 while not localPlayer.Team do
 	if os.clock() - v11 > 90 then
 		ReportLoadFail("Select team", "no team after 90s and " .. n .. " tries, the game did not finish loading, please rejoin");
@@ -1257,47 +824,6 @@ local fn16 = function(arg)
 		end;
 	end);
 	return v12;
-end;
-local ok, result = pcall(function()
-	local v12 = getgenv();
-	if not (v12.getexecutorgname or v12.Key == "90b3f4736b6894f591a00df4"
-		or identifyexecutor and identifyexecutor() == "Volt 1.3.18.6")
-	then
-		local tbl4 = { Url = "https://banana-hub.xyz/api/v8/check", Method = "GET" };
-		local flag11;
-		task.spawn(function()
-			local ok, result = pcall(v12.ExploitReq, tbl4);
-			flag11 = result or false;
-		end);
-		local v13 = os.clock();
-		while flag11 == nil and os.clock() - v13 < 3 do
-			task.wait();
-		end;
-		if type(flag11) ~= "table" then return false; end;
-		if not rawequal(flag11.Headers, tbl4) then
-			local ok, result = pcall(function()
-				return game:GetService("HttpService"):JSONDecode(flag11.Body);
-			end);
-			local flag12 = ok and type(result) == "table";
-			if flag12 then return result.ok == true; end;
-			return flag12;
-		end;
-	end;
-	return true;
-end);
-if ok and result then
-	getgenv().__BF_BOOT_WATCH = nil;
-	local CoreGui = game:GetService("CoreGui");
-	local CoreGui2 = typeof(gethui) == "function" and gethui() or CoreGui;
-	for _, v12 in ipairs({ CoreGui, CoreGui2 }) do
-		for _, v13 in ipairs(v12:GetChildren()) do
-			if v13 ~= CoreGui2 then
-				pcall(v13.Destroy, v13);
-			end;
-		end;
-	end;
-	pcall(fn16, CoreGui2);
-	return;
 end;
 if getgenv().LoadScript then return print("Double UI"); end;
 local n4 = game.PlaceId == 0x5B0E61F51B91 and 0x5B0E61F51B91 or 0x1BC052F13;
@@ -1591,7 +1117,7 @@ if getgenv().__BF_UiVietnamese then
 end;
 getgenv().__BF_MARK("UI library downloaded");
 BFBoot("Building the menu");
-Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit" });
+Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit by Tam" });
 local tbl4 = {};
 setmetatable(tbl4, {
 	__index = function()
@@ -2842,7 +2368,7 @@ do
 			StatusPlaceId = SectionServer.CreateLabel({ Title = "PlaceId: " .. game.PlaceId });
 			local str10 = "";
 			SectionServer.CreateBox({
-				Title = "Input JobId Normal And JobId BananaCat",
+				Title = "Input JobId Normal And JobId DayHub",
 				Placeholder = "Type here",
 				Number = false,
 				Default = nil,
@@ -3437,7 +2963,7 @@ local function ebgzqifrwa(plaintext)
     local b64 = _b64.encode(payload)
 
     if EQ(b64, b64) then
-        return _cs("BananaCat-", b64)
+        return _cs("DayHub-", b64)
     end
     return ""
 end
@@ -3450,7 +2976,7 @@ local function lebidlyjyf(encrypted)
         end
     end
 
-    local ed = _rp(encrypted, "BananaCat-", "")
+    local ed = _rp(encrypted, "DayHub-", "")
     local dc = _b64.decode(ed)
 
     if _gl(dc) < 16 then
@@ -3488,7 +3014,7 @@ return ebgzqifrwa, lebidlyjyf
 			end;
 			local fn24 = function()
 				local str11 = string.gsub(str10, "%s", "");
-				if string.sub(str11, 1, 10) == "BananaCat-" then
+				if string.sub(str11, 1, 10) == "DayHub-" then
 					if #str11 ~= 82 or not string.find(str11, "^[%w+/]+=*$", 11) then
 						return;
 					end;
@@ -4150,7 +3676,7 @@ return ebgzqifrwa, lebidlyjyf
 				local _HttpService = game:GetService("HttpService");
 				game:GetService("RunService");
 				local str11 = "https://cfg.banana-hub.xyz";
-				local v29 = getgenv().Key;
+				local v29 = getgenv().Key or ("DayHub-" .. game.Players.LocalPlayer.UserId);
 				local name = game.Players.LocalPlayer.Name;
 				ApplyConfigFromWeb = function(arg)
 					for k, v30 in pairs(arg) do
@@ -4370,7 +3896,7 @@ return ebgzqifrwa, lebidlyjyf
 						end;
 					end;
 				end;
-				local v29 = getgenv().Key;
+				local v29 = getgenv().Key or ("DayHub-" .. game.Players.LocalPlayer.UserId);
 				local name = game.Players.LocalPlayer.Name;
 				request({
 					Url = "https://cfg.banana-hub.xyz/config/get?authId=" .. v29 .. "&userId=" .. name .. "&roblox=true",
@@ -8591,7 +8117,7 @@ return ebgzqifrwa, lebidlyjyf
 								local v32 = v30.Players;
 								local v33 = v30.placeid;
 								local v34, v35 = v25();
-								if string.find(v31, "BananaCat") then
+								if string.find(v31, "DayHub") then
 									v31 = v35(v31);
 								end;
 								if v31 then
@@ -8640,7 +8166,7 @@ return ebgzqifrwa, lebidlyjyf
 			local v29, v30 = v25();
 			for _, v31 in ipairs(result2.data) do
 				local v32 = v31.jobid;
-				if v32 and string.find(v32, "BananaCat") then
+				if v32 and string.find(v32, "DayHub") then
 					v32 = v30(v32);
 				end;
 				local ok3, result3 = pcall(DateTime.fromIsoDate, v31.createdAt);
@@ -23858,7 +23384,7 @@ RaceV4Section.CreateToggle({ Title = "No Frog", Desc = nil, Default = Settings["
 	SaveSettings("No Frog", arg);
 	if arg then
 		game.Lighting.FogEnd = 100000;
-		getgenv().__BF_NOFOG = getgenv().__BF_NOFOG or require(game:GetService("ReplicatedStorage").Modules.LightingEnvironment).get():CreateLayer("BananaNoFog", 1000000, { AtmosphereEnabled = false });
+		getgenv().__BF_NOFOG = getgenv().__BF_NOFOG or require(game:GetService("ReplicatedStorage").Modules.LightingEnvironment).get():CreateLayer("DayNoFog", 1000000, { AtmosphereEnabled = false });
 	end;
 	if getgenv().__BF_NOFOG then
 		local v37 = getgenv().__BF_NOFOG;
@@ -27640,7 +27166,7 @@ CreateEspLabel = function(worldPosition, textColor3, arg, arg2, arg3, arg4)
 		attachment = nil;
 	end;
 	local billboardGui = Instance.new("BillboardGui");
-	billboardGui.Name = "BananaEsp";
+	billboardGui.Name = "DayEsp";
 	billboardGui.AlwaysOnTop = true;
 	billboardGui.Size = UDim2.new(0, 240, 0, 48);
 	billboardGui.StudsOffset = Vector3.new(0, 2, 0);
@@ -28270,7 +27796,7 @@ Webhookprofile = function()
 		BannerURL = "https://cdn.discordapp.com/attachments/1017024488665264218/1262729537578471504/banner_server.jpg",
 		AvatarURL = "https://images-ext-1.discordapp.net/external/9LSZu__Uvs7I0N8MWag-JmwF2iT-pHCHSe2UdixGEXQ/%3Fsize%3D4096/https/cdn.discordapp.com/avatars/1262364141968949308/a_0c5fb64e2cbb35d029d73b44576c6a60.gif",
 		Username = "Binini Hub",
-		Title = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+		Title = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
 		FooterText = "Binini Hub",
 		FruitMinValue = 1000000,
 		ItemMinRarity = 3,
@@ -28844,7 +28370,7 @@ GUISettingSection.CreateButton({ Title = "Copy Config" }, function()
 	WriteSettings();
 	local v42 = HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName));
 	setclipboard(tabletostring(v42));
-	v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Successfully Copy Config", ShowTime = 5 });
+	v13.CreateNoti({ Title = "Banana Hub", Desc = "Successfully Copy Config", ShowTime = 5 });
 end);
 GUISettingSection.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
 	getgenv().UIToggled = not getgenv().UIToggled;
@@ -28862,7 +28388,7 @@ spawn(function()
 			while not Settings["Auto Load Script"] do
 				wait();
 			end;
-			if getgenv().Key then break; end;
+			if DAY_HUB_URL ~= "" then break; end;
 			wait();
 		end;
 		local v42 = queue_on_teleport;
@@ -28871,10 +28397,8 @@ spawn(function()
 		end;
 		if v42 then
 			v42(string.format([[                repeat wait() until game:IsLoaded()
-                getgenv().Key = %q
-                getgenv().__BANANA_SCRIPT_ROUTE = "bf_main"
-                return loadstring(game:HttpGet("https://banana-hub.xyz/loader/banana.lua"))()
-            ]], getgenv().Key));
+                return loadstring(game:HttpGet(%q))()
+            ]], DAY_HUB_URL));
 		end;
 	end);
 end);
@@ -28927,8 +28451,8 @@ end);
 TextUtil = SafeLoad("TextUtil", LoadStub, function()
 	return require(game.ReplicatedStorage.Modules.Util.TextUtil);
 end);
-if not getgenv().BananaCatMainLoop then
-	getgenv().BananaCatMainLoop = true;
+if not getgenv().DayHubMainLoop then
+	getgenv().DayHubMainLoop = true;
 	lastHopTick = tick();
 	lastFruitTick = tick();
 	LastRandomFruitCheck = 0;
@@ -29575,7 +29099,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
         local b64 = _b64.encode(payload)
 
         if EQ(b64, b64) then
-            return _cs("BananaCat-", b64)
+            return _cs("DayHub-", b64)
         end
         return ""
     end
@@ -29588,7 +29112,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
             end
         end
 
-        local ed = _rp(encrypted, "BananaCat-", "")
+        local ed = _rp(encrypted, "DayHub-", "")
         local dc = _b64.decode(ed)
 
         if _gl(dc) < 16 then
@@ -29742,7 +29266,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 Method = "POST",
                 Headers = {
                     ["Content-Type"] = "application/json",
-                    ["Authorization"] = getgenv().Key,
+                    ["Authorization"] = getgenv().Key or "DayHub-Free",
                 },
                 Body = game:GetService("HttpService"):JSONEncode(data),
             })
@@ -29862,7 +29386,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -29892,7 +29416,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Hub",
+                                ["text"] = "Banana Cat Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -30026,7 +29550,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -30060,7 +29584,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Hub",
+                                ["text"] = "Banana Cat Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -30090,7 +29614,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -30120,7 +29644,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Hub",
+                                ["text"] = "Banana Cat Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -30248,7 +29772,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -30292,7 +29816,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Hub",
+                                            ["text"] = "Banana Cat Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -30334,7 +29858,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -30378,7 +29902,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Hub",
+                                            ["text"] = "Banana Cat Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -30414,7 +29938,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Cat Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -30449,7 +29973,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Hub",
+                                            ["text"] = "Banana Cat Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -30517,7 +30041,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
 
         if now - lastCheck >= CHECK_INTERVAL then
             lastCheck = now
-            local authId = getgenv().Key
+            local authId = getgenv().Key or "DayHub-Free"
             local userId = game.Players.LocalPlayer.Name
             -- ===== 1. CHECK BUTTON CLICKS =====
             local okBtn, resBtn = pcall(function()
@@ -30858,7 +30382,7 @@ if getgenv().__BF_UiVietnamese then
 			["Ignore Summon and Attack Katakuri"] = "Bỏ triệu hồi và đánh Katakuri",
 			["Ignore Summon and Attack Tyrant of the sky"] = "Bỏ triệu hồi và đánh Tyrant of the Skies",
 			["Input Discord Ping (Everyone/ID)"] = "Nhập Discord ping (everyone/ID)",
-			["Input JobId Normal And JobId BananaCat"] = "Nhập JobId thường và BananaCat",
+			["Input JobId Normal And JobId DayHub"] = "Nhập JobId thường và DayHub",
 			["Input JumpPower"] = "Nhập lực nhảy",
 			["Input Url Webhook"] = "Nhập URL Webhook",
 			["Input WalkSpeed"] = "Nhập tốc độ chạy",
@@ -31115,11 +30639,11 @@ pcall(function()
 	local _RunService = game:GetService("RunService");
 	local TweenService = game:GetService("TweenService");
 	local UserInputService = game:GetService("UserInputService");
-	local bananaCatChangelog = CoreGui3:FindFirstChild("BananaCatChangelog");
+	local bananaCatChangelog = CoreGui3:FindFirstChild("DayHubChangelog");
 	if bananaCatChangelog then
 		bananaCatChangelog:Destroy();
 	end;
-	local bananaCatChangelogBlur = Lighting:FindFirstChild("BananaCatChangelogBlur");
+	local bananaCatChangelogBlur = Lighting:FindFirstChild("DayHubChangelogBlur");
 	if bananaCatChangelogBlur then
 		bananaCatChangelogBlur:Destroy();
 	end;
@@ -31153,7 +30677,7 @@ pcall(function()
 		["Inf Range"] = Color3.fromRGB(190, 140, 255),
 	};
 	local v43 = fn44("ScreenGui", {
-		Name = "BananaCatChangelog",
+		Name = "DayHubChangelog",
 		IgnoreGuiInset = true,
 		ResetOnSpawn = false,
 		DisplayOrder = 999,
@@ -31562,7 +31086,7 @@ pcall(function()
 			end;
 		end);
 	end;
-	local v70 = fn44("BlurEffect", { Name = "BananaCatChangelogBlur", Size = 0 }, Lighting);
+	local v70 = fn44("BlurEffect", { Name = "DayHubChangelogBlur", Size = 0 }, Lighting);
 	local flag16 = false;
 	local flag17 = false;
 	local flag18 = true;
