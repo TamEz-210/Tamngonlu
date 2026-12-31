@@ -1,14 +1,10 @@
--- ===== Banana Cat Hub: hệ thống key / whitelist đã được gỡ =====
-local DAY_HUB_URL = "" -- nếu muốn dùng "Auto Load Script", dán link raw của bản Banana Cat Hub vào đây
+-- ===== Day Hub: hệ thống key / whitelist đã được gỡ =====
+local DAY_HUB_URL = "" -- nếu muốn dùng "Auto Load Script", dán link raw của bản Day Hub vào đây
 local str = "Free";
-local str2 = "8.0";
 local str6 = "route:mainbf:d3b34521ffde9904b7d17672a9d61c76";
 local fn2 = function() return false; end;
 local fn3 = function() return true; end;
 -- ===========================================================
-_pcall(rawset, tbl3, "Body", nil);
-if flag5 ~= true then return fn2(str4); end;
-if fn3() ~= true then return false; end;
 if getgenv().__BF_LOADED then return getgenv().__BF_RESULT; end;
 pcall(setthreadidentity, 8);
 getgenv().__BF_BOOT_STAGE = "Before bootstrap";
@@ -27,7 +23,7 @@ getgenv().__BF_BOOT_LOG = function()
 	for k in pairs(getgenv().__BF_BOOT_NOISE) do
 		n3 += 1;
 	end;
-	return ([[Banana Cat Hub startup log | %s
+	return ([[Day Hub startup log | %s
 Last startup marker: %s
 Elapsed: %.1fs | PlaceId: %s | JobId: %s | Executor: %s
 
@@ -47,10 +43,10 @@ Hidden game script errors: %d]]):format(os.date("%Y-%m-%d %H:%M:%S"), tostring(g
 end;
 getgenv().__BF_BOOT_SAVE = function()
 	pcall(function()
-		if not isfolder("Banana Cat Hub") then
-			makefolder("Banana Cat Hub");
+		if not isfolder("Day Hub") then
+			makefolder("Day Hub");
 		end;
-		writefile("Banana Cat Hub/StartupLog.txt", getgenv().__BF_BOOT_LOG());
+		writefile("Day Hub/StartupLog.txt", getgenv().__BF_BOOT_LOG());
 	end);
 end;
 BFBoot = function(arg)
@@ -74,7 +70,7 @@ getgenv().__BF_PROGRESS_DONE = nil;
 pcall(function()
 	local TweenService = game:GetService("TweenService");
 	local CoreGui = typeof(gethui) == "function" and gethui() or game:GetService("CoreGui");
-	local bananaCatLoading = CoreGui:FindFirstChild("BananaCatLoading");
+	local bananaCatLoading = CoreGui:FindFirstChild("DayHubLoading");
 	if bananaCatLoading then
 		bananaCatLoading:Destroy();
 	end;
@@ -89,7 +85,7 @@ pcall(function()
 	local fn17 = function(arg, arg2, arg3, arg4)
 		TweenService:Create(arg, TweenInfo.new(arg2, arg4 or Enum.EasingStyle.Quint, Enum.EasingDirection.Out), arg3):Play();
 	end;
-	local v10 = fn16("ScreenGui", { Name = "BananaCatLoading", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000 });
+	local v10 = fn16("ScreenGui", { Name = "DayHubLoading", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000 });
 	local fn18 = function(arg, arg2, arg3)
 		for _, v11 in ipairs(arg) do
 			local tbl4;
@@ -126,7 +122,7 @@ pcall(function()
 		Size = UDim2.new(1, -40, 1, 0),
 		BackgroundTransparency = 1,
 		TextTransparency = 1,
-		Text = "Banana Loading UI Progress",
+		Text = "Day Hub Loading UI Progress",
 		Font = Enum.Font.GothamMedium,
 		TextSize = 13,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -143,7 +139,7 @@ pcall(function()
 		Size = UDim2.new(0, 210, 0, 20),
 		BackgroundTransparency = 1,
 		TextTransparency = 1,
-		Text = "Banana Loading UI Progress",
+		Text = "Day Hub Loading UI Progress",
 		Font = Enum.Font.GothamSemibold,
 		TextSize = 14,
 		TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -278,7 +274,7 @@ pcall(function()
 		if flag10 then
 			flag10 = false;
 			v25.Visible = false;
-			v17.Text = "Banana Loading UI Progress";
+			v17.Text = "Day Hub Loading UI Progress";
 			v17.TextSize = 14;
 			v17.Size = UDim2.new(0, 210, 0, 20);
 			v18.Visible = true;
@@ -318,7 +314,7 @@ pcall(function()
 			fn19("Loaded with " .. #v26 .. " error(s)", v26[1]);
 		else
 			v25.Visible = false;
-			v17.Text = "Banana Loading UI Progress";
+			v17.Text = "Day Hub Loading UI Progress";
 			v17.TextSize = 14;
 			v17.Size = UDim2.new(0, 210, 0, 20);
 			v18.Visible = true;
@@ -396,7 +392,7 @@ pcall(function()
 	local connect = messageOut.Connect;
 	getgenv().__BF_BOOT_LOG_CONNECTION = connect(messageOut, function(arg, arg2)
 		if arg2 ~= Enum.MessageType.MessageError and arg2 ~= Enum.MessageType.MessageWarning
-			and not string.find(arg, "[Banana Cat Hub]", 1, true)
+			and not string.find(arg, "[Day Hub]", 1, true)
 		then
 			return;
 		end;
@@ -451,7 +447,7 @@ LoadStub = setmetatable({}, {
 	end,
 });
 ReportLoadFail = function(arg, arg2)
-	warn("[Banana Cat Hub] " .. arg .. " bugged: " .. tostring(arg2));
+	warn("[Day Hub] " .. arg .. " bugged: " .. tostring(arg2));
 	local v10 = getgenv().__BF_FAILS;
 	v10[#v10 + 1] = arg .. ": " .. tostring(arg2);
 	if getgenv().__BF_BOOT_SAVE then
@@ -462,7 +458,7 @@ ReportLoadFail = function(arg, arg2)
 		getgenv().__BFWarned[arg] = tick();
 		pcall(function()
 			BFNotify({
-				Title = "Banana Cat Hub",
+				Title = "Day Hub",
 				Desc = arg .. " bugged, if you see this message, report to dev",
 				ShowTime = 8,
 			});
@@ -513,7 +509,7 @@ end;
 WhenReady = function(arg, arg2)
 	local ok, result = pcall(arg2);
 	if not ok then
-		warn("[Banana Cat Hub] " .. arg .. " not ready yet, retrying: " .. tostring(result));
+		warn("[Day Hub] " .. arg .. " not ready yet, retrying: " .. tostring(result));
 		task.spawn(function()
 			local v10 = os.clock();
 			local flag9 = false;
@@ -525,14 +521,14 @@ WhenReady = function(arg, arg2)
 					flag9 = true;
 				end;
 			end;
-			warn("[Banana Cat Hub] " .. arg .. " ready");
+			warn("[Day Hub] " .. arg .. " ready");
 		end);
 	end;
 end;
-BFStage("[Banana Cat Hub] Loading 00_bootstrap.lua (6%)");
+BFStage("[Day Hub] Loading 00_bootstrap.lua (6%)");
 Settings = {};
 HttpService = game:GetService("HttpService");
-FolderName = "Banana Cat Hub";
+FolderName = "Day Hub";
 SaveFileNameGame = "-BloxFruitBNNC.json";
 while not game.Players.LocalPlayer do
 	task.wait();
@@ -549,7 +545,7 @@ WriteSettings = function()
 		writefile(str7, v10);
 	end);
 	if not ok then
-		warn("[Banana Cat Hub] Config not saved: " .. tostring(result));
+		warn("[Day Hub] Config not saved: " .. tostring(result));
 	end;
 end;
 local flag9 = false;
@@ -667,7 +663,6 @@ repeat
 	task.wait();
 until localPlayer.Team or localPlayer.PlayerGui:FindFirstChild("TeamSelection") or os.clock() - v11 > 1;
 local str7 = Settings["Select Team"] == "Pirate" and "Pirates" or "Marines";
-local n = 0; -- initialize team-selection retry counter
 while not localPlayer.Team do
 	if os.clock() - v11 > 90 then
 		ReportLoadFail("Select team", "no team after 90s and " .. n .. " tries, the game did not finish loading, please rejoin");
@@ -829,47 +824,6 @@ local fn16 = function(arg)
 	end);
 	return v12;
 end;
-local ok, result = pcall(function()
-	local v12 = getgenv();
-	if not (v12.getexecutorgname or v12.Key == "90b3f4736b6894f591a00df4"
-		or identifyexecutor and identifyexecutor() == "Volt 1.3.18.6")
-	then
-		local tbl4 = { Url = "https://banana-hub.xyz/api/v8/check", Method = "GET" };
-		local flag11;
-		task.spawn(function()
-			local ok, result = pcall(v12.ExploitReq, tbl4);
-			flag11 = result or false;
-		end);
-		local v13 = os.clock();
-		while flag11 == nil and os.clock() - v13 < 3 do
-			task.wait();
-		end;
-		if type(flag11) ~= "table" then return false; end;
-		if not rawequal(flag11.Headers, tbl4) then
-			local ok, result = pcall(function()
-				return game:GetService("HttpService"):JSONDecode(flag11.Body);
-			end);
-			local flag12 = ok and type(result) == "table";
-			if flag12 then return result.ok == true; end;
-			return flag12;
-		end;
-	end;
-	return true;
-end);
-if ok and result then
-	getgenv().__BF_BOOT_WATCH = nil;
-	local CoreGui = game:GetService("CoreGui");
-	local CoreGui2 = typeof(gethui) == "function" and gethui() or CoreGui;
-	for _, v12 in ipairs({ CoreGui, CoreGui2 }) do
-		for _, v13 in ipairs(v12:GetChildren()) do
-			if v13 ~= CoreGui2 then
-				pcall(v13.Destroy, v13);
-			end;
-		end;
-	end;
-	pcall(fn16, CoreGui2);
-	return;
-end;
 if getgenv().LoadScript then return print("Double UI"); end;
 local n4 = game.PlaceId == 0x5B0E61F51B91 and 0x5B0E61F51B91 or 0x1BC052F13;
 getgenv().CheckPlaceId = n4;
@@ -901,7 +855,7 @@ for _, v13 in ipairs({
 		end;
 		v14 = v14:FindFirstChild(v13[_i]);
 		if not v14 then
-			warn("[Banana Cat Hub] Missing at startup: " .. table.concat(v13, ".", 2));
+			warn("[Day Hub] Missing at startup: " .. table.concat(v13, ".", 2));
 			break;
 		end;
 	end;
@@ -928,7 +882,7 @@ for _i = 1, 5 do
 	str8 = "attempt " .. _i .. ": " .. tostring(ok2 and "library returned nil" or result2);
 	task.wait(2);
 end;
-assert(v13, "[Banana Cat Hub] UI library could not be loaded: " .. tostring(str8));
+assert(v13, "[Day Hub] UI library could not be loaded: " .. tostring(str8));
 BFNotify = function(arg)
 	return v13.CreateNoti(arg);
 end;
@@ -1162,7 +1116,7 @@ if getgenv().__BF_UiVietnamese then
 end;
 getgenv().__BF_MARK("UI library downloaded");
 BFBoot("Building the menu");
-Main = v13.CreateMain({ Title = "Banana Cat Hub v2", Desc = " V2- Blox Fruit" });
+Main = v13.CreateMain({ Title = "Day Hub v2", Desc = " V2- Blox Fruit" });
 local tbl4 = {};
 setmetatable(tbl4, {
 	__index = function()
@@ -1213,12 +1167,12 @@ local function fn17(arg)
 				end;
 				local v16 = v15[1];
 				local _warn = warn;
-				local v17 = ("[Banana Cat Hub] UI %s '%s' failed: %s").format;
+				local v17 = ("[Day Hub] UI %s '%s' failed: %s").format;
 				local _tostring2 = tostring;
 				if type(v16) == "table" then
 					v16 = v16.Title or v16.Page_Title or v16;
 				end;
-				_warn(v17("[Banana Cat Hub] UI %s '%s' failed: %s", k, _tostring2(v16), tostring(result2)));
+				_warn(v17("[Day Hub] UI %s '%s' failed: %s", k, _tostring2(v16), tostring(result2)));
 				return tbl4;
 			end;
 		end;
@@ -1251,14 +1205,14 @@ task.delay(120, function()
 		local v15 = string.match(v14, "Loading ([%w_]+)%.lua");
 		ReportLoadFail("Menu", "stopped at " .. (v15 or v14) .. ", rejoin and run the script again");
 		pcall(v13.CreateNoti, {
-			Title = "Banana Cat Hub",
+			Title = "Day Hub",
 			Desc = "The menu did not finish loading. Please rejoin and run the script again.",
 			ShowTime = 30,
 		});
 	end;
 end);
-pcall(v13.CreateNoti, { Title = "Banana Cat Hub", Desc = "Loading... the menu will appear when ready.", ShowTime = 5 });
-BFStage("[Banana Cat Hub] Loading 01_shop.lua (12%)");
+pcall(v13.CreateNoti, { Title = "Day Hub", Desc = "Loading... the menu will appear when ready.", ShowTime = 5 });
+BFStage("[Day Hub] Loading 01_shop.lua (12%)");
 PageShop = Main.CreatePage({ Page_Name = "Shop", Page_Title = "Shop" });
 getgenv().Options = v13.Options;
 SectionShopMisc = PageShop.CreateSection("Misc Shop");
@@ -1651,7 +1605,7 @@ do
 			SectionShopAbilities.CreateButton({ Title = "Soru [ $100,000 Beli ]" }, function()
 				game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("BuyHaki", "Soru");
 			end);
-			BFStage("[Banana Cat Hub] Loading 02_status_server.lua (18%)");
+			BFStage("[Day Hub] Loading 02_status_server.lua (18%)");
 			PageStatusAndServer = Main.CreatePage({ Page_Name = "Status And Server", Page_Title = "Status And Server" });
 			SectionStatus = PageStatusAndServer.CreateSection("Status");
 			TimerLabel = SectionStatus.CreateLabel({ Title = "Timer" });
@@ -2413,7 +2367,7 @@ do
 			StatusPlaceId = SectionServer.CreateLabel({ Title = "PlaceId: " .. game.PlaceId });
 			local str10 = "";
 			SectionServer.CreateBox({
-				Title = "Input JobId Normal And JobId BananaCat",
+				Title = "Input JobId Normal And JobId DayHub",
 				Placeholder = "Type here",
 				Number = false,
 				Default = nil,
@@ -3008,7 +2962,7 @@ local function ebgzqifrwa(plaintext)
     local b64 = _b64.encode(payload)
 
     if EQ(b64, b64) then
-        return _cs("BananaCat-", b64)
+        return _cs("DayHub-", b64)
     end
     return ""
 end
@@ -3021,7 +2975,7 @@ local function lebidlyjyf(encrypted)
         end
     end
 
-    local ed = _rp(encrypted, "BananaCat-", "")
+    local ed = _rp(encrypted, "DayHub-", "")
     local dc = _b64.decode(ed)
 
     if _gl(dc) < 16 then
@@ -3052,14 +3006,14 @@ return ebgzqifrwa, lebidlyjyf
 			local flag13 = false;
 			local fn23 = function(arg, arg2)
 				BFNotify({
-					Title = "Banana Cat Hub",
+					Title = "Day Hub",
 					Desc = getgenv().__BF_UiVietnamese and arg or arg2,
 					ShowTime = 5,
 				});
 			end;
 			local fn24 = function()
 				local str11 = string.gsub(str10, "%s", "");
-				if string.sub(str11, 1, 10) == "BananaCat-" then
+				if string.sub(str11, 1, 10) == "DayHub-" then
 					if #str11 ~= 82 or not string.find(str11, "^[%w+/]+=*$", 11) then
 						return;
 					end;
@@ -3136,7 +3090,7 @@ return ebgzqifrwa, lebidlyjyf
 					end);
 					flag13 = false;
 					if not ok2 then
-						warn("[Banana Cat Hub] Join JobId stopped: " .. tostring(result2));
+						warn("[Day Hub] Join JobId stopped: " .. tostring(result2));
 					end;
 				end;
 			end);
@@ -3145,10 +3099,10 @@ return ebgzqifrwa, lebidlyjyf
 			end);
 			local tbl14 = {};
 			if not pcall(function()
-				readfile("Banana Cat Hub/Jobid.json");
+				readfile("Day Hub/Jobid.json");
 			end) then
 				pcall(function()
-					writefile("Banana Cat Hub/Jobid.json", game:GetService("HttpService"):JSONEncode(tbl14));
+					writefile("Day Hub/Jobid.json", game:GetService("HttpService"):JSONEncode(tbl14));
 				end);
 			end;
 			GetServerList = function()
@@ -3239,7 +3193,7 @@ return ebgzqifrwa, lebidlyjyf
 				end;
 				local n8 = arg or Settings["Time Hop Server"] or 5;
 				local v27 = BFNotify;
-				local tbl15 = { Title = "Banana Cat Hub" };
+				local tbl15 = { Title = "Day Hub" };
 				tbl15.Desc, tbl15.ShowTime = getgenv().__BF_UiVietnamese and "Đổi máy chủ sau " .. n8 .. " giây" or "Hop Server in " .. n8 .. "s", 5;
 				v27(tbl15);
 				while wait(n8) do
@@ -3254,7 +3208,7 @@ return ebgzqifrwa, lebidlyjyf
 			end);
 			HopLessAll = function(arg, arg2)
 				local v27 = BFNotify;
-				local tbl15 = { Title = "Banana Cat Hub" };
+				local tbl15 = { Title = "Day Hub" };
 				tbl15.Desc, tbl15.ShowTime = getgenv().__BF_UiVietnamese and "Đang tìm máy chủ ít người..." or "Finding a server with less people...", 5;
 				v27(tbl15);
 				while true do
@@ -3628,7 +3582,7 @@ return ebgzqifrwa, lebidlyjyf
 					end;
 				end;
 			end);
-			BFStage("[Banana Cat Hub] Loading 03_local_player.lua (24%)");
+			BFStage("[Day Hub] Loading 03_local_player.lua (24%)");
 			LocalPlayerMain = Main.CreatePage({ Page_Name = "LocalPlayer", Page_Title = "LocalPlayer" });
 			SectionLocalPlayerMain = LocalPlayerMain.CreateSection("Local Player");
 			SectionLocalPlayerMain.CreateDropdown({
@@ -3721,7 +3675,7 @@ return ebgzqifrwa, lebidlyjyf
 				local _HttpService = game:GetService("HttpService");
 				game:GetService("RunService");
 				local str11 = "https://cfg.banana-hub.xyz";
-				local v29 = getgenv().Key;
+				local v29 = getgenv().Key or ("DayHub-" .. game.Players.LocalPlayer.UserId);
 				local name = game.Players.LocalPlayer.Name;
 				ApplyConfigFromWeb = function(arg)
 					for k, v30 in pairs(arg) do
@@ -3757,7 +3711,7 @@ return ebgzqifrwa, lebidlyjyf
 								end;
 							end);
 							if not ok2 then
-								warn("[Banana Cat Hub] Web config '" .. tostring(v30.name) .. "' failed: " .. tostring(result2));
+								warn("[Day Hub] Web config '" .. tostring(v30.name) .. "' failed: " .. tostring(result2));
 							end;
 						end;
 					end;
@@ -3941,7 +3895,7 @@ return ebgzqifrwa, lebidlyjyf
 						end;
 					end;
 				end;
-				local v29 = getgenv().Key;
+				local v29 = getgenv().Key or ("DayHub-" .. game.Players.LocalPlayer.UserId);
 				local name = game.Players.LocalPlayer.Name;
 				request({
 					Url = "https://cfg.banana-hub.xyz/config/get?authId=" .. v29 .. "&userId=" .. name .. "&roblox=true",
@@ -4438,9 +4392,9 @@ return ebgzqifrwa, lebidlyjyf
 					return require(controllers.ToolSkills);
 				end);
 			else
-				warn("[Banana Cat Hub] ToolSkills missing, PlaceVersion " .. game.PlaceVersion);
+				warn("[Day Hub] ToolSkills missing, PlaceVersion " .. game.PlaceVersion);
 				BFNotify({
-					Title = "Banana Cat Hub",
+					Title = "Day Hub",
 					Desc = "This server is outdated, auto skills will not work. Please hop server.",
 					ShowTime = 10,
 				});
@@ -6573,7 +6527,7 @@ return ebgzqifrwa, lebidlyjyf
 			end;
 		end;
 		task.wait(1);
-		BFStage("[Banana Cat Hub] Loading 04_farming_settings.lua (29%)");
+		BFStage("[Day Hub] Loading 04_farming_settings.lua (29%)");
 		SettingFarmMain = Main.CreatePage({ Page_Name = "Setting Farm", Page_Title = "Setting Farm" });
 		SettingFarmMainSection = SettingFarmMain.CreateSection("Setting Farm");
 		flag12 = false;
@@ -6982,7 +6936,7 @@ return ebgzqifrwa, lebidlyjyf
 		fn41("Sword", { "Z", "X" });
 		fn41("Gun", { "Z", "X" });
 		fn41("Blox Fruit", { "Z", "X", "C", "V", "F" });
-		BFStage("[Banana Cat Hub] Loading 05_farming_core.lua (35%)");
+		BFStage("[Day Hub] Loading 05_farming_core.lua (35%)");
 		FarmMain = Main.CreatePage({ Page_Name = "Farming", Page_Title = "Farming" });
 		SettingAutoFarmSection = FarmMain.CreateSection("Setting Farm");
 		SecretQuestSection = FarmMain.CreateSection("Secret Quest");
@@ -7238,7 +7192,7 @@ return ebgzqifrwa, lebidlyjyf
 		MasteryFarmSection.CreateToggle({ Title = "Farm Mastery", Desc = nil, Default = Settings["Farm Mastery"] or false }, function(arg)
 			SaveSettings("Farm Mastery", arg);
 			if arg and not Settings["Start Farm"] then
-				v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 });
+				v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 });
 			end;
 		end);
 		FarmingMaterialSection = FarmMain.CreateSection("Farming Material");
@@ -7254,7 +7208,7 @@ return ebgzqifrwa, lebidlyjyf
 		FarmingMaterialSection.CreateToggle({ Title = "Farm Material", Desc = nil, Default = Settings["Farm Material"] or false }, function(arg)
 			SaveSettings("Farm Material", arg);
 			if arg and not Settings["Start Farm"] then
-				v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 });
+				v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 });
 			end;
 		end);
 		local tbl14 = { "BartiloQuest", "Trainees", "MarineQuest", "CitizenQuest" };
@@ -8162,7 +8116,7 @@ return ebgzqifrwa, lebidlyjyf
 								local v32 = v30.Players;
 								local v33 = v30.placeid;
 								local v34, v35 = v25();
-								if string.find(v31, "BananaCat") then
+								if string.find(v31, "DayHub") then
 									v31 = v35(v31);
 								end;
 								if v31 then
@@ -8191,7 +8145,7 @@ return ebgzqifrwa, lebidlyjyf
 		end;
 		HopNear4h = function(arg, arg2)
 			local fn36 = function(arg3)
-				v13.CreateNoti({ Title = "Banana Cat Hub", Desc = arg3, ShowTime = 5 });
+				v13.CreateNoti({ Title = "Day Hub", Desc = arg3, ShowTime = 5 });
 			end;
 			if game.PlaceId ~= arg then
 				fn36("Go to " .. arg2 .. " first");
@@ -8211,7 +8165,7 @@ return ebgzqifrwa, lebidlyjyf
 			local v29, v30 = v25();
 			for _, v31 in ipairs(result2.data) do
 				local v32 = v31.jobid;
-				if v32 and string.find(v32, "BananaCat") then
+				if v32 and string.find(v32, "DayHub") then
 					v32 = v30(v32);
 				end;
 				local ok3, result3 = pcall(DateTime.fromIsoDate, v31.createdAt);
@@ -8396,7 +8350,7 @@ return ebgzqifrwa, lebidlyjyf
 					if #LevelFarmTrace.Lines > 200 then
 						table.remove(LevelFarmTrace.Lines, 1);
 					end;
-					writefile("Banana Cat Hub/LevelFarmLog.txt", table.concat(LevelFarmTrace.Lines, "\n"));
+					writefile("Day Hub/LevelFarmLog.txt", table.concat(LevelFarmTrace.Lines, "\n"));
 				end);
 			end;
 		end);
@@ -9820,7 +9774,7 @@ return ebgzqifrwa, lebidlyjyf
 								if v34 == false then return false; end;
 								if v32 - arg2.Since < n14 then return v34; end;
 							end;
-							warn("[Banana Cat Hub] Secret Quest paused " .. arg2.Name .. ": " .. (v33 and "no result after " .. n14 / 60 .. " minutes" or tostring(v34)));
+							warn("[Day Hub] Secret Quest paused " .. arg2.Name .. ": " .. (v33 and "no result after " .. n14 / 60 .. " minutes" or tostring(v34)));
 							fn40("Stuck", arg2.Name);
 							fn42(arg2.Name, v33 and (arg2.Kind == "Once" and 1800 or 600) or 60, arg2.Kind ~= "Once");
 							if v33 and arg2.Kind == "Once" then
@@ -9945,7 +9899,7 @@ return ebgzqifrwa, lebidlyjyf
 									end;
 									return true;
 								end;
-								warn("[Banana Cat Hub] Secret Quest reward skipped: " .. tostring(v36 and v36.Name or v35));
+								warn("[Day Hub] Secret Quest reward skipped: " .. tostring(v36 and v36.Name or v35));
 								local v38 = tbl32;
 								v38.Skips = v35 == tbl32.SkippedReward and tbl32.Skips + 1 or 1;
 								local v39 = tbl32;
@@ -14782,7 +14736,7 @@ return ebgzqifrwa, lebidlyjyf
 								n19 += 1;
 								if n19 == 1 or os.clock() - n20 >= 10 then
 									n20 = os.clock();
-									warn("[Banana Cat Hub] Secret Quest step failed: " .. tostring(result3));
+									warn("[Day Hub] Secret Quest step failed: " .. tostring(result3));
 								end;
 								if n19 >= 5 then
 									error(result3);
@@ -14807,7 +14761,7 @@ return ebgzqifrwa, lebidlyjyf
 					end);
 					fn51();
 					if not ok3 then
-						warn("[Banana Cat Hub] Secret Quest worker failed: " .. tostring(result3));
+						warn("[Day Hub] Secret Quest worker failed: " .. tostring(result3));
 						tbl20.Restart = nil;
 						task.delay(3, StartAutoSecretQuest);
 					elseif tbl20.Restart then
@@ -14836,7 +14790,7 @@ return ebgzqifrwa, lebidlyjyf
 		end;
 	end;
 	StartAutoSecretQuest();
-	BFStage("[Banana Cat Hub] Loading 06_stack_farming.lua (41%)");
+	BFStage("[Day Hub] Loading 06_stack_farming.lua (41%)");
 	stackFarmMain = Main.CreatePage({ Page_Name = "Stack Farming", Page_Title = "Stack Farming" });
 	AutoWorldSection = stackFarmMain.CreateSection("Auto World");
 	AutoWorldSection.CreateToggle({ Title = "Auto New World", Desc = nil, Default = Settings["Auto New World"] or false }, function(arg)
@@ -14996,7 +14950,7 @@ return ebgzqifrwa, lebidlyjyf
 	end);
 	BossSoulReaperSection.CreateToggle({ Title = "Summon Soul Reaper", Desc = nil, Default = Settings["Summon Soul Reaper"] or false }, function(arg)
 		if arg and not Settings["Attack Soul Reaper"] then
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 });
 		end;
 		SaveSettings("Summon Soul Reaper", arg);
 	end);
@@ -15007,7 +14961,7 @@ return ebgzqifrwa, lebidlyjyf
 	BossDoughKingSection.CreateToggle({ Title = "Summon Dough King", Desc = nil, Default = Settings["Summon Dough King"] or false }, function(arg)
 		if arg then
 			if not Settings["Attack Dough King"] then
-				v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 });
+				v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 });
 			end;
 			spawn(function()
 				while Settings["Summon Dough King"] and task.wait() do
@@ -15025,7 +14979,7 @@ return ebgzqifrwa, lebidlyjyf
 		Default = Settings["Hop Find Dough King"] or false,
 	}, function(arg)
 		if arg and not Settings["Attack Dough King"] then
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 });
 		end;
 		SaveSettings("Hop Find Dough King", arg);
 	end);
@@ -15035,13 +14989,13 @@ return ebgzqifrwa, lebidlyjyf
 	end);
 	BossDarkbeardSection.CreateToggle({ Title = "Summon Darkbeard", Desc = nil, Default = Settings["Summon Darkbeard"] or false }, function(arg)
 		if arg and not Settings["Attack Darkbeard"] then
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 });
 		end;
 		SaveSettings("Summon Darkbeard", arg);
 	end);
 	BossDarkbeardSection.CreateToggle({ Title = "Hop Find Darkbeard", Desc = nil, Default = Settings["Hop Find Darkbeard"] or false }, function(arg)
 		if arg and not Settings["Attack Darkbeard"] then
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 });
 		end;
 		SaveSettings("Hop Find Darkbeard", arg);
 	end);
@@ -15712,7 +15666,7 @@ return ebgzqifrwa, lebidlyjyf
 												local v29 = DetectEliteHunter();
 												if not v29 then
 													v13.CreateNoti({
-														Title = "Banana Cat Hub",
+														Title = "Day Hub",
 														Desc = "Waiting Elite Hunter",
 														ShowTime = 5,
 													});
@@ -15943,7 +15897,7 @@ return ebgzqifrwa, lebidlyjyf
 			end;
 		end;
 	end);
-	BFStage("[Banana Cat Hub] Loading 07_farming_other.lua (47%)");
+	BFStage("[Day Hub] Loading 07_farming_other.lua (47%)");
 	FarmotherMain = Main.CreatePage({ Page_Name = "Farming Other", Page_Title = "Farming Other" });
 	FishingSection = FarmotherMain.CreateSection("Fishing");
 	FishingSection.CreateToggle({ Title = "Change Size Reel", Desc = nil, Default = Settings["Change Size Reel"] or false }, function(arg)
@@ -16072,7 +16026,7 @@ return ebgzqifrwa, lebidlyjyf
 		end;
 		if not flag13 then
 			flag13 = true;
-			warn("[Banana Cat Hub] GetWaterHeightAtLocation bugged: " .. tostring(result2));
+			warn("[Day Hub] GetWaterHeightAtLocation bugged: " .. tostring(result2));
 		end;
 		return 0;
 	end;
@@ -17388,7 +17342,7 @@ return ebgzqifrwa, lebidlyjyf
 		else
 			if not (type(v38) == "table" and v38.Quest) then
 				local v39 = if type(v38) == "table" and v38.Timeout then "That's enough training for today... Come back tomorrow and we can continue." else if type(v38) == "table" then if v38.Completed then "Dojo training is complete." else "You are not yet one of us. Learn Dragon Talon first." else "You are not yet one of us. Learn Dragon Talon first.";
-				v13.CreateNoti({ Title = "Banana Cat Hub", Desc = v39, ShowTime = 5 });
+				v13.CreateNoti({ Title = "Day Hub", Desc = v39, ShowTime = 5 });
 				wait(5);
 				return;
 			end;
@@ -17413,7 +17367,7 @@ return ebgzqifrwa, lebidlyjyf
 					getgenv().QuestTrainer = { BeltName = "Purple", CountKillMob = 0 };
 				elseif v38.Quest.BeltName ~= "Red" then
 					v13.CreateNoti({
-						Title = "Banana Cat Hub",
+						Title = "Day Hub",
 						Desc = "That's enough training for today... Come back tomorrow and we can continue.\n or dont support Belt Currently",
 						ShowTime = 5,
 					});
@@ -17974,7 +17928,7 @@ do
 									end;
 								else
 									v13.CreateNoti({
-										Title = "Banana Cat Hub",
+										Title = "Day Hub",
 										Desc = "Waiting Berry spawn",
 										ShowTime = 5,
 									});
@@ -18080,7 +18034,7 @@ do
 						local fn47 = function(arg2)
 							if not (os.clock() < tbl18.NextNotice) then
 								tbl18.NextNotice = os.clock() + 10;
-								v13.CreateNoti({ Title = "Banana Cat Hub", Desc = arg2, ShowTime = 5 });
+								v13.CreateNoti({ Title = "Day Hub", Desc = arg2, ShowTime = 5 });
 							end;
 						end;
 						while Settings["Start Craft Haki Skin"] and task.wait(0.2) do
@@ -18111,7 +18065,7 @@ do
 								if not v30 then
 									if v29 or flag15 then
 										v13.CreateNoti({
-											Title = "Banana Cat Hub",
+											Title = "Day Hub",
 											Desc = "Haki skin craft finished (owned or not craftable skins are skipped).",
 											ShowTime = 6,
 										});
@@ -18219,7 +18173,7 @@ do
 										tbl18.Fails = tbl18.Fails + 1;
 										if tbl18.Fails >= 3 then
 											v13.CreateNoti({
-												Title = "Banana Cat Hub",
+												Title = "Day Hub",
 												Desc = "The server refused to craft " .. v30 .. ".",
 												ShowTime = 6,
 											});
@@ -18600,7 +18554,7 @@ do
 						toTarget(CFrame.new(-13365, 361, -8485));
 					else
 						v13.CreateNoti({
-							Title = "Banana Cat Hub",
+							Title = "Day Hub",
 							Desc = "Waiting Boss Captain Elephant",
 							ShowTime = 5,
 						});
@@ -18623,7 +18577,7 @@ do
 										firetouchinterest(localPlayer2.Character.HumanoidRootPart, game:GetService("Workspace"):FindFirstChild(v29):FindFirstChildOfClass("Tool").Handle, 0);
 									else
 										v13.CreateNoti({
-											Title = "Banana Cat Hub",
+											Title = "Day Hub",
 											Desc = "Wating Fruit",
 											ShowTime = 5,
 										});
@@ -18698,7 +18652,7 @@ do
 			}, function(arg)
 				if arg and not Settings["Farm Observation"] then
 					v13.CreateNoti({
-						Title = "Banana Cat Hub",
+						Title = "Day Hub",
 						Desc = "Turn On Farm Observation plz",
 						ShowTime = 5,
 					});
@@ -18917,7 +18871,7 @@ do
 			end);
 			AutoKillBossSection.CreateToggle({ Title = "Kill All Boss", Desc = nil, Default = Settings["Kill All Boss"] or false }, function(arg)
 				if arg and not Settings["Kill Boss"] then
-					v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Kill Boss plz", ShowTime = 5 });
+					v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Kill Boss plz", ShowTime = 5 });
 				end;
 				SaveSettings("Kill All Boss", arg);
 			end);
@@ -18928,7 +18882,7 @@ do
 			}, function(arg)
 				SaveSettings("Hop Server Find Boss", arg);
 			end);
-			BFStage("[Banana Cat Hub] Loading 08_fruit_raids_dungeons.lua (53%)");
+			BFStage("[Day Hub] Loading 08_fruit_raids_dungeons.lua (53%)");
 			DFRaidMain = Main.CreatePage({ Page_Name = "Fruit and Raid, Dungeon", Page_Title = "Fruit and Raid and Dungeon Tab" });
 			DevilFruitSection = DFRaidMain.CreateSection("Devil Fruit");
 			GetFruitDropPos = function()
@@ -18970,7 +18924,7 @@ do
 				Default = Settings["Drop Fruit When Inv Full"] or false,
 			}, function(arg)
 				if arg and not GetFruitDropPos() then
-					v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Press Save Pos Drop first", ShowTime = 5 });
+					v13.CreateNoti({ Title = "Day Hub", Desc = "Press Save Pos Drop first", ShowTime = 5 });
 				end;
 				SaveSettings("Drop Fruit When Inv Full", arg);
 			end);
@@ -19354,7 +19308,7 @@ do
 			end);
 			RaidsSection.CreateToggle({ Title = "Hop Sever Raid", Desc = nil, Default = Settings["Hop Sever Raid"] or false }, function(arg)
 				if arg and not Settings["Auto Raid"] then
-					v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 });
+					v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 });
 				end;
 				SaveSettings("Hop Sever Raid", arg);
 			end);
@@ -20267,7 +20221,7 @@ do
 			["Only Farm Ship Brigade"] = false,
 		};
 		tbl13 = { Melee = false, Sword = false, Gun = false, ["Blox Fruit"] = false };
-		BFStage("[Banana Cat Hub] Loading 09_sea_events.lua (59%)");
+		BFStage("[Day Hub] Loading 09_sea_events.lua (59%)");
 		SeaEventTab = Main.CreatePage({ Page_Name = "Sea Event", Page_Title = "Sea Event Tab" });
 		BoatSettingSection = SeaEventTab.CreateSection("Boat Setting");
 		SettingSeaEventSection = SeaEventTab.CreateSection("Setting");
@@ -20328,7 +20282,7 @@ WarnOnce = function(arg, arg2)
 	if not (v26 and tick() - v26 < 15) then
 		getgenv().__BFWarned[arg] = tick();
 		pcall(function()
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = arg2, ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = arg2, ShowTime = 5 });
 		end);
 	end;
 end;
@@ -20607,7 +20561,7 @@ ToggleFindMirage = MirageEventSection.CreateToggle({ Title = "Auto Find Mirage",
 						getgenv().TweenBoat:Pause();
 						getgenv().TweenBoat:Cancel();
 					end;
-					v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Mirage Island Spawned", ShowTime = 5 });
+					v13.CreateNoti({ Title = "Day Hub", Desc = "Mirage Island Spawned", ShowTime = 5 });
 					ToggleFindMirage:SetStage(false);
 					wait(5);
 				else
@@ -20704,7 +20658,7 @@ KitsuneEventSection.CreateToggle({
 }, function(arg)
 	if arg then
 		v13.CreateNoti({
-			Title = "Banana Cat Hub",
+			Title = "Day Hub",
 			Desc = "Turn On after Status  Full Moon|( Will Full Moon In >= 0 Minutes )",
 			ShowTime = 5,
 		});
@@ -20971,7 +20925,7 @@ AutoFindLeviathan = function()
 			getgenv().TweenBoatBack:Pause();
 			getgenv().TweenBoatBack:Cancel();
 		end;
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Frozen Dimension Spawned", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Frozen Dimension Spawned", ShowTime = 5 });
 		if getgenv().RespawnLeviathan and Settings["Webhook Find Leviathan"] then
 			getgenv().RespawnLeviathan = false;
 			WebhookFindLeviathan();
@@ -21269,7 +21223,7 @@ end;
 ShootHeartLeviathan = function()
 	if not workspace.Map:FindFirstChild("FrozenHeart") then return; end;
 	if workspace.Map.FrozenHeart.Inside:GetAttribute("Harpooned") then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -21402,7 +21356,7 @@ LeviathanFindSection.CreateToggle({
 	end;
 	SaveSettings("Tween Boat To Frozen Dimension", arg);
 end);
-BFStage("[Banana Cat Hub] Loading 10_race_upgrades.lua (65%)");
+BFStage("[Day Hub] Loading 10_race_upgrades.lua (65%)");
 RaceMain = Main.CreatePage({ Page_Name = "Upgrade Race", Page_Title = "Upgrade Race Tab" });
 RaceDracoSection = RaceMain.CreateSection("Race Draco");
 local tbl18 = { "Alpha", "Omega" };
@@ -21558,11 +21512,11 @@ end;
 local tbl19 = { "V2InProgress", "V3InProgress", "V2TurnInReady", "V3TurnInReady" };
 AutoUpgradeRaceDraco = function()
 	if game.Players.LocalPlayer.Data.Race.Value ~= "Draco" then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Change Race Draco plz", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Change Race Draco plz", ShowTime = 5 });
 		wait(5);
 		return;
 	elseif DetectItemPlr("Primordial Reign") then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done V3 Draco", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Done V3 Draco", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -21781,12 +21735,12 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle({ Title = "Auto Trial Draco
 							end;
 						end;
 					elseif getgenv().DoneTrialDraco then
-						v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Trial", ShowTime = 5 });
+						v13.CreateNoti({ Title = "Day Hub", Desc = "Done Trial", ShowTime = 5 });
 						getgenv().DoneTrialDraco = false;
 						ToggleAutoTrialDraco:SetStage(false);
 					elseif not game:GetService("Workspace").Map:FindFirstChild("PrehistoricIsland") then
 						v13.CreateNoti({
-							Title = "Banana Cat Hub",
+							Title = "Day Hub",
 							Desc = "Not have Prehistoric Island",
 							ShowTime = 5,
 						});
@@ -22856,7 +22810,7 @@ end;
 UpgradeRaceV2AndV3 = function()
 	local v37 = CheckRace();
 	if v37 == " V3" then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done V3", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Done V3", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -22866,7 +22820,7 @@ UpgradeRaceV2AndV3 = function()
 	end;
 	if v37 == " V1" then
 		if localPlayer2.Data.Beli.Value < 500000 then
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Beli >= 500k", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Beli >= 500k", ShowTime = 5 });
 			wait(5);
 			return;
 		end;
@@ -22949,7 +22903,7 @@ UpgradeRaceV2AndV3 = function()
 			game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Wenlocktoad", "3");
 			return;
 		elseif response == -1 then
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Beli >= 2m", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Beli >= 2m", ShowTime = 5 });
 			wait(5);
 			return;
 		end;
@@ -22989,7 +22943,7 @@ UpgradeRaceV2AndV3 = function()
 					end;
 				end;
 			else
-				v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 });
+				v13.CreateNoti({ Title = "Day Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 });
 				wait(5);
 			end;
 		elseif str10 == "Mink V2" then
@@ -23102,7 +23056,7 @@ WhenReady("Cyborg raid reply", function()
 		if arg ~= "Notify" or type(arg2) ~= "string" then return; end;
 		if os.clock() - tbl23.AskedAt > 3 then return; end;
 		local v37 = arg2:gsub("<[^>]*>", ""):lower();
-		print("[Banana Cat Hub] Cyborg raid button reply: " .. arg2);
+		print("[Day Hub] Cyborg raid button reply: " .. arg2);
 		if v37:find("microchip not found", 1, true) then
 			tbl23.Reply = "Locked";
 			tbl23.ReplyAt = os.clock();
@@ -23135,7 +23089,7 @@ ToggleAutoGetFullyCyborg = RaceNormalSection.CreateToggle({
 }, function(arg)
 	SaveSettings("Auto Get Fully Cyborg", arg);
 	if arg and not Settings["Auto Get Cyborg"] then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 });
 	end;
 end);
 RaceNormalSection.CreateToggle({
@@ -23147,7 +23101,7 @@ RaceNormalSection.CreateToggle({
 end);
 GetCyborg = function()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("CyborgTrainer", "Check") == 2 then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Plz Turn Off", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Plz Turn Off", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -23160,7 +23114,7 @@ GetCyborg = function()
 			game.ReplicatedStorage.Remotes.CommF_:InvokeServer("CyborgTrainer", "Buy");
 		elseif os.clock() >= tbl23.NextNotice then
 			tbl23.NextNotice = os.clock() + 30;
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Need 2500 Fragments to buy Cyborg.", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Need 2500 Fragments to buy Cyborg.", ShowTime = 5 });
 		end;
 		task.wait(3);
 		return;
@@ -23182,7 +23136,7 @@ GetCyborg = function()
 			tbl23.Misses = tbl23.Misses + 1;
 			if tbl23.Misses >= 5 then
 				if tbl23.Misses == 5 then
-					warn("[Banana Cat Hub] Cyborg raid button did not give a known reply, retrying every 10s");
+					warn("[Day Hub] Cyborg raid button did not give a known reply, retrying every 10s");
 				end;
 				task.wait(10);
 			end;
@@ -23316,7 +23270,7 @@ GetRaceGhoul = function()
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "BuyCheck", 4, true) == 2
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "Change", 4, true) == 1
 	then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Plz Turn Off", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Plz Turn Off", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -23397,7 +23351,7 @@ GetRaceGhoul = function()
 			if Settings["Hop Server Get Ghoul"] then
 				SpecialHop("Cursed Captain");
 			end;
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Wating Boss Spawn", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Wating Boss Spawn", ShowTime = 5 });
 			wait(5);
 		end;
 	end;
@@ -23429,7 +23383,7 @@ RaceV4Section.CreateToggle({ Title = "No Frog", Desc = nil, Default = Settings["
 	SaveSettings("No Frog", arg);
 	if arg then
 		game.Lighting.FogEnd = 100000;
-		getgenv().__BF_NOFOG = getgenv().__BF_NOFOG or require(game:GetService("ReplicatedStorage").Modules.LightingEnvironment).get():CreateLayer("BananaNoFog", 1000000, { AtmosphereEnabled = false });
+		getgenv().__BF_NOFOG = getgenv().__BF_NOFOG or require(game:GetService("ReplicatedStorage").Modules.LightingEnvironment).get():CreateLayer("DayNoFog", 1000000, { AtmosphereEnabled = false });
 	end;
 	if getgenv().__BF_NOFOG then
 		local v37 = getgenv().__BF_NOFOG;
@@ -23550,7 +23504,7 @@ PullLeverV4 = function()
 	local v37, v38 = CheckItemInventory("Valkyrie Helm"), CheckItemInventory("Mirror Fractal");
 	if if v37 then not v38 else not v37 then
 		local v39 = v13.CreateNoti;
-		local tbl25 = { Title = "Banana Cat Hub" };
+		local tbl25 = { Title = "Day Hub" };
 		local str10 = v37 and "Mirror Fractal" or v38 and "Valkyrie Helm";
 		tbl25.Desc, tbl25.ShowTime = "Missing: " .. (str10 or "Valkyrie Helm, Mirror Fractal"), 5;
 		v39(tbl25);
@@ -23570,7 +23524,7 @@ PullLeverV4 = function()
 				fireproximityprompt(v39.Lever.Prompt.ProximityPrompt, 1);
 			end;
 		else
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Pull Lever", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Done Pull Lever", ShowTime = 5 });
 			wait(5);
 		end;
 	else
@@ -24219,7 +24173,7 @@ spawn(function()
 		end;
 	end;
 end);
-BFStage("[Banana Cat Hub] Loading 11_items.lua (71%)");
+BFStage("[Day Hub] Loading 11_items.lua (71%)");
 GetItemsMain = Main.CreatePage({ Page_Name = "Get and Upgrade Items", Page_Title = "Get and Upgrade Items Tab" });
 GetItemsSection = GetItemsMain.CreateSection("Get Items");
 GetItemsSection.CreateToggle({ Title = "Auto Trade Bone", Desc = nil, Default = Settings["Auto Trade Bone"] or false }, function(arg)
@@ -24255,7 +24209,7 @@ DetectQuestRainBowHaki = function(arg)
 end;
 GetRainBowHaki = function()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("HornedMan") == 1 then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Get Rainbow Haki", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Done Get Rainbow Haki", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -24283,7 +24237,7 @@ GetRainBowHaki = function()
 				local v40 = IsMobAlive(v39);
 			until if v40 then not Settings["Auto Get Rainbow Haki"] else not v40;
 		else
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 });
 			wait(5);
 		end;
 	end;
@@ -24445,7 +24399,7 @@ GuitarPuzzleProgress = function()
 			CommF:InvokeServer("gravestoneEvent", 2, true);
 			task.wait(1);
 		else
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Hop Full Moon", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Hop Full Moon", ShowTime = 5 });
 			SpecialHop("FullMoon");
 		end;
 	end;
@@ -24461,12 +24415,12 @@ DetectRequestSoulGuitar = function()
 end;
 AutoSoulGuitar = function()
 	if game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("soulGuitarBuy", true) == "[You already own this item.]" then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "[You already own this item.]", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "[You already own this item.]", ShowTime = 5 });
 		task.wait(5);
 		return;
 	end;
 	if localPlayer2.Data.Fragments.Value < 5000 then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Frag >= 5k", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Frag >= 5k", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -25331,7 +25285,7 @@ GetTushita = function()
 				end;
 			end;
 		else
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Rip Indra Dont Spawn", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Rip Indra Dont Spawn", ShowTime = 5 });
 			wait(5);
 		end;
 	end;
@@ -25587,7 +25541,7 @@ GetItemsSection.CreateToggle({ Title = "Auto Saber", Desc = nil, Default = Setti
 end);
 autoCraftSharkAnchor = function()
 	if CheckItemInventory("Shark Anchor") then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Shark Anchor", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Done Shark Anchor", ShowTime = 5 });
 		wait(5);
 		return;
 	end;
@@ -25627,7 +25581,7 @@ GetItemsSection.CreateToggle({
 end);
 AutoYorumini = function()
 	if CheckItemInventory("Dark Dagger") then
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "u haved Yoru Mini", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "u haved Yoru Mini", ShowTime = 5 });
 		return;
 	end;
 	local v39 = CheckNameBoss("rip_indra True Form");
@@ -26047,7 +26001,7 @@ AutoUpgradeWeapon = function(arg)
 	arg = NameMaterials[v43];
 	if not arg then
 		local v44 = v13.CreateNoti;
-		local tbl26 = { Title = "Banana Cat Hub" };
+		local tbl26 = { Title = "Day Hub" };
 		tbl26.Desc, tbl26.ShowTime = "Not Support Material" .. v43 .. "Sorry", 5;
 		v44(tbl26);
 		wait(5);
@@ -26336,7 +26290,7 @@ ToggleDarkBladeV3 = DarkBladeV3Section.CreateToggle({ Title = "Auto Dark Blade V
 	end;
 	SaveSettings("Auto Dark Blade V3", arg);
 end);
-BFStage("[Banana Cat Hub] Loading 12_volcano.lua (76%)");
+BFStage("[Day Hub] Loading 12_volcano.lua (76%)");
 VolcanoTab = Main.CreatePage({ Page_Name = "Volcano Event", Page_Title = "Volcano Event Tab" });
 SettingsVolcanoSection = VolcanoTab.CreateSection("Settings Volcano");
 SettingsVolcanoSection.CreateDropdown({
@@ -26378,7 +26332,7 @@ AutoCraftinMagnetVol = function()
 	if CheckItemInventory("Volcanic Magnet") then
 		if Settings["Auto Crafting Volcanic Magnet"] then
 			SaveSettings("Auto Crafting Volcanic Magnet", false);
-			v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 });
+			v13.CreateNoti({ Title = "Day Hub", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 });
 			ToggleAutoCraftingVolcanicMagnet:SetStage(false);
 		end;
 		return;
@@ -26621,7 +26575,7 @@ AutoFindPrehistoric = function()
 			getgenv().TweenBoat:Pause();
 			getgenv().TweenBoat:Cancel();
 		end;
-		v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Prehistoric Island Spawned", ShowTime = 5 });
+		v13.CreateNoti({ Title = "Day Hub", Desc = "Prehistoric Island Spawned", ShowTime = 5 });
 		ToggleAutoFindPrehistoricIsland:SetStage(false);
 		wait(5);
 	end;
@@ -27170,7 +27124,7 @@ FullyVolcanoSection.CreateToggle({
 	end;
 	SaveSettings("Fully Event Prehistoric Island", arg);
 end);
-BFStage("[Banana Cat Hub] Loading 13_esp.lua (82%)");
+BFStage("[Day Hub] Loading 13_esp.lua (82%)");
 ESPTab = Main.CreatePage({ Page_Name = "ESP", Page_Title = "ESP Tab" });
 ESPSection = ESPTab.CreateSection("ESP");
 EspLog = function(arg, arg2)
@@ -27178,7 +27132,7 @@ EspLog = function(arg, arg2)
 	local str10 = "Esp:" .. arg .. ":" .. tostring(arg2);
 	if not getgenv().__BFWarned[str10] then
 		getgenv().__BFWarned[str10] = tick();
-		warn("[Banana Cat Hub] ESP " .. arg .. ": " .. tostring(arg2));
+		warn("[Day Hub] ESP " .. arg .. ": " .. tostring(arg2));
 	end;
 end;
 EspCreate = function(arg, ...)
@@ -27211,7 +27165,7 @@ CreateEspLabel = function(worldPosition, textColor3, arg, arg2, arg3, arg4)
 		attachment = nil;
 	end;
 	local billboardGui = Instance.new("BillboardGui");
-	billboardGui.Name = "BananaEsp";
+	billboardGui.Name = "DayEsp";
 	billboardGui.AlwaysOnTop = true;
 	billboardGui.Size = UDim2.new(0, 240, 0, 48);
 	billboardGui.StudsOffset = Vector3.new(0, 2, 0);
@@ -27513,7 +27467,7 @@ ESPSection.CreateToggle({ Title = "ESP Player", Desc = nil, Default = Settings["
 	end;
 	SaveSettings("ESP Player", arg);
 end);
-BFStage("[Banana Cat Hub] Loading 14_pvp.lua (88%)");
+BFStage("[Day Hub] Loading 14_pvp.lua (88%)");
 PvpTab = Main.CreatePage({ Page_Name = "PVP", Page_Title = "PVP Tab" });
 SettingsAimbotSection = PvpTab.CreateSection("PVP");
 do
@@ -27809,7 +27763,7 @@ MISCPVPSection.CreateToggle({ Title = "Walk On Water", Desc = nil, Default = Set
 		waterWalk.CanCollide = false;
 	end;
 end);
-BFStage("[Banana Cat Hub] Loading 15_webhooks.lua (94%)");
+BFStage("[Day Hub] Loading 15_webhooks.lua (94%)");
 TabWebhook = Main.CreatePage({ Page_Name = "Tab Webhook", Page_Title = "Tab Webhook" });
 SectionWebhook = TabWebhook.CreateSection("Webhook");
 SectionWebhook.CreateBox({
@@ -27841,7 +27795,7 @@ Webhookprofile = function()
 		BannerURL = "https://cdn.discordapp.com/attachments/1017024488665264218/1262729537578471504/banner_server.jpg",
 		AvatarURL = "https://images-ext-1.discordapp.net/external/9LSZu__Uvs7I0N8MWag-JmwF2iT-pHCHSe2UdixGEXQ/%3Fsize%3D4096/https/cdn.discordapp.com/avatars/1262364141968949308/a_0c5fb64e2cbb35d029d73b44576c6a60.gif",
 		Username = "Binini Hub",
-		Title = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+		Title = "<:bananacon:1261744974534541352>  Day Hub Notification <:bananacon:1261744974534541352>",
 		FooterText = "Binini Hub",
 		FruitMinValue = 1000000,
 		ItemMinRarity = 3,
@@ -28088,7 +28042,7 @@ end);
 SectionWebhook.CreateToggle({ Title = "Webhook Find Mirage", Desc = nil, Default = Settings["Webhook Find Mirage"] or false }, function(arg)
 	SaveSettings("Webhook Find Mirage", arg);
 end);
-BFStage("[Banana Cat Hub] Loading 16_final_runtime.lua (100%)");
+BFStage("[Day Hub] Loading 16_final_runtime.lua (100%)");
 SettingPage = Main.CreatePage({ Page_Name = "Setting", Page_Title = "Setting Tab" });
 GUISettingSection = SettingPage.CreateSection("Settings");
 GUISettingSection.CreateToggle({ Title = "White Screen", Desc = nil, Default = Settings["White Screen"] or false }, function(arg)
@@ -28415,7 +28369,7 @@ GUISettingSection.CreateButton({ Title = "Copy Config" }, function()
 	WriteSettings();
 	local v42 = HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName));
 	setclipboard(tabletostring(v42));
-	v13.CreateNoti({ Title = "Banana Cat Hub", Desc = "Successfully Copy Config", ShowTime = 5 });
+	v13.CreateNoti({ Title = "Day Hub", Desc = "Successfully Copy Config", ShowTime = 5 });
 end);
 GUISettingSection.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
 	getgenv().UIToggled = not getgenv().UIToggled;
@@ -28433,7 +28387,7 @@ spawn(function()
 			while not Settings["Auto Load Script"] do
 				wait();
 			end;
-			if getgenv().Key then break; end;
+			if DAY_HUB_URL ~= "" then break; end;
 			wait();
 		end;
 		local v42 = queue_on_teleport;
@@ -28442,10 +28396,8 @@ spawn(function()
 		end;
 		if v42 then
 			v42(string.format([[                repeat wait() until game:IsLoaded()
-                getgenv().Key = %q
-                getgenv().__BANANA_SCRIPT_ROUTE = "bf_main"
-                return loadstring(game:HttpGet("https://banana-hub.xyz/loader/banana.lua"))()
-            ]], getgenv().Key));
+                return loadstring(game:HttpGet(%q))()
+            ]], DAY_HUB_URL));
 		end;
 	end);
 end);
@@ -28498,8 +28450,8 @@ end);
 TextUtil = SafeLoad("TextUtil", LoadStub, function()
 	return require(game.ReplicatedStorage.Modules.Util.TextUtil);
 end);
-if not getgenv().BananaCatMainLoop then
-	getgenv().BananaCatMainLoop = true;
+if not getgenv().DayHubMainLoop then
+	getgenv().DayHubMainLoop = true;
 	lastHopTick = tick();
 	lastFruitTick = tick();
 	LastRandomFruitCheck = 0;
@@ -28510,7 +28462,7 @@ if not getgenv().BananaCatMainLoop then
 		if tick() - lastHopTick >= 500 then
 			lastHopTick = tick();
 			pcall(function()
-				writefile("Banana Cat Hub/Jobid.json", HttpService:JSONEncode({}));
+				writefile("Day Hub/Jobid.json", HttpService:JSONEncode({}));
 			end);
 		end;
 		pcall(function()
@@ -28587,7 +28539,7 @@ if not getgenv().BananaCatMainLoop then
 							SpecialHop(v42);
 						else
 							v13.CreateNoti({
-								Title = "Banana Cat Hub",
+								Title = "Day Hub",
 								Desc = "Full Sword Legendary",
 								ShowTime = 5,
 							});
@@ -29146,7 +29098,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
         local b64 = _b64.encode(payload)
 
         if EQ(b64, b64) then
-            return _cs("BananaCat-", b64)
+            return _cs("DayHub-", b64)
         end
         return ""
     end
@@ -29159,7 +29111,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
             end
         end
 
-        local ed = _rp(encrypted, "BananaCat-", "")
+        local ed = _rp(encrypted, "DayHub-", "")
         local dc = _b64.decode(ed)
 
         if _gl(dc) < 16 then
@@ -29313,7 +29265,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 Method = "POST",
                 Headers = {
                     ["Content-Type"] = "application/json",
-                    ["Authorization"] = getgenv().Key,
+                    ["Authorization"] = getgenv().Key or "DayHub-Free",
                 },
                 Body = game:GetService("HttpService"):JSONEncode(data),
             })
@@ -29433,7 +29385,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Day Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -29463,7 +29415,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Hub",
+                                ["text"] = "Day Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -29597,7 +29549,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Day Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -29631,7 +29583,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Hub",
+                                ["text"] = "Day Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -29661,7 +29613,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                 local Message = {
                     ["embeds"] = {
                         {
-                            ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                            ["title"] = "<:bananacon:1261744974534541352>  Day Hub Notification <:bananacon:1261744974534541352>",
                             ["color"] = 16684576,
                             ["fields"] = {
                                 {
@@ -29691,7 +29643,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                 },
                             },
                             ["footer"] = {
-                                ["text"] = "Banana Hub",
+                                ["text"] = "Day Hub",
                             },
                             ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                             ["thumbnail"] = {
@@ -29819,7 +29771,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Day Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -29863,7 +29815,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Hub",
+                                            ["text"] = "Day Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -29905,7 +29857,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Day Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -29949,7 +29901,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Hub",
+                                            ["text"] = "Day Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -29985,7 +29937,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                             local Message = {
                                 ["embeds"] = {
                                     {
-                                        ["title"] = "<:bananacon:1261744974534541352>  Banana Hub Notification <:bananacon:1261744974534541352>",
+                                        ["title"] = "<:bananacon:1261744974534541352>  Day Hub Notification <:bananacon:1261744974534541352>",
                                         ["color"] = 16684576,
                                         ["fields"] = {
                                             {
@@ -30020,7 +29972,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
                                             },
                                         },
                                         ["footer"] = {
-                                            ["text"] = "Banana Hub",
+                                            ["text"] = "Day Hub",
                                         },
                                         ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ"),
                                         ["thumbnail"] = {
@@ -30088,7 +30040,7 @@ task.spawn(loadstring([[if not game.ReplicatedStorage:FindFirstChild("ReservedSe
 
         if now - lastCheck >= CHECK_INTERVAL then
             lastCheck = now
-            local authId = getgenv().Key
+            local authId = getgenv().Key or "DayHub-Free"
             local userId = game.Players.LocalPlayer.Name
             -- ===== 1. CHECK BUTTON CLICKS =====
             local okBtn, resBtn = pcall(function()
@@ -30429,7 +30381,7 @@ if getgenv().__BF_UiVietnamese then
 			["Ignore Summon and Attack Katakuri"] = "Bỏ triệu hồi và đánh Katakuri",
 			["Ignore Summon and Attack Tyrant of the sky"] = "Bỏ triệu hồi và đánh Tyrant of the Skies",
 			["Input Discord Ping (Everyone/ID)"] = "Nhập Discord ping (everyone/ID)",
-			["Input JobId Normal And JobId BananaCat"] = "Nhập JobId thường và BananaCat",
+			["Input JobId Normal And JobId DayHub"] = "Nhập JobId thường và DayHub",
 			["Input JumpPower"] = "Nhập lực nhảy",
 			["Input Url Webhook"] = "Nhập URL Webhook",
 			["Input WalkSpeed"] = "Nhập tốc độ chạy",
@@ -30686,16 +30638,16 @@ pcall(function()
 	local _RunService = game:GetService("RunService");
 	local TweenService = game:GetService("TweenService");
 	local UserInputService = game:GetService("UserInputService");
-	local bananaCatChangelog = CoreGui3:FindFirstChild("BananaCatChangelog");
+	local bananaCatChangelog = CoreGui3:FindFirstChild("DayHubChangelog");
 	if bananaCatChangelog then
 		bananaCatChangelog:Destroy();
 	end;
-	local bananaCatChangelogBlur = Lighting:FindFirstChild("BananaCatChangelogBlur");
+	local bananaCatChangelogBlur = Lighting:FindFirstChild("DayHubChangelogBlur");
 	if bananaCatChangelogBlur then
 		bananaCatChangelogBlur:Destroy();
 	end;
 	local v42 = getgenv().__BF_CHANGELOG;
-	local ok2, result2 = pcall(readfile, "Banana Cat Hub/ChangelogSeen.txt");
+	local ok2, result2 = pcall(readfile, "Day Hub/ChangelogSeen.txt");
 	if not v42 or Settings["Not Show Changelog"] or ok2 and result2 == v42.Version then return; end;
 	local flag15 = getgenv().__BF_UiVietnamese == true;
 	local fn44 = function(arg, arg2, parent)
@@ -30724,7 +30676,7 @@ pcall(function()
 		["Inf Range"] = Color3.fromRGB(190, 140, 255),
 	};
 	local v43 = fn44("ScreenGui", {
-		Name = "BananaCatChangelog",
+		Name = "DayHubChangelog",
 		IgnoreGuiInset = true,
 		ResetOnSpawn = false,
 		DisplayOrder = 999,
@@ -30854,7 +30806,7 @@ pcall(function()
 		Position = UDim2.new(0, 52, 0, 8),
 		Size = UDim2.new(1, -160, 0, 22),
 		BackgroundTransparency = 1,
-		Text = "Banana Cat Hub",
+		Text = "Day Hub",
 		Font = fredokaOne,
 		TextSize = 20,
 		TextColor3 = color,
@@ -31133,7 +31085,7 @@ pcall(function()
 			end;
 		end);
 	end;
-	local v70 = fn44("BlurEffect", { Name = "BananaCatChangelogBlur", Size = 0 }, Lighting);
+	local v70 = fn44("BlurEffect", { Name = "DayHubChangelogBlur", Size = 0 }, Lighting);
 	local flag16 = false;
 	local flag17 = false;
 	local flag18 = true;
@@ -31151,7 +31103,7 @@ pcall(function()
 		if flag16 then return; end;
 		flag16 = true;
 		fn48();
-		pcall(writefile, "Banana Cat Hub/ChangelogSeen.txt", v42.Version);
+		pcall(writefile, "Day Hub/ChangelogSeen.txt", v42.Version);
 		fn45(v51, 0.14, { Size = UDim2.new(0, 0, 0, 1) });
 		fn45(v63, 0.14, { Size = UDim2.new(0, 0, 0, 1) });
 		fn45(v58, 0.14, { TextTransparency = 1 });
