@@ -1,10 +1,14 @@
 -- ===== Banana Cat Hub: hệ thống key / whitelist đã được gỡ =====
 local DAY_HUB_URL = "" -- nếu muốn dùng "Auto Load Script", dán link raw của bản Banana Cat Hub vào đây
 local str = "Free";
+local str2 = "8.0";
 local str6 = "route:mainbf:d3b34521ffde9904b7d17672a9d61c76";
 local fn2 = function() return false; end;
 local fn3 = function() return true; end;
 -- ===========================================================
+_pcall(rawset, tbl3, "Body", nil);
+if flag5 ~= true then return fn2(str4); end;
+if fn3() ~= true then return false; end;
 if getgenv().__BF_LOADED then return getgenv().__BF_RESULT; end;
 pcall(setthreadidentity, 8);
 getgenv().__BF_BOOT_STAGE = "Before bootstrap";
@@ -663,7 +667,6 @@ repeat
 	task.wait();
 until localPlayer.Team or localPlayer.PlayerGui:FindFirstChild("TeamSelection") or os.clock() - v11 > 1;
 local str7 = Settings["Select Team"] == "Pirate" and "Pirates" or "Marines";
-local n = 0; -- initialize team-selection attempt counter
 while not localPlayer.Team do
 	if os.clock() - v11 > 90 then
 		ReportLoadFail("Select team", "no team after 90s and " .. n .. " tries, the game did not finish loading, please rejoin");
