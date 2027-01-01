@@ -1,122 +1,32 @@
--- Day Hub Key Verification
 local HttpService = game:GetService("HttpService")
+
 local KEY_API = "https://dayhub-key-m4k9.web.zaka1.live/api/collections/keys/records?key="
 
-local function checkDayHubKey(key)
-    local ok, response = pcall(function()
-        return HttpService:GetAsync(KEY_API .. HttpService:UrlEncode(key))
+local function checkKey(key)
+    local ok, res = pcall(function()
+        return HttpService:GetAsync(KEY_API .. key)
     end)
     if not ok then return false, "Không kết nối được máy chủ" end
-
-    local decodedOk, data = pcall(function()
-        return HttpService:JSONDecode(response)
-    end)
-    if not decodedOk or type(data) ~= "table" then
-        return false, "Dữ liệu máy chủ không hợp lệ"
-    end
-
+    local data = HttpService:JSONDecode(res)
     local item = data.items and data.items[1]
     if not item then return false, "Key không tồn tại" end
     if item.active ~= true then return false, "Key đã bị khóa" end
-
     if item.expires_at and item.expires_at ~= "" then
+        -- PB trả về dạng "2027-01-05 12:00:00.000Z"
         local iso = string.gsub(item.expires_at, " ", "T")
-        local dateOk, exp = pcall(function()
-            return DateTime.fromIsoDate(iso)
-        end)
-        if not dateOk or not exp then return false, "Ngày hết hạn không hợp lệ" end
-        if exp.UnixTimestamp < os.time() then
+        local exp = DateTime.fromIsoDate(iso)
+        if exp and exp.UnixTimestamp < os.time() then
             return false, "Key đã hết hạn"
         end
     end
-    return true, "Xác minh thành công"
+    return true, "OK"
 end
 
-local keyGui = Instance.new("ScreenGui")
-keyGui.Name = "DayHubKeySystem"
-keyGui.ResetOnSpawn = false
-keyGui.Parent = game:GetService("CoreGui")
-
-local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 330, 0, 190)
-frame.Position = UDim2.new(0.5, -165, 0.5, -95)
-frame.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-frame.BorderSizePixel = 0
-frame.Parent = keyGui
-Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
-
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -20, 0, 35)
-title.Position = UDim2.new(0, 10, 0, 8)
-title.BackgroundTransparency = 1
-title.Text = "DAY HUB | KEY VERIFICATION"
-title.TextColor3 = Color3.fromRGB(255, 215, 0)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 16
-title.Parent = frame
-
-local input = Instance.new("TextBox")
-input.Size = UDim2.new(1, -30, 0, 38)
-input.Position = UDim2.new(0, 15, 0, 55)
-input.BackgroundColor3 = Color3.fromRGB(38, 38, 45)
-input.TextColor3 = Color3.fromRGB(255, 255, 255)
-input.PlaceholderText = "Nhập key Day Hub..."
-input.Text = ""
-input.ClearTextOnFocus = false
-input.Font = Enum.Font.Gotham
-input.TextSize = 14
-input.Parent = frame
-Instance.new("UICorner", input).CornerRadius = UDim.new(0, 6)
-
-local verify = Instance.new("TextButton")
-verify.Size = UDim2.new(1, -30, 0, 36)
-verify.Position = UDim2.new(0, 15, 0, 105)
-verify.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
-verify.TextColor3 = Color3.fromRGB(20, 20, 20)
-verify.Text = "XÁC MINH KEY"
-verify.Font = Enum.Font.GothamBold
-verify.TextSize = 14
-verify.Parent = frame
-Instance.new("UICorner", verify).CornerRadius = UDim.new(0, 6)
-
-local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, -20, 0, 25)
-status.Position = UDim2.new(0, 10, 0, 148)
-status.BackgroundTransparency = 1
-status.Text = "Vui lòng nhập key để tiếp tục"
-status.TextColor3 = Color3.fromRGB(200, 200, 200)
-status.Font = Enum.Font.Gotham
-status.TextSize = 12
-status.Parent = frame
-
-local keyAccepted = false
-local checking = false
-verify.MouseButton1Click:Connect(function()
-    if checking or keyAccepted then return end
-    local key = tostring(input.Text or ""):gsub("%s+", "")
-    if key == "" then
-        status.Text = "Bạn chưa nhập key"
-        status.TextColor3 = Color3.fromRGB(255, 100, 100)
-        return
-    end
-    checking = true
-    verify.Text = "ĐANG KIỂM TRA..."
-    status.Text = "Đang kết nối máy chủ..."
-    local valid, message = checkDayHubKey(key)
-    status.Text = message
-    if valid then
-        keyAccepted = true
-        status.TextColor3 = Color3.fromRGB(100, 255, 130)
-        task.wait(0.6)
-        keyGui:Destroy()
-    else
-        status.TextColor3 = Color3.fromRGB(255, 100, 100)
-        verify.Text = "THỬ LẠI"
-    end
-    checking = false
-end)
-
-repeat task.wait() until keyAccepted
+local ok, msg = checkKey("DAYHUB-XXXX-XXXX")
+if not ok then
+    warn("Day Hub: " .. msg)
+    return
+end
 
 
 local function __geniter(f, s, var)
