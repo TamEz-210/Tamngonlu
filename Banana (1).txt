@@ -1,33 +1,151 @@
-local HttpService = game:GetService("HttpService")
+-- ============================================================================
+-- TzuanLogEnv (.lph) Luraph Deobfuscator — Luraph v15.2 (devirt + luaclean + prettify)
+-- Discord https://discord.com/invite/usv255Pw4t
+-- Time: 1428316.02 ms | Strings: 3000 | URLs: 15 | Webhooks: 1
+-- ============================================================================
 
-local KEY_API = "https://dayhub-key-m4k9.web.zaka1.live/api/collections/keys/records?key="
+-- ============================================================================
+-- DAY HUB KEY VERIFICATION
+-- ============================================================================
+do
+    local HttpService = game:GetService("HttpService")
+    local Players = game:GetService("Players")
+    local CoreGui = game:GetService("CoreGui")
 
-local function checkKey(key)
-    local ok, res = pcall(function()
-        return HttpService:GetAsync(KEY_API .. key)
-    end)
-    if not ok then return false, "Không kết nối được máy chủ" end
-    local data = HttpService:JSONDecode(res)
-    local item = data.items and data.items[1]
-    if not item then return false, "Key không tồn tại" end
-    if item.active ~= true then return false, "Key đã bị khóa" end
-    if item.expires_at and item.expires_at ~= "" then
-        -- PB trả về dạng "2027-01-05 12:00:00.000Z"
-        local iso = string.gsub(item.expires_at, " ", "T")
-        local exp = DateTime.fromIsoDate(iso)
-        if exp and exp.UnixTimestamp < os.time() then
-            return false, "Key đã hết hạn"
+    local KEY_API = "https://dayhub-key-m4k9.web.zaka1.live/api/collections/keys/records?key="
+    local player = Players.LocalPlayer
+
+    local function checkKey(key)
+        if type(key) ~= "string" or key:gsub("%s", "") == "" then
+            return false, "Vui lòng nhập key"
         end
+
+        local ok, result = pcall(function()
+            local response = HttpService:GetAsync(KEY_API .. HttpService:UrlEncode(key))
+            return HttpService:JSONDecode(response)
+        end)
+
+        if not ok or type(result) ~= "table" then
+            return false, "Không kết nối được máy chủ hoặc dữ liệu không hợp lệ"
+        end
+
+        local item = result.items and result.items[1]
+        if not item then
+            return false, "Key không tồn tại"
+        end
+        if item.active ~= true then
+            return false, "Key đã bị khóa"
+        end
+
+        if item.expires_at and item.expires_at ~= "" then
+            local iso = tostring(item.expires_at):gsub(" ", "T")
+            local parsed, expiry = pcall(function()
+                return DateTime.fromIsoDate(iso)
+            end)
+            if not parsed or not expiry then
+                return false, "Ngày hết hạn từ máy chủ không hợp lệ"
+            end
+            if expiry.UnixTimestamp < os.time() then
+                return false, "Key đã hết hạn"
+            end
+        end
+
+        return true, "Xác minh thành công"
     end
-    return true, "OK"
-end
 
-local ok, msg = checkKey("DAYHUB-XXXX-XXXX")
-if not ok then
-    warn("Day Hub: " .. msg)
-    return
-end
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "DayHubKeyCheck"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
 
+    local parentOk = pcall(function()
+        gui.Parent = CoreGui
+    end)
+    if not parentOk then
+        gui.Parent = player:WaitForChild("PlayerGui")
+    end
+
+    local frame = Instance.new("Frame")
+    frame.Name = "KeyPanel"
+    frame.Size = UDim2.fromOffset(300, 170)
+    frame.Position = UDim2.new(0.5, -150, 0.5, -85)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 22, 38)
+    frame.BorderSizePixel = 0
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(124, 92, 230)
+    stroke.Thickness = 1.5
+    stroke.Parent = frame
+
+    local title = Instance.new("TextLabel")
+    title.BackgroundTransparency = 1
+    title.Size = UDim2.new(1, -20, 0, 34)
+    title.Position = UDim2.fromOffset(10, 8)
+    title.Font = Enum.Font.GothamBold
+    title.Text = "DAY HUB | KEY SYSTEM"
+    title.TextColor3 = Color3.fromRGB(220, 205, 255)
+    title.TextSize = 16
+    title.Parent = frame
+
+    local input = Instance.new("TextBox")
+    input.Size = UDim2.new(1, -28, 0, 38)
+    input.Position = UDim2.fromOffset(14, 49)
+    input.BackgroundColor3 = Color3.fromRGB(42, 37, 59)
+    input.BorderSizePixel = 0
+    input.ClearTextOnFocus = false
+    input.PlaceholderText = "Nhập key Day Hub..."
+    input.Text = ""
+    input.TextColor3 = Color3.fromRGB(255, 255, 255)
+    input.PlaceholderColor3 = Color3.fromRGB(175, 165, 195)
+    input.Font = Enum.Font.Gotham
+    input.TextSize = 14
+    input.Parent = frame
+    Instance.new("UICorner", input).CornerRadius = UDim.new(0, 8)
+
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -28, 0, 34)
+    button.Position = UDim2.fromOffset(14, 96)
+    button.BackgroundColor3 = Color3.fromRGB(112, 78, 220)
+    button.BorderSizePixel = 0
+    button.Text = "XÁC MINH KEY"
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 13
+    button.Parent = frame
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+
+    local status = Instance.new("TextLabel")
+    status.BackgroundTransparency = 1
+    status.Size = UDim2.new(1, -20, 0, 25)
+    status.Position = UDim2.fromOffset(10, 134)
+    status.Font = Enum.Font.Gotham
+    status.Text = "Nhập key để tiếp tục"
+    status.TextColor3 = Color3.fromRGB(190, 180, 210)
+    status.TextSize = 11
+    status.Parent = frame
+
+    local verified = false
+    button.Activated:Connect(function()
+        if verified then return end
+        button.Text = "ĐANG KIỂM TRA..."
+        button.Active = false
+        local valid, message = checkKey(input.Text)
+        status.Text = message
+        status.TextColor3 = valid and Color3.fromRGB(110, 230, 160) or Color3.fromRGB(255, 125, 135)
+        if valid then
+            verified = true
+            task.wait(0.45)
+            gui:Destroy()
+        else
+            button.Text = "THỬ LẠI"
+            button.Active = true
+        end
+    end)
+
+    repeat task.wait() until verified
+end
 
 local function __geniter(f, s, var)
 	local c = coroutine.wrap(function(a, b, v)
@@ -12896,51 +13014,44 @@ local function fn3(arg)
 				}
 
 				EquipWeapon = function(arg2)
-					if arg2 then
-						local character = plr.Character
-						local backpack = plr:FindFirstChildOfClass("Backpack")
+					if not arg2 then
+						return
+					end
 
-						if backpack then
-							backpack = backpack:FindFirstChild(arg2)
+					local character = plr.Character
+					if not character then
+						return
+					end
 
-							if character and character:FindFirstChild("Humanoid") and backpack then
-								character.Humanoid:EquipTool(backpack)
-								return
-							end
-						elseif character then
-							if character:FindFirstChild("Humanoid") and backpack then
-								character.Humanoid:EquipTool(backpack)
-								return
-							end
-						end
+					local equipped = character:FindFirstChild(arg2)
+					if equipped and equipped:IsA("Tool") then
+						return equipped
+					end
+
+					local backpack = plr:FindFirstChildOfClass("Backpack")
+					local tool = backpack and backpack:FindFirstChild(arg2)
+					local humanoid = character:FindFirstChildOfClass("Humanoid")
+
+					if tool and tool:IsA("Tool") and humanoid then
+						humanoid:EquipTool(tool)
+						task.wait(0.08)
+						return tool
 					end
 				end
 
 				weaponSc = function(arg2)
-					local v20, v21, v22 = pairs(plr.Backpack:GetChildren())
-					local v23 = __geniter(v20, v21, v22)
+					local character = plr.Character
+					local backpack = plr:FindFirstChildOfClass("Backpack")
+					local containers = { character, backpack }
 
-					while true do
-						local v24 = table.pack(v23())
-
-						if not v24[1] then
-							break
-						end
-
-						local v25 = v24[3]
-
-						while v25:IsA("Tool") do
-							if v25.ToolTip ~= arg2 then
-								break
+					for _, container in ipairs(containers) do
+						if container then
+							for _, tool in ipairs(container:GetChildren()) do
+								if tool:IsA("Tool") and tool.ToolTip == arg2 then
+									EquipWeapon(tool.Name)
+									return tool
+								end
 							end
-							EquipWeapon(v25.Name)
-							local v26 = table.pack(v23())
-							if not v26[1] then
-								return
-							end
-
-							v25 = v26[3]
-							continue
 						end
 					end
 				end
@@ -46139,9 +46250,9 @@ setreadonly(gg, true)
 			end
 
 			Window = lua:CreateWindow({
-				Name = "Kasumi Hub",
+				Name = "Day Hub",
 				Subtitle = "Blox Fruits",
-				Theme = "Ice",
+				Theme = "Violet",
 				ToggleKey = Enum.KeyCode.LeftControl,
 				Effects = false,
 			})
